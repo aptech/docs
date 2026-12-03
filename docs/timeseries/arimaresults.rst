@@ -49,6 +49,7 @@ The table includes:
 - For a model selected by :func:`autoArima`, the search type, the criterion
   and the number of candidate models
 - Coefficient table with standard errors, t-statistics, p-values, and 95% confidence intervals.
+  Coefficient p-values below 0.001, including returned zeros, display as ``< 0.001``.
   The constant is labeled "Mean" when the model has no differencing and
   "Drift" when it has any, ordinary or seasonal.
 - A note when an AR or MA coefficient is held at the estimation limit

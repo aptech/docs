@@ -179,7 +179,7 @@ Diebold-Mariano test does not separate the two models at the 10% level: the
 gain is steady but small next to the noise in 140 overlapping forecasts.
 
 The function prints two more tables for each variable: the average error
-(forecast minus outcome), and how often the outcome fell inside the 68% and
+(actual minus forecast), and how often the outcome fell inside the 68% and
 90% bands. Leave out ``target=`` to score all four variables, and add more
 models with ``|``; ``"AR(bic)"`` adds a one-variable autoregression as a
 yardstick.

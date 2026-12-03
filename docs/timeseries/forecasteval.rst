@@ -3,7 +3,7 @@ forecastEval
 
 Purpose
 -------
-Pseudo out-of-sample forecast evaluation: refit each model at repeated start dates, forecast ahead, and compare the forecasts with what happened. Reports RMSE relative to a benchmark with Diebold-Mariano tests, bias, and band coverage.
+Pseudo out-of-sample forecast evaluation: refit each model at repeated start dates, forecast ahead, and compare the forecasts with what happened. Reports RMSE relative to a benchmark with Diebold-Mariano tests, mean error, and band coverage.
 
 Format
 ------
@@ -56,7 +56,7 @@ Format
    :param dm: Optional keyword, Diebold-Mariano variant passed to :func:`dmTest`: ``"hln"``, ``"hac_hln_t"`` or ``"asymptotic"``. Default = ``"hln"``.
    :type dm: string
 
-   :param periods: Optional keyword, sub-period reports: one row per period giving the first and last date forecast, for example ``{ "2010-Q1" "2014-Q4", "2015-Q1" "2019-Q4" }`` (row numbers for undated data). The RMSE and bias tables are repeated for the dates forecast inside each period.
+   :param periods: Optional keyword, sub-period reports: one row per period giving the first and last date forecast, for example ``{ "2010-Q1" "2014-Q4", "2015-Q1" "2019-Q4" }`` (row numbers for undated data). The RMSE and mean error tables are repeated for the dates forecast inside each period.
    :type periods: Qx2 string array or matrix
 
    :param seed: Optional keyword, random seed for BVAR draws; start date *i* uses *seed* + *i* - 1. Default = 42.
@@ -101,16 +101,16 @@ The output is:
     4             159.2       0.81***       0.77***   47
     5             164.7       0.79***       0.75***   46
 
-    Bias: average of forecast minus outcome (positive: forecasts too high).
-    Test of zero bias (Newey-West): * 10%  ** 5%  *** 1%
+    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
+    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
 
     Horizon  naive  ARIMA(0,1,1)  ARIMA(1,1,1)
     ------------------------------------------
-    1          1.6           3.2           1.7
-    2          2.8           2.1           0.1
-    3          5.5           1.7          -0.7
-    4          4.4           0.7          -1.8
-    5          7.0          -0.3          -2.7
+    1         -1.6          -3.2          -1.7
+    2         -2.8          -2.1          -0.1
+    3         -5.5          -1.7           0.7
+    4         -4.4          -0.7           1.8
+    5         -7.0           0.3           2.7
 
     Share of outcomes inside the 68% band (%)
 
@@ -182,15 +182,15 @@ The output is:
     3              0.2367  1.02               0.97   38
     4              0.2366  1.06**             0.97   37
 
-    Bias: average of forecast minus outcome (positive: forecasts too high).
-    Test of zero bias (Newey-West): * 10%  ** 5%  *** 1%
+    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
+    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
 
-    Horizon  AR(bic)     VAR(2)  Minnesota BVAR
-    -------------------------------------------
-    1         0.0243  0.0265             0.0157
-    2         0.0374  0.0502             0.0298
-    3         0.0555  0.0786*            0.0489
-    4         0.0723  0.1086**           0.0695
+    Horizon  AR(bic)      VAR(2)  Minnesota BVAR
+    --------------------------------------------
+    1        -0.0243  -0.0265            -0.0157
+    2        -0.0374  -0.0502            -0.0298
+    3        -0.0555  -0.0786*           -0.0489
+    4        -0.0723  -0.1086**          -0.0695
 
     Share of outcomes inside the 68% band (%)
 
@@ -301,12 +301,12 @@ The output is:
     ------------------------------------
     1                  0.0206  1.03    8
 
-    Bias: average of forecast minus outcome (positive: forecasts too high).
-    Test of zero bias (Newey-West): * 10%  ** 5%  *** 1%
+    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
+    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
 
-    Horizon  Differences       VECM
-    -------------------------------
-    1            -0.0001  0.0120*  
+    Horizon  Differences        VECM
+    --------------------------------
+    1             0.0001  -0.0120*
 
     Share of outcomes inside the 68% band (%)
 
@@ -334,12 +334,12 @@ The output is:
     ------------------------------------
     1                  0.0157  1.09    8
 
-    Bias: average of forecast minus outcome (positive: forecasts too high).
-    Test of zero bias (Newey-West): * 10%  ** 5%  *** 1%
+    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
+    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
 
-    Horizon  Differences    VECM
-    ----------------------------
-    1             0.0062  0.0002
+    Horizon  Differences     VECM
+    -----------------------------
+    1            -0.0062  -0.0002
 
     Share of outcomes inside the 68% band (%)
 
@@ -367,12 +367,12 @@ The output is:
     ------------------------------------
     1                  0.0067  1.01    8
 
-    Bias: average of forecast minus outcome (positive: forecasts too high).
-    Test of zero bias (Newey-West): * 10%  ** 5%  *** 1%
+    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
+    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
 
-    Horizon  Differences     VECM
-    -----------------------------
-    1             0.0000  -0.0016
+    Horizon  Differences    VECM
+    ----------------------------
+    1             0.0000  0.0016
 
     Share of outcomes inside the 68% band (%)
 
@@ -400,12 +400,12 @@ The output is:
     ------------------------------------
     1                  0.0022  0.88    8
 
-    Bias: average of forecast minus outcome (positive: forecasts too high).
-    Test of zero bias (Newey-West): * 10%  ** 5%  *** 1%
+    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
+    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
 
-    Horizon  Differences     VECM
-    -----------------------------
-    1             0.0011  -0.0005
+    Horizon  Differences    VECM
+    ----------------------------
+    1            -0.0011  0.0005
 
     Share of outcomes inside the 68% band (%)
 
@@ -474,20 +474,20 @@ it does not evaluate a strategy that repeats prior selection at every origin.
 dates: those where every model produced a forecast and the outcome exists.
 The *Obs* column reports how many.
 
-**What is scored.** Errors are forecast minus outcome. RMSE, bias and the
+**What is scored.** Errors are actual minus forecast. RMSE, mean error and the
 Diebold-Mariano test use the point forecast that minimizes expected squared
 error: the mean of the predictive draws for a BVAR, the point forecast
 otherwise. MAE uses the predictive median.
 
 A BVAR made by :func:`forecastModel` with ``point="posterior_mean"`` is
 instead forecast from its posterior-mean coefficients, iterated forward,
-without draws (Banbura, Giannone and Reichlin 2010). RMSE, bias and MAE all
+without draws (Banbura, Giannone and Reichlin 2010). RMSE, mean error and MAE all
 use that forecast, and the model has no bands. Its memory and time do not
 grow with the number of draws, which suits systems too large to simulate at
 every start date. The printout names the models forecast this way, and
 *model_points* in the result records it.
 
-**Bias.** The average error at each horizon, with a test that it is zero:
+**Mean error.** The average of actual minus forecast at each horizon, with a test that it is zero:
 the errors are regressed on a constant with a Newey-West standard error
 (Bartlett weights, *h* - 1 lags) and a normal reference, as in the Bank of
 England's forecast evaluation (Abiry et al. 2026).
@@ -500,16 +500,17 @@ VECM intervals include future shocks only and leave out coefficient
 uncertainty). Naive, snaive, drift and mean forecasts
 have no band, nor does a BVAR with ``point="posterior_mean"``.
 
-**Failed fits** are recorded in *status* and *status_messages*, excluded, and
-counted in the printout; they do not stop the run. A least-squares VAR fails
-at a start date whose sample has no more observations than coefficients per
-equation. A BVAR does not: its prior supplies what the data cannot, so it can
+**Failed fits** are recorded in *status* and *status_messages* and counted
+separately for each model. Scoring continues on the common successful dates.
+A least-squares VAR refit can fail if the sample is too short or its design
+is rank deficient. A BVAR prior supplies information, so the model can
 have more coefficients per equation than observations (Banbura, Giannone and
 Reichlin 2010).
 
 **Diebold-Mariano test.** Stars compare each model with the benchmark using
 :func:`dmTest` on squared errors, two-sided, with the horizon as *h*; the
-default variant has the Harvey-Leybourne-Newbold correction.
+default variant has the Harvey-Leybourne-Newbold correction. With only the
+benchmark, the report omits the relative-RMSE and Diebold-Mariano legends.
 For nested models, such as a VECM against its ``rank=0`` model or a VAR
 against a smaller VAR, the DM test of whether the larger model is more
 accurate has the wrong size: its nominal p-values for that one-sided
@@ -572,7 +573,7 @@ With one target the rows are just the start dates or horizons.
    * - actual
      - (TO) x h outcomes (missing beyond the data).
    * - forecasts, errors
-     - (TO) x (hM) point forecasts scored by RMSE and bias, and forecast minus outcome.
+     - (TO) x (hM) point forecasts scored by RMSE and mean error, and actual minus forecast.
    * - medians
      - (TO) x (hM) predictive medians, scored by MAE (equal to *forecasts* except for a BVAR).
    * - lower, upper
@@ -589,13 +590,13 @@ With one target the rows are just the start dates or horizons.
      - (Th) x M RMSE relative to the benchmark.
    * - dm_stat, dm_pvalue
      - (Th) x M Diebold-Mariano statistic and two-sided p-value against the benchmark (missing for the benchmark itself).
-   * - bias, bias_pvalue
-     - (Th) x M average of forecast minus outcome and the two-sided p-value of zero bias.
+   * - mean_error, mean_error_pvalue
+     - (Th) x M average of actual minus forecast and the two-sided p-value of zero mean error.
    * - coverage
      - (Th) x (ML) share of outcomes inside the band; level *l* uses columns (l-1)M+1 to lM (missing: no band).
    * - period_bounds, period_labels
      - Qx2 first and last date forecast in each sub-period, and Qx1 labels (empty without *periods*).
-   * - period_n_used, period_rmse, period_ratio, period_dm_pvalue, period_bias, period_bias_pvalue
+   * - period_n_used, period_rmse, period_ratio, period_dm_pvalue, period_mean_error, period_mean_error_pvalue
      - The same tables on each sub-period, stacked by period, then target, then horizon: row ((q-1)T+(t-1))h+k.
 
 References

@@ -50,6 +50,8 @@ Format
 
        .. include:: include/arimaresult.rst
 
+       A two-sided coefficient p-value that rounds to zero in double precision is returned as 0. The summary displays p-values below 0.001 as ``< 0.001``.
+
    :rtype result: struct
 
 Model Search

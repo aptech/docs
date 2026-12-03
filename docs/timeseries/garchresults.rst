@@ -88,6 +88,7 @@ The summary is the one :func:`garchFit` prints when *quiet* is 0. Its lines:
    * - Parameter table
      - *result.parameter_table*: estimate, Hessian and robust standard
        errors (and OPG with ``covariance="opg"``), robust p-value and limits.
+       A robust p-value that rounds to zero in double precision displays as 0.
        The printed column names are cut to 16 characters.
    * - Inference
      - *result.standard_error_status* and *result.inference_message*.

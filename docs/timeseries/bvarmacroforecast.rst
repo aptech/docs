@@ -143,6 +143,9 @@ Format
           * - wf.baseline_rmse_by_variable
             - Mx1 vector, the same for the least-squares VAR; empty without a holdout or a baseline.
 
+          * - wf.holdout_score.n, wf.baseline_score.n
+            - Number of forecast dates scored for the BVAR and least-squares VAR, respectively. An unavailable score has a count of zero.
+
           * - wf.holdout_coverage
             - M x (number of levels) matrix, share of holdout outcomes inside each band; empty without a holdout.
 
@@ -441,7 +444,8 @@ the tightness yourself, pass a number as ``overall_tightness``.
 
 **The holdout check.** The held-out observations are forecast once, from the
 end of the training sample, so the errors at different horizons come from one
-start date. The BVAR's errors use its median forecast and the least-squares
+start date. Each score counts holdout dates once, regardless of the number of variables.
+The BVAR's errors use its median forecast and the least-squares
 VAR's use its point forecast. For an evaluation over many start dates, with
 tests, use :func:`forecastEval`.
 

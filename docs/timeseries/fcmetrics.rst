@@ -9,9 +9,9 @@ Format
 ------
 
 .. function:: { rmse_val, mase_val, smape_val } = fcMetrics(actual, predicted)
-              { rmse_val, mase_val, smape_val } = fcMetrics(actual, predicted, train=y_train, season=12)
+              { rmse_val, mase_val, smape_val } = fcMetrics(actual, predicted, train=y_train, period=12)
 
-   :param actual: realized values.
+   :param actual: realized values. Dates with a missing actual are dropped.
    :type actual: Nx1 vector
 
    :param predicted: point forecasts.
@@ -20,8 +20,8 @@ Format
    :param train: Optional keyword, training data for MASE normalization. MASE is missing if not provided.
    :type train: vector
 
-   :param season: Optional keyword, seasonality for MASE (seasonal naive baseline). Default = 1.
-   :type season: scalar
+   :param period: Optional keyword, seasonal lag for the MASE denominator. An omitted or empty value uses 1. Supply a positive whole number; a value that equals a whole number to eight decimal places is accepted. With training data, the rounded lag must be shorter than the training series.
+   :type period: scalar
 
    :return rmse_val: root mean squared error.
    :rtype rmse_val: scalar
@@ -42,7 +42,7 @@ Examples
 
     // Forecast accuracy
     { rmse_val, mase_val, smape_val } = fcMetrics(actual, predicted,
-        train=y_train, season=12);
+        train=y_train, period=12);
 
     print "RMSE:" rmse_val;
     print "MASE:" mase_val;
@@ -63,6 +63,8 @@ Without Training Data
 
 Remarks
 -------
+
+All three scores use only dates with an observed actual. If none remain, all three scores are missing. The MASE denominator uses the entire training series. In the formulas below, *T* counts the dates used and *s* is the seasonal lag.
 
 - **RMSE:** scale-dependent, useful for comparing models on the same series.
 - **MASE:** scale-free, compares against a seasonal naive baseline. MASE < 1

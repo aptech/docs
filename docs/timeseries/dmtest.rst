@@ -11,23 +11,27 @@ Format
 .. function:: t = dmTest(loss_a, loss_b)
               t = dmTest(loss_a, loss_b, h=4)
               t = dmTest(loss_a, loss_b, h=4, variant="hac_hln_t")
+              t = dmTest(log_score_a, log_score_b, input="score", variant="ag")
 
-   :param loss_a: loss series for model A, for example squared forecast errors.
+   :param loss_a: Losses or log scores for model A.
    :type loss_a: Nx1 vector
 
-   :param loss_b: loss series for model B, on the same dates.
+   :param loss_b: Corresponding losses or log scores for model B on the same dates.
    :type loss_b: Nx1 vector
 
    :param h: Optional keyword, forecast horizon of the errors (1 for one step ahead). It sets the lags in the variance and the small-sample correction. Default = 1.
    :type h: scalar
 
-   :param variant: Optional keyword, ``"hln"``, ``"hac_hln_t"`` or ``"asymptotic"`` (see Remarks). Default = ``"hln"``.
+   :param input: Optional keyword, use ``"loss"`` for losses (lower is better) or ``"score"`` for log scores (higher is better). Default = ``"loss"``. This choice is independent of *variant*.
+   :type input: string
+
+   :param variant: Optional keyword, ``"hln"``, ``"hac_hln_t"``, ``"asymptotic"`` or ``"ag"`` (see Remarks). Default = ``"hln"`` for either input.
    :type variant: string
 
    :param quiet: Optional keyword, 1 to suppress printing. Default = 0.
    :type quiet: scalar
 
-   :return t: An instance of an :class:`fcTestResult` structure containing *statistic*, *p_value* (two-sided), *p_value_one_sided* (model B better) and *n*.
+   :return t: An instance of an :class:`fcTestResult` structure containing *statistic*, *p_value* (two-sided), *p_value_one_sided* (upper tail) and *n*.
    :rtype t: struct
 
 Examples
@@ -47,10 +51,9 @@ Examples
 Remarks
 -------
 
-Tests H0: models A and B have equal expected loss. With
-:math:`d_t = L_{A,t} - L_{B,t}`, a negative statistic means model A has the
-smaller average loss; a positive one, model B. *p_value_one_sided* is the
-upper-tail p-value (alternative: model B is better).
+All variants subtract the second series from the first and test whether the
+expected difference is zero. A positive statistic favors B for losses and A
+for log scores. *p_value_one_sided* is the upper-tail probability.
 
 **Variants.**
 
@@ -73,8 +76,15 @@ upper-tail p-value (alternative: model B is better).
      - Newey-West variance with an automatic bandwidth and a standard normal
        reference, as in Diebold & Mariano (1995) for large samples. *h* must
        still be valid but does not enter the test.
+   * - ``"ag"``
+     - Amisano-Giacomini uses uncentered products with Bartlett weights
+       and a normal reference. Section 4 of Amisano and Giacomini (2007)
+       leaves the truncation lag to the user. Here it is *h* - 1 for
+       overlapping forecasts. A nonzero constant difference gives a
+       nonzero statistic. Exact ties give statistic zero and two-sided
+       p-value 1.
 
-If the variance is zero (a constant loss differential; for ``"hln"`` also
+For the other variants, if the variance is zero (a constant differential; for ``"hln"`` also
 one whose spread is only rounding error) the result is neutral: statistic 0, two-sided
 p-value 1.
 
@@ -94,6 +104,7 @@ is not positive, where :math:`\hat\gamma_j` are the sample autocovariances of
 References
 ----------
 
+- Amisano, G. and R. Giacomini (2007). "Comparing density forecasts via weighted likelihood ratio tests." *Journal of Business & Economic Statistics*, 25(2), 177-190.
 - Diebold, F.X. and R.S. Mariano (1995). "Comparing predictive accuracy." *Journal of Business & Economic Statistics*, 13(3), 253-263.
 - Harvey, D., S. Leybourne, and P. Newbold (1997). "Testing the equality of prediction mean squared errors." *International Journal of Forecasting*, 13(2), 281-291.
 - Harvey, D.I., S.J. Leybourne, and E.J. Whitehouse (2017). "Forecast evaluation tests and negative long-run variance estimates in small samples." *International Journal of Forecasting*, 33(4), 833-847.

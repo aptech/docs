@@ -239,7 +239,8 @@ By default the summary shows two standard errors for each parameter: from the
 Hessian of the log likelihood (*SE_Hessian*) and robust, from the Hessian
 and the scores of each observation (*SE_Robust*, a sandwich estimator
 without centering). The p-values and the limits always use the robust
-standard errors and the normal distribution. With ``covariance="opg"`` the
+standard errors and the normal distribution. The parameter table reports 0
+when a two-sided robust p-value rounds to zero in double precision. With ``covariance="opg"`` the
 table adds outer-product-of-gradients standard errors (*SE_OPG*); the OPG
 covariance is stored in *result.covariance_opg* whenever standard errors are
 available. No covariance has a small-sample correction.

@@ -118,8 +118,10 @@ Tests H0: all p lags of all q cause variables are jointly zero in the
 effect variable's equation. The exact single-equation F test uses q·p
 numerator and T_eff - k denominator degrees of freedom, where
 T_eff = T - p and k = mp + const + trend + number of xreg columns. The
-constant, trend and xreg remain in both regressions. The test refits the
-regressions and does not depend on the fit's residual-covariance divisor.
+constant, trend and xreg remain in both regressions. The test uses a QR
+factorization of the original observations to calculate the extra sum of
+squares for the tested lags. Both residual-covariance divisor choices give
+the same F statistic.
 
 Causes must be distinct integer indices and must exclude the effect. The
 effect must be one scalar. Supplying a group of effects raises

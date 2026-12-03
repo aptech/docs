@@ -19,13 +19,13 @@ Format
    :param train: Optional training series for MASE normalization.
    :type train: Tx1 vector
 
-   :param period: Optional seasonal period for the MASE denominator. Default = 1.
+   :param period: Optional keyword, seasonal lag for the MASE denominator. An omitted or empty value uses 1. Supply a positive whole number; a value that equals a whole number to eight decimal places is accepted. With training data, the rounded lag must be shorter than the training series.
    :type period: scalar
 
-   :param quiet: Set to 1 to suppress printing. Default = 0.
+   :param quiet: Optional keyword, set to 1 to suppress printing. Default = 0.
    :type quiet: scalar
 
-   :return sc: A :class:`scoreResult` containing RMSE, MASE and sMAPE.
+   :return sc: A :class:`scoreResult` with fields *rmse*, *mase*, *smape* and *n*. The printed report gives *n*, the number of dates used.
    :rtype sc: struct
 
 Examples
@@ -99,6 +99,8 @@ the density example. Both return losses, so lower values are better.
 
 Model
 -----
+
+All three scores use only dates with an observed actual. If none remain, all three scores are missing. The MASE denominator uses the entire training series. In the point-score formulas, *T* counts those holdout dates.
 
 **Point scores:**
 

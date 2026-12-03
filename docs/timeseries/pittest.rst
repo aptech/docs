@@ -49,7 +49,7 @@ Remarks
 If the density forecast is correctly calibrated, the PIT values are
 uniformly distributed on [0, 1]. Three tests are applied:
 
-- **KS test:** Kolmogorov-Smirnov test against U(0,1).
+- **KS test:** Two-sided Kolmogorov-Smirnov test using the exact finite-sample distribution for a continuous uniform reference. The calculation takes longer on large samples.
 - **Chi-squared test:** Binned goodness-of-fit against uniform.
 - **Berkowitz test:** Tests both uniformity and serial independence of
   PITs via a likelihood ratio test on the probit-transformed values.
@@ -69,8 +69,15 @@ The PIT value for observation :math:`t` is:
 where :math:`\hat{y}_t^{(s)}` are posterior predictive draws. If the density forecast is
 correctly specified, :math:`u_t \sim U(0,1)` (Diebold, Gunther & Tay 1998).
 
-**Berkowitz test** additionally tests serial independence by fitting an AR(1) to the
-probit-transformed PITs :math:`z_t = \Phi^{-1}(u_t)` and testing :math:`H_0: \mu = 0, \sigma = 1, \rho = 0`.
+Use enough predictive draws that PIT values of exactly zero or one are rare.
+Before the probit transform, each PIT is bounded between :math:`10^{-8}`
+and :math:`1-10^{-8}`.
+
+**Berkowitz test.** The stationary Gaussian AR(1) likelihood includes the
+marginal likelihood of the first observation. The reported mean is the
+stationary mean. The likelihood-ratio p-value uses the upper tail of a
+chi-square distribution with three degrees of freedom. The test uses the
+probit-transformed PITs :math:`z_t = \Phi^{-1}(u_t)` and tests :math:`H_0: \mu = 0, \sigma = 1, \rho = 0`.
 
 
 References

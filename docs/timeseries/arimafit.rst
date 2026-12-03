@@ -305,6 +305,8 @@ standard error by that constant and changes nothing else.
 matrix: the Hessian of the log-likelihood at the estimates. It is computed
 numerically, by Richardson extrapolation of central differences. The
 t-statistics, p-values and 95% confidence bounds use the normal distribution.
+A two-sided probability that rounds to zero in double precision is returned
+as 0. The summary displays p-values below 0.001 as ``< 0.001``.
 Software that reports outer-product-of-gradients standard errors by default
 shows different values for the same estimates; both are valid in large
 samples.

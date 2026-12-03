@@ -8,7 +8,7 @@ Clark-West test for comparing nested forecast models.
 Format
 ------
 
-.. function:: t = cwTest(e_r, e_u, fc_r, fc_u)
+.. function:: t = cwTest(e_r, e_u, fc_r, fc_u, h=1, quiet=0)
 
    :param e_r: forecast errors from the restricted (simpler) model.
    :type e_r: Nx1 vector
@@ -21,6 +21,12 @@ Format
 
    :param fc_u: point forecasts from the unrestricted model.
    :type fc_u: Nx1 vector
+
+   :param h: Optional keyword, forecast horizon, an integer from 1 through N. Default = 1.
+   :type h: scalar
+
+   :param quiet: Optional keyword, set to 1 to suppress the printed report. Default = 0.
+   :type quiet: scalar
 
    :return t: An instance of a :class:`testResult` structure.
    :rtype t: struct
@@ -57,7 +63,10 @@ unrestricted model's forecasts:
 
 where :math:`e_R` and :math:`e_U` are forecast errors from the restricted and unrestricted
 models, and the squared difference in forecasts corrects for the bias. The test statistic
-is the t-statistic of :math:`\bar{\tilde{d}}` with HAC standard errors.
+is :math:`\bar{\tilde{d}}` divided by its standard error. At one step the standard error is the ordinary sample standard
+error of the adjusted mean. At longer horizons it uses Bartlett weights
+through lag *h* - 1. The report prints the horizon and lag count. Positive statistics
+favor the unrestricted model in this one-sided test.
 
 
 References

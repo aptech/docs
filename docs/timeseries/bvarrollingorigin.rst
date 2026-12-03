@@ -147,6 +147,9 @@ Format
           * - ev.crps, ev.forecast_mean, ev.forecast_median, ev.actual
             - (n_origins x h) x ..., the same quantities origin by origin (rows: origin, then horizon).
 
+          * - ev.ols_error, ev.mean_error, ev.median_error
+            - Actual minus the least-squares forecast, the predictive mean or the predictive median, respectively.
+
           * - ev.interval68_lower, ev.interval68_upper, ev.interval90_lower, ev.interval90_upper
             - 68% and 90% central intervals, origin by origin.
 

@@ -14,7 +14,7 @@ Format
                   :func:`arimaFit` or :func:`autoArima`.
    :type result: struct
 
-   :return coef_tab: Kx6 dataframe with columns: Coef, SE, t-stat, p-value, CI_lo, CI_hi. The rows are in the order of *result.coef_names*.
+   :return coef_tab: Kx6 dataframe with columns: Coef, SE, t-stat, p-value, CI_lo, CI_hi. The rows are in the order of *result.coef_names*. The p-value column carries the fitted p-values, including any zero from rounding a tiny tail in double precision.
    :rtype coef_tab: dataframe
 
 Examples
