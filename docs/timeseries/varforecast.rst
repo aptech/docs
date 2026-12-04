@@ -16,7 +16,7 @@ Format
    :param h: positive integer forecast horizon (number of steps ahead).
    :type h: scalar
 
-   :param level: Optional keyword, central mass of each prediction band. Default = 0.95. Multiple masses must be strictly ascending and between 0 and 1.
+   :param level: Optional keyword, central mass of each prediction band. Default = 0.95. For the default 95% band, *fc.bands[1].q_lower* is 0.025 and *fc.bands[1].q_upper* is 0.975, with the corresponding forecast limits in *fc.bands[1].lower* and *fc.bands[1].upper*. Multiple masses must be strictly ascending and between 0 and 1.
 
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
 

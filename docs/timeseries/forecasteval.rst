@@ -56,7 +56,7 @@ Format
    :param dm: Optional keyword, Diebold-Mariano variant passed to :func:`dmTest`: ``"hln"``, ``"hac_hln_t"`` or ``"asymptotic"``. Default = ``"hln"``.
    :type dm: string
 
-   :param periods: Optional keyword, sub-period reports: one row per period giving the first and last date forecast, for example ``{ "2010-Q1" "2014-Q4", "2015-Q1" "2019-Q4" }`` (row numbers for undated data). The RMSE and mean error tables are repeated for the dates forecast inside each period.
+   :param periods: Optional keyword, sub-period reports: one row per period giving the first and last date forecast, for example ``{ "2010-Q1" "2014-Q4", "2015-Q1" "2019-Q4" }`` (row numbers for undated data). The RMSE and mean error tables are repeated for the dates forecast inside each period. With one model, the sub-period heading reads “Dates forecast …: RMSE”. With multiple models, the heading names the comparison benchmark.
    :type periods: Qx2 string array or matrix
 
    :param seed: Optional keyword, random seed for BVAR draws; start date *i* uses *seed* + *i* - 1. Default = 42.

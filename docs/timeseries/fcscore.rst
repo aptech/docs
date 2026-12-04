@@ -13,7 +13,7 @@ Format
    :param actual: Realized values.
    :type actual: Nx1 vector
 
-   :param predicted: Point forecasts, one per realized value.
+   :param predicted: Point forecasts, one per realized value. A date is dropped if either the actual or its forecast is missing.
    :type predicted: Nx1 vector
 
    :param train: Optional training series for MASE normalization.
@@ -25,7 +25,7 @@ Format
    :param quiet: Optional keyword, set to 1 to suppress printing. Default = 0.
    :type quiet: scalar
 
-   :return sc: A :class:`scoreResult` with fields *rmse*, *mase*, *smape* and *n*. The printed report gives *n*, the number of dates used.
+   :return sc: A :class:`scoreResult` with fields *rmse*, *mase*, *smape* and *n*. The printed report gives *n*, the number of dates with both an actual and a forecast.
    :rtype sc: struct
 
 Examples
@@ -100,7 +100,7 @@ the density example. Both return losses, so lower values are better.
 Model
 -----
 
-All three scores use only dates with an observed actual. If none remain, all three scores are missing. The MASE denominator uses the entire training series. In the point-score formulas, *T* counts those holdout dates.
+All three scores use the dates with both an actual and a forecast. If none remain, *n* is zero and all three scores are missing. The MASE denominator uses the entire training series. In the point-score formulas, *T* counts those holdout dates.
 
 **Point scores:**
 

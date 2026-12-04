@@ -11,7 +11,7 @@ Format
 .. function:: { rmse_val, mase_val, smape_val } = fcMetrics(actual, predicted)
               { rmse_val, mase_val, smape_val } = fcMetrics(actual, predicted, train=y_train, period=12)
 
-   :param actual: realized values. Dates with a missing actual are dropped.
+   :param actual: realized values. A date is dropped if either the actual or its forecast is missing.
    :type actual: Nx1 vector
 
    :param predicted: point forecasts.
@@ -64,12 +64,24 @@ Without Training Data
 Remarks
 -------
 
-All three scores use only dates with an observed actual. If none remain, all three scores are missing. The MASE denominator uses the entire training series. In the formulas below, *T* counts the dates used and *s* is the seasonal lag.
+All three scores use the dates with both an actual and a forecast. If none remain, all three scores are missing. The MASE denominator uses the entire training series. In the formulas below, *T* counts the dates used and *s* is the seasonal lag.
 
 - **RMSE:** scale-dependent, useful for comparing models on the same series.
 - **MASE:** scale-free, compares against a seasonal naive baseline. MASE < 1
   means the forecast beats the naive. Requires training data.
 - **sMAPE:** percentage-based (0-200 scale), symmetric to over/under prediction.
+
+Comparing models with arimaCompare
+++++++++++++++++++++++++++++++++++
+
+The ``arimaCompare`` table shows AICc, N, RMSE, MASE and sMAPE for each model.
+Each model is scored on its own dates with both an actual and a forecast, so N
+can differ between rows. A missing actual drops the date for every model.
+
+N = 0 means the model has no paired dates. Its three scores appear as dashes.
+The line ``No forecasts: <name>`` means that model has a missing forecast for
+every held-out period. Other models keep their own dates and scores.
+
 
 Model
 -----
