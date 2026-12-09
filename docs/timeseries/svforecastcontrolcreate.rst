@@ -3,8 +3,8 @@ svForecastControlCreate
 
 Purpose
 -------
-Create an :class:`svForecastControl` structure with default values for SV-BVAR and TVP-SV forecasting. The empty mode uses each function's default: ``"simulate"`` for :func:`bvarSvForecast`, ``"mean_path"`` for
-:func:`tvpSvForecast`.
+Create an :class:`svForecastControl` structure with default values for SV-BVAR and TVP-SV forecasting. The empty mode resolves to ``"simulate"`` for :func:`bvarSvForecast`;
+:func:`tvpSvForecast` always simulates.
 
 Format
 ------
