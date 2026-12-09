@@ -252,10 +252,9 @@ than the number of variables, the VAR in levels has unit roots: the largest
 root is 1, up to rounding, and the model is reported as not stable.
 
 **Bayesian VAR fits.** The root and the flag are evaluated at the posterior
-mean of the coefficients, *result.b_post*. When the fit computed them
-(*ctl.stability_check* = 1) varFitInspect reports the fit's values;
-otherwise it computes them from *result.companion_mean*, by the fit's
-rule: stable when the largest modulus is below :math:`1 - 10^{-10}`. They
+mean of the coefficients, *result.b_post*. A :func:`bvarFit` result does
+not store them: varFitInspect computes them from *result.companion_mean*,
+stable when the largest modulus is below :math:`1 - 10^{-10}`. They
 describe that one coefficient matrix only: some posterior draws can be
 unstable even when the posterior mean is stable. The residuals and fitted values
 are the fit's, also at *result.b_post*.

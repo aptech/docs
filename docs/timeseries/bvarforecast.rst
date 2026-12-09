@@ -217,10 +217,11 @@ BVAR pulls each series toward its mean. For data in levels, use the default,
 ``lag1_prior_mean = 1`` (random walk).
 
 **Forecasts explode:**
-The posterior mean may be non-stationary. Check *result.is_stationary*, which
-:func:`bvarFit` sets only with ``ctl.stability_check = 1``; otherwise it is
-missing. Add regularization via the sum-of-coefficients (*soc_tightness*) or
-single-unit-root (*sur_tightness*) priors in :func:`bvarFit`.
+The posterior mean may be non-stationary. Check *inspection.is_stationary*
+and *inspection.max_eigenvalue* from :func:`varFitInspect`, which evaluates
+them at the posterior mean. Add regularization via the sum-of-coefficients
+(*soc_tightness*) or single-unit-root (*sur_tightness*) priors in
+:func:`bvarFit`.
 
 References
 ----------

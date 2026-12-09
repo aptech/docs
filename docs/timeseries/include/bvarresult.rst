@@ -75,13 +75,7 @@
      - Scalar, log marginal likelihood. Only available for conjugate Minnesota prior; missing otherwise.
 
    * - result.companion_mean
-     - (mp)x(mp) matrix, companion matrix at the posterior mean of the coefficients (*result.b_post*).
-
-   * - result.is_stationary
-     - Scalar, 1 if stationary at the posterior mean (*result.b_post*). Missing unless *ctl.stability_check* = 1.
-
-   * - result.max_eigenvalue
-     - Scalar, largest eigenvalue modulus at the posterior mean (*result.b_post*). Missing unless *ctl.stability_check* = 1.
+     - (mp)x(mp) matrix, companion matrix at the posterior mean of the coefficients (*result.b_post*). Its largest eigenvalue modulus and the stationary flag come from :func:`varFitInspect`.
 
    * - result.residuals
      - (T-p)xm matrix, residuals at the posterior center *b_post*.
