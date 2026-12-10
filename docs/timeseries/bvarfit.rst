@@ -8,7 +8,7 @@ Fit a Bayesian VAR with the conjugate Minnesota prior.
 Format
 ------
 
-.. function:: fit = bvarFit(y, p={}, const={}, xreg={}, quiet={}, ctl={}, dates={}, freq="", lag1_prior_mean={}, overall_tightness={}, lag_decay={}, soc_tightness={}, sur_tightness={}, exogenous_scale={}, residual_variances={}, residual_variances_values={}, choose_by={}, prior={}, n_draws={}, seed={})
+.. function:: fit = bvarFit(y, p={}, const={}, xreg={}, quiet={}, ctl={}, dates={}, freq="", lag1_prior_mean={}, overall_tightness={}, lag_decay={}, soc_tightness={}, sur_tightness={}, exogenous_scale={}, residual_variances={}, residual_variances_values={}, choose_by={}, prior={}, n_draws={}, seed={}, level={})
 
    :param y: the data, one column per variable. A dataframe's column names label the output; a single date-typed column is used as the time index and left out of the model. A matrix's variables are labeled "Y1", "Y2", ...
    :type y: TxM matrix or dataframe
@@ -76,6 +76,9 @@ Format
 
    :param seed: Optional keyword, random number seed. Default = 42.
    :type seed: scalar
+
+   :param level: Optional keyword, central mass of the coefficient bands *fit.b_bands*: one value, or an ascending vector for several bands, each strictly between 0 and 1. Overrides *ctl.level* for this call. Default = 0.68, the exact 16% and 84% posterior quantiles. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
+   :type level: scalar or vector
 
    :return fit: An instance of a :class:`bvarResult` structure containing:
 

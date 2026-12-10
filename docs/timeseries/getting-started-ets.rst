@@ -88,11 +88,11 @@ Step 3: Forecast
     fc = etsForecast(result, 24, level=0.95);
 
     print fc.forecasts;
-    print fc.lower;
-    print fc.upper;
+    print fc.bands[1].lower;
+    print fc.bands[1].upper;
 
 The returned :class:`forecastResult` contains the point forecasts, lower and
-upper prediction bands, and the requested interval level.
+upper prediction bands (in ``fc.bands``), and the requested interval level.
 
 Step 4: Diagnostics
 -------------------

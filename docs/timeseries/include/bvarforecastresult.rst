@@ -8,7 +8,7 @@
      - hxm matrix, pointwise mean of the same simulated paths.
 
    * - fc.bands
-     - Array of :class:`credibleBand` structures, one per value in *fc.level*, in the same order: *level*, *q_lower* = (1 - *level*)/2, *q_upper* = (1 + *level*)/2, and the hxm matrices *lower* and *upper*, the quantiles of the simulated paths at *q_lower* and *q_upper*.
+     - Array of :class:`band` structures, one per value in *fc.level*, in the same order: *level*, *q_lower* = (1 - *level*)/2, *q_upper* = (1 + *level*)/2, and the hxm matrices *lower* and *upper*, the quantiles of the simulated paths at *q_lower* and *q_upper*.
 
    * - fc.level
      - Vector, the central masses of the bands, in ascending order. The headline interval uses *fc.level[1]*.

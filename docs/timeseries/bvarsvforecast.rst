@@ -28,7 +28,7 @@ Format
    :param seed: Optional keyword, simulation seed. Default = 42; overrides the control.
    :type seed: scalar
 
-   :param level: Optional keyword, central band masses in ascending order: 0.68, 0.90, or both. Default = ``{ 0.68, 0.90 }``; overrides the control. The headline interval uses *level[1]*.
+   :param level: Optional keyword, central band masses in ascending order: 0.68, 0.90, or both. Default = ``{ 0.68, 0.90 }``; overrides the control. The headline interval uses *level[1]*. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
    :type level: scalar or vector
 
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.

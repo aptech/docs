@@ -29,7 +29,7 @@
      - :func:`bvarFit` results with ``bands=1``: pointwise posterior median of *hd.hd*. Empty otherwise.
 
    * - hd.hd_bands
-     - :func:`bvarFit` results with ``bands=1``: array of :class:`credibleBand` structures, one per level.
+     - :func:`bvarFit` results with ``bands=1``: array of :class:`band` structures, one per level.
 
    * - hd.level
      - Vector, central masses of *hd.hd_bands*. Empty if no bands.

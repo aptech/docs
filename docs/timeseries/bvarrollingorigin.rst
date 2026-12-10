@@ -150,8 +150,8 @@ Format
           * - ev.ols_error, ev.mean_error, ev.median_error
             - Actual minus the least-squares forecast, the predictive mean or the predictive median, respectively.
 
-          * - ev.interval68_lower, ev.interval68_upper, ev.interval90_lower, ev.interval90_upper
-            - 68% and 90% central intervals, origin by origin.
+          * - ev.level, ev.bands
+            - *ev.level* is 0.68 | 0.90. *ev.bands* is an array of two :class:`band` structures, the 68% and 90% central intervals, origin by origin: *ev.bands[i].lower* and *ev.bands[i].upper* are (n_origins x h) x (n_models x m), columns model, then variable.
 
           * - ev.summary_available
             - Scalar, 1 if every cell succeeded; the averages are missing otherwise, and *ev.summary_reason* says why.

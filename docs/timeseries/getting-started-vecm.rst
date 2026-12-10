@@ -366,8 +366,8 @@ significance level; failure to reject does not establish the hypothesis.
 The seasonal coefficients remain unrestricted in both tests.
 
 ``denmark_fc.forecasts`` contains eight rows of level forecasts, in the
-same four-column order as the data. ``denmark_fc.lower`` and
-``denmark_fc.upper`` hold the corresponding 95% bounds. The 55 data rows end
+same four-column order as the data. ``denmark_fc.bands[1].lower`` and
+``denmark_fc.bands[1].upper`` hold the corresponding 95% bounds. The 55 data rows end
 in season 3, so the forecast begins in season 4. Future seasonal dummies are
 constructed automatically. The intervals include future shocks only.
 User regressors in ``ctl.xreg`` remain unavailable in these three procedures;

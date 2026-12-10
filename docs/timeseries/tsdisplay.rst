@@ -23,7 +23,7 @@ Format
    :param dates: Optional keyword, time values for the x-axis of the time plot, for example years. Overrides a date column in *y*. Default = the date column of *y* if present, otherwise 1, 2, ..., N.
    :type dates: Nx1 vector
 
-   :param level: Optional keyword, coverage of the white-noise band. Default = 0.95.
+   :param level: Optional keyword, coverage of the white-noise band. Default = 0.95. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
    :type level: scalar in (0, 1)
 
    :param title: Optional keyword, series name used in the time-plot title. Default = "Series".

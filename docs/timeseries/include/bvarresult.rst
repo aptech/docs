@@ -43,12 +43,11 @@
    * - result.b_sd
      - Kxm matrix, posterior standard deviation of B.
 
-   * - result.b_lower
-     - Kxm matrix, 16th percentile of posterior (lower 68% credible band).
+   * - result.b_bands
+     - Array of :class:`band` structures, one per requested level in ascending order (the *level* keyword of :func:`bvarFit`; default one band at 0.68). *result.b_bands[i].lower* and *result.b_bands[i].upper* are Kxm matrices, the exact (1 - *level*)/2 and (1 + *level*)/2 posterior quantiles of each coefficient of B at *result.b_bands[i].level* (each coefficient is Student-t; the draws are not used). At the default 0.68 they are the 16% and 84% quantiles.
 
-   * - result.b_upper
-     - Kxm matrix, 84th percentile of posterior (upper 68% credible band).
-
+   * - result.level
+     - Vector, the central masses of *result.b_bands*, in ascending order.
    * - result.sigma_mean
      - mxm matrix, posterior mean of the error covariance :math:`\Sigma`.
 
@@ -103,6 +102,9 @@
 
    * - result.n_draws
      - Scalar, number of retained draws.
+
+   * - result.n_kept
+     - Scalar, number of draws a later procedure can read: all the retained draws, equal to *result.n_draws*. The *n_draws* keyword of :func:`bvarForecast` and the other procedures that read draws takes at most this many.
 
    * - result.seed
      - Scalar, RNG seed used.

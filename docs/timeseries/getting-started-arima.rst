@@ -138,7 +138,7 @@ Step 4: Forecast 24 Months
 
     print "  h   Forecast      Lower      Upper";
     for i (1, 24, 1);
-        print sprintf("%3.0f %10.1f %10.1f %10.1f", i, fc.forecasts[i], fc.lower[i], fc.upper[i]);
+        print sprintf("%3.0f %10.1f %10.1f %10.1f", i, fc.forecasts[i], fc.bands[1].lower[i], fc.bands[1].upper[i]);
     endfor;
 
 You should see::

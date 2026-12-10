@@ -11,6 +11,8 @@ Format
 .. function:: fc = arimaForecast(result, h)
               fc = arimaForecast(result, h, xreg=X_future)
               fc = arimaForecast(result, h, level=0.99)
+              fc = arimaForecast(result, h, level=0.80|0.95)
+              fc = arimaForecast(result, h, level=0.16, quiet=1)
 
    :param result: an instance of an :class:`arimaResult` structure returned by
                   :func:`arimaFit` or :func:`autoArima`.
@@ -22,11 +24,14 @@ Format
    :param xreg: Optional keyword, future values of exogenous regressors. Required if the model was fit with *xreg*.
    :type xreg: hxM matrix
 
-   :param level: Optional keyword, finite confidence level strictly between 0 and 1. Default = 0.95.
+   :param level: Optional keyword, central mass of the prediction band: one value, or an ascending vector for several bands, each strictly between 0 and 1. Default = 0.95. Each level gives one element of *fc.bands*. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
 
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
 
-   :type level: scalar
+   :type level: scalar or vector
+
+   :param quiet: Optional keyword, 1 to leave out the line printed when a level is below 0.5. Default = 0.
+   :type quiet: scalar
 
    :return fc: An instance of a :class:`forecastResult` structure containing:
 
@@ -37,15 +42,17 @@ Format
 Units and Uncertainty
 ---------------------
 
-For ARIMA, *fc.h* is the requested horizon, *fc.m* is 1, and *fc.level* is
-the requested confidence level. Each forecast array has h rows and one column.
+For ARIMA, *fc.h* is the requested horizon, *fc.m* is 1, and *fc.level* lists
+the requested levels, one for each element of *fc.bands*. Each forecast array
+has h rows and one column. With several levels, each band holds the numbers a
+call with that level alone returns.
 
 .. list-table::
    :header-rows: 1
    :widths: 25 40 35
 
    * - Fitted transformation
-     - *forecasts*, *lower*, *upper*
+     - *forecasts*, *bands[i].lower*, *bands[i].upper*
      - *se*
    * - None
      - Conditional mean and prediction limits in data units
@@ -59,8 +66,8 @@ the requested confidence level. Each forecast array has h rows and one column.
 
 The log point forecast is the exponential of the predicted log value.
 It is **not** a bias-adjusted arithmetic mean. Do not construct original-unit
-intervals by adding or subtracting log-scale *se* from *forecasts*: use *lower*
-and *upper*. No bias-adjusted mean option is provided here.
+intervals by adding or subtracting log-scale *se* from *forecasts*: use the
+*lower* and *upper* of *bands*. No bias-adjusted mean option is provided here.
 
 With a negative *lambda*, the transformation maps every positive value below
 :math:`-1/\lambda`. A point forecast or prediction limit at or above
@@ -197,7 +204,7 @@ Log Nile Forecast and Plot
     plotSetXLabel(&forecast_plot, "Year");
     plotSetYLabel(&forecast_plot, "Flow (10^8 m^3)");
     plotSetLegend(&forecast_plot, "Median" $| "Lower 95%" $| "Upper 95%");
-    plotXY(forecast_plot, year_vec, fc.forecasts ~ fc.lower ~ fc.upper);
+    plotXY(forecast_plot, year_vec, fc.forecasts ~ fc.bands[1].lower ~ fc.bands[1].upper);
     plotSave("nile_log_forecast.svg", 900|600, "px");
 
 Run this in a writable directory, because ``plotSave`` writes the figure
@@ -224,7 +231,7 @@ all in the units of the data, while ``fc.se[1]`` is 0.1605 in log units.
     // Point forecasts and 95% prediction intervals
     print "  h    Forecast     Lower     Upper";
     for i (1, 24, 1);
-        print i;; print fc.forecasts[i];; print fc.lower[i];; print fc.upper[i];
+        print i;; print fc.forecasts[i];; print fc.bands[1].lower[i];; print fc.bands[1].upper[i];
     endfor;
 
 Custom Confidence Level
@@ -240,6 +247,24 @@ Custom Confidence Level
 
     // 99% prediction intervals (wider than 95%)
     fc = arimaForecast(result, 12, level=0.99);
+
+Several Levels at Once
+++++++++++++++++++++++
+
+::
+
+    new;
+    library timeseries;
+
+    y = loadd(getGAUSSHome("pkgs/timeseries/examples/data/airpassengers.csv"), "value");
+    result = arimaFit(y, 1, 1, 1, 0, 1, 1, 12, quiet=1);
+
+    // An 80% and a 95% band: fc.bands[1] is the 80% band, fc.bands[2] the 95% band.
+    fc = arimaForecast(result, 12, level=0.80|0.95);
+
+    print fc.bands[1].level;
+    print fc.bands[2].level;
+    print fc.bands[2].lower ~ fc.forecasts ~ fc.bands[2].upper;
 
 ARIMAX with Future Regressors
 +++++++++++++++++++++++++++++

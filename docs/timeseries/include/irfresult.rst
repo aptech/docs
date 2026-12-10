@@ -5,7 +5,7 @@
      - (h+1)·m x m matrix, the responses: point estimates for a :func:`varFit` result, using its chosen residual covariance for one-standard-deviation shocks, pointwise posterior medians otherwise. Rows h·m+1 to (h+1)·m hold horizon h; element [i, j] of that block is the response of variable i to shock j. The first block (h = 0) is the impact matrix.
 
    * - irf.bands
-     - Array of :class:`credibleBand` structures, one per level (posterior fits only). ``irf.bands[k].lower`` and ``irf.bands[k].upper`` have the layout of *irf.irf*; ``irf.bands[k].level`` is the central mass.
+     - Array of :class:`band` structures, one per level (posterior fits only). ``irf.bands[k].lower`` and ``irf.bands[k].upper`` have the layout of *irf.irf*; ``irf.bands[k].level`` is the central mass.
 
    * - irf.level
      - Vector, central masses of the bands. Empty for :func:`varFit` results.
@@ -14,7 +14,7 @@
      - Cumulative responses (sum of the responses from horizon 0 to h), same layout as *irf.irf*. Empty unless ``cumulative=1``. For posterior fits each draw is cumulated before summarizing.
 
    * - irf.cirf_bands
-     - Array of :class:`credibleBand` structures for *irf.cirf* (posterior fits with ``cumulative=1``).
+     - Array of :class:`band` structures for *irf.cirf* (posterior fits with ``cumulative=1``).
 
    * - irf.irf_point
      - :func:`bvarFit` results with Cholesky identification: responses at the posterior mean of the coefficients and covariance matrix. Empty otherwise.

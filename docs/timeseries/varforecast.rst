@@ -18,6 +18,8 @@ Format
 
    :param level: Optional keyword, central mass of each prediction band. Default = 0.95. For the default 95% band, *fc.bands[1].q_lower* is 0.025 and *fc.bands[1].q_upper* is 0.975, with the corresponding forecast limits in *fc.bands[1].lower* and *fc.bands[1].upper*. Multiple masses must be strictly ascending and between 0 and 1.
 
+       A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
+
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
 
    :type level: scalar or vector
@@ -131,8 +133,8 @@ Accessing Individual Variables
 
     // Select GDP growth by name
     gdp_fc = fc.forecasts[., "gdp_growth"];
-    gdp_lo = fc.lower[., "gdp_growth"];
-    gdp_hi = fc.upper[., "gdp_growth"];
+    gdp_lo = fc.bands[1].lower[., "gdp_growth"];
+    gdp_hi = fc.bands[1].upper[., "gdp_growth"];
 
     print "GDP forecast with 95% CI:";
     print gdp_fc~gdp_lo~gdp_hi;

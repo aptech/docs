@@ -5,7 +5,7 @@
      - Vector, requested central masses in ascending order; the headline interval uses *dfc.level[1]*. Default = ``{ 0.68, 0.90 }``.
 
    * - dfc.bands
-     - Array of :class:`credibleBand` structures with *level*, *q_lower*, *q_upper*, *lower* and *upper*.
+     - Array of :class:`band` structures with *level*, *q_lower*, *q_upper*, *lower* and *upper*.
 
    * - dfc.mean
      - hxm matrix, arithmetic mean across forecast paths. Empty for :func:`tvpSvForecast`, which reports the median as its point forecast.

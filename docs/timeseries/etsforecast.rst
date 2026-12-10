@@ -10,6 +10,7 @@ Format
 
 .. function:: fc = etsForecast(result, h)
               fc = etsForecast(result, h, level=0.90)
+              fc = etsForecast(result, h, level=0.80|0.95)
 
    :param result: an instance of an :class:`etsResult` structure returned by :func:`etsFit` or :func:`autoEts`.
    :type result: struct
@@ -17,13 +18,13 @@ Format
    :param h: forecast horizon.
    :type h: scalar
 
-   :param level: Optional keyword, prediction interval level. Default = 0.95.
+   :param level: Optional keyword, central mass of the prediction band: one value, or an ascending vector for several bands, each strictly between 0 and 1. Default = 0.95. Each level gives one element of *fc.bands*. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
 
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
 
-   :type level: scalar
+   :type level: scalar or vector
 
-   :param quiet: Optional keyword, reserved output-control argument. Default = 0.
+   :param quiet: Optional keyword, 1 to leave out the line printed when a level is below 0.5. Default = 0.
    :type quiet: scalar
 
    :return fc: An instance of a :class:`forecastResult` structure containing:
@@ -64,7 +65,7 @@ zero width.
 
 Models with additive errors and a multiplicative season, ETS(A,N,M),
 ETS(A,A,M) and ETS(A,Ad,M), have no analytic prediction interval: their
-``fc.se``, ``fc.lower`` and ``fc.upper`` are missing.
+``fc.se`` and the *lower* and *upper* of every band in ``fc.bands`` are missing.
 
 Library
 -------

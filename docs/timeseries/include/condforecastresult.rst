@@ -7,20 +7,14 @@
    * - cfc.median
      - hxm matrix, pointwise median of the simulated paths. For a VAR fit the shocks use its selected *sigma* and the trend is continued automatically.
 
-   * - cfc.lower
-     - hxm matrix, lower edge of the first band in *cfc.bands*.
-
-   * - cfc.upper
-     - hxm matrix, upper edge of the first band in *cfc.bands*.
-
    * - cfc.bands
-     - Array of :class:`credibleBand` structures, one per requested level: *level*, *lower*, *upper*, *q_lower*, *q_upper*.
+     - Array of :class:`band` structures, one per requested level: *level*, *lower*, *upper*, *q_lower*, *q_upper*. The first band is the headline band.
 
    * - cfc.effect
      - hxm matrix, scenario effect: for each parameter draw, the expected path with the conditions minus the expected path without them; pointwise median across draws.
 
    * - cfc.effect_bands
-     - Array of :class:`credibleBand` structures, bands of the scenario effect.
+     - Array of :class:`band` structures, bands of the scenario effect.
 
    * - cfc.draws
      - (n_draws*h)xm matrix, every simulated path when *store_draws* = 1 (rows (d-1)*h+1 to d*h belong to path d); empty otherwise.

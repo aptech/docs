@@ -64,6 +64,9 @@ Format
                   *ctl.lambda* is used; its default disables Box-Cox.
    :type lambda: scalar or string
 
+   :param level: Optional keyword, central mass of the coefficient bands *result.coef_bands*: one value, or an ascending vector for several bands, each strictly between 0 and 1. If omitted, *ctl.level* is used; its default is 0.95. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
+   :type level: scalar or vector
+
    :param quiet: Optional output control. Set to 1 to suppress the summary.
                  If omitted, *ctl.quiet* is used.
    :type quiet: scalar
@@ -304,7 +307,7 @@ standard error by that constant and changes nothing else.
 **Standard errors.** The standard errors come from the observed information
 matrix: the Hessian of the log-likelihood at the estimates. It is computed
 numerically, by Richardson extrapolation of central differences. The
-t-statistics, p-values and 95% confidence bounds use the normal distribution.
+t-statistics, p-values and the coefficient bands (95% by default) use the normal distribution.
 A two-sided probability that rounds to zero in double precision is returned
 as 0. The summary displays p-values below 0.001 as ``< 0.001``.
 Software that reports outer-product-of-gradients standard errors by default

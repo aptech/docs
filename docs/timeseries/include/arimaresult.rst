@@ -32,11 +32,11 @@
    * - result.pval
      - Kx1 vector, two-sided p-values.
 
-   * - result.ci_lower
-     - Kx1 vector, lower 95% confidence bounds.
+   * - result.coef_bands
+     - Array of :class:`band` structures, one per requested level in ascending order (the *level* keyword; default one band at 0.95). *result.coef_bands[i].lower* and *result.coef_bands[i].upper* are Kx1 vectors of normal-approximation confidence bounds, the coefficient plus and minus the normal quantile times the standard error, at *result.coef_bands[i].level*.
 
-   * - result.ci_upper
-     - Kx1 vector, upper 95% confidence bounds.
+   * - result.level
+     - Vector, the central masses of *result.coef_bands*, in ascending order.
 
    * - result.coef_names
      - Kx1 string array, coefficient labels (e.g., ``"AR(1)"``, ``"MA(1)"``,

@@ -67,6 +67,8 @@
    * - ctl.seed
      - Scalar, random number seed. Default = 42.
 
+   * - ctl.level
+     - Scalar or ascending vector, central masses of the coefficient bands *result.b_bands*. Default = 0.68.
    * - ctl.xreg
      - TxK matrix, exogenous regressors. Default = empty (none).
 

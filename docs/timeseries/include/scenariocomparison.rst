@@ -14,7 +14,7 @@
      - hxm matrix, pointwise median across draws of the alternative's expected path minus the baseline's.
 
    * - sc.difference_bands
-     - Array of :class:`credibleBand` structures, bands of the difference, one per level.
+     - Array of :class:`band` structures, bands of the difference, one per level.
 
    * - sc.difference_draws
      - (n_draws*h)xm matrix, every draw's difference when *store_draws* = 1 (rows (d-1)*h+1 to d*h belong to draw d); empty otherwise.

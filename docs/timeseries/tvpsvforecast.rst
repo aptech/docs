@@ -22,7 +22,7 @@ Format
    :param seed: Optional keyword, seed of the simulation's random numbers. Default = 42. The same fit, settings and seed give the same forecast.
    :type seed: scalar
 
-   :param level: Optional keyword, ascending central masses strictly between 0 and 1. Default = ``{ 0.68, 0.90 }``. The band for level L runs from the (1-L)/2 to the (1+L)/2 percentile of the paths.
+   :param level: Optional keyword, ascending central masses strictly between 0 and 1. Default = ``{ 0.68, 0.90 }``. The band for level L runs from the (1-L)/2 to the (1+L)/2 percentile of the paths. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
    :type level: scalar or vector
 
    :param parameter_drift: Optional keyword, 1 to step the coefficients, contemporaneous relations and log variances forward over the horizon by their random walks; 0 to hold each kept draw's last-fit-date values. Shocks are drawn in both cases. Default = 1.

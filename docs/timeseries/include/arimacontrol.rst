@@ -66,6 +66,9 @@
        A model with two or more differences in total has no constant to
        estimate, so :func:`arimaFit` refuses ``"mean"`` and ``"drift"`` there.
 
+   * - ctl.level
+     - Scalar or ascending vector, central masses of the coefficient bands *result.coef_bands*. Default = 0.95.
+
    * - ctl.quiet
      - Scalar, output control. Set to 1 to suppress printed output. Default = 0.
 

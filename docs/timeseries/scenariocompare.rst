@@ -33,6 +33,8 @@ Format
 
    :param level: Optional keyword, central mass of each band. Default = ``{ 0.68, 0.90 }``.
 
+       A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
+
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
        scenarioCompare defaults to 68% and 90% bands for every fit, classical fits included.
 

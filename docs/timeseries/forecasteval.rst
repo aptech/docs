@@ -48,8 +48,10 @@ Format
 
    :param level: Optional keyword, band levels whose coverage is reported. Values must be strictly between 0 and 1 and strictly ascending without repeats. Descending or repeated values are refused; the function does not sort them. Default = ``{ 0.68, 0.90 }``.
 
+       A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
+
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
-       forecastEval requests 68% and 90% band coverage by default for every model.
+       forecastEval requests 68% and 90% band coverage by default for every model. Classical models (ARIMA, ETS) are scored at these levels, not at the 0.95 that :func:`arimaForecast` and :func:`etsForecast` use by default.
 
    :type level: vector
 
@@ -577,7 +579,7 @@ With one target the rows are just the start dates or horizons.
    * - medians
      - (TO) x (hM) predictive medians, scored by MAE (equal to *forecasts* except for a BVAR).
    * - lower, upper
-     - (TO) x (hML) band bounds; level *l* uses columns (l-1)hM+1 to lhM (missing: no band).
+     - (TO) x (hML) band bounds, one wide table with every level side by side; level *l* uses columns (l-1)hM+1 to lhM (missing: no band). They are not a forecast's *bands* array.
    * - status
      - O x M: 0 fitted, 2 fitted but not converged, other values failed.
    * - status_messages

@@ -19,6 +19,8 @@ Format
 
    :param level: Optional keyword, coverage of the forecast intervals, strictly between 0 and 1. Default = 0.95.
 
+       A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
+
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
 
    :type level: scalar
@@ -37,11 +39,8 @@ Format
           * - fc.se
             - hxM matrix, forecast standard errors.
 
-          * - fc.lower
-            - hxM matrix, lower bounds of the forecast intervals.
-
-          * - fc.upper
-            - hxM matrix, upper bounds of the forecast intervals.
+          * - fc.bands
+            - One :class:`band` structure for the requested level: *fc.bands[1].lower* and *fc.bands[1].upper* are hxM matrices of the lower and upper bounds of the forecast intervals, and *fc.bands[1].level* is their coverage.
 
           * - fc.level
             - Scalar, coverage of the intervals.
@@ -115,7 +114,7 @@ For 90% intervals without the printout:
 ::
 
     fc = vecmForecast(vr, 8, level=0.90, quiet=1);
-    print fc.lower~fc.upper;
+    print fc.bands[1].lower~fc.bands[1].upper;
 
 Remarks
 -------
