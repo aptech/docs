@@ -19,7 +19,7 @@ Evaluate Bayesian VAR forecasts out of sample: refit at a series of forecast ori
 Format
 ------
 
-.. function:: ev = bvarRollingOrigin(y, tightness, model_names, reestimation_policy, truth_vintage, p={}, const=1, initial_window=0, h=1, step=1, n_draws=5000, posterior_seed_base=120260723, origin_seed_stride=1000003, forecast_seed_offset=500000, energy_draw_stride=5, lag_decay=1, lag1_prior_mean=1, sigma_prior_df={}, intercept_vc=1e7, residual_variances="ar_p", residual_variances_values={}, pit_bins=10, overall_tightness={}, choose_by="map")
+.. function:: ev = bvarRollingOrigin(y, tightness, model_names, reestimation_policy, truth_vintage, p={}, const=1, initial_window=0, h=1, step=1, n_draws=5000, seed=42, energy_draw_stride=5, lag_decay=1, lag1_prior_mean=1, sigma_prior_df={}, intercept_vc=1e7, residual_variances="ar_p", residual_variances_values={}, pit_bins=10, overall_tightness={}, choose_by="map")
 
    :param y: the data, oldest row first. A single date column in a dataframe is used as the time index and left out of the model.
    :type y: TxM matrix or dataframe
@@ -54,14 +54,8 @@ Format
    :param n_draws: Optional keyword, simulated paths per model and origin. Default = 5000.
    :type n_draws: scalar
 
-   :param posterior_seed_base: Optional keyword, seed of the first origin's posterior draws; origin *k* uses *posterior_seed_base* + (*k* - 1) x *origin_seed_stride*. Every model at an origin uses the same seeds. Default = 120260723.
-   :type posterior_seed_base: scalar
-
-   :param origin_seed_stride: Optional keyword, increment between origin seeds. Default = 1000003.
-   :type origin_seed_stride: scalar
-
-   :param forecast_seed_offset: Optional keyword, offset from an origin's posterior seed to its forecast seed. Default = 500000.
-   :type forecast_seed_offset: scalar
+   :param seed: Optional keyword, a whole number from 0 up to 2^53 - 1 minus ((number of origins - 1) x 1000003 + 500000); a larger seed is refused. Origin *k* draws its posterior with seed *seed* + (*k* - 1) x 1000003 and its forecast shocks with that number + 500000; every model at an origin uses the same two seeds. The seeds used are returned in *ev.seeds*. Default = 42.
+   :type seed: scalar
 
    :param energy_draw_stride: Optional keyword, stride for subsampling paths when computing the energy score. Default = 5.
    :type energy_draw_stride: scalar

@@ -57,9 +57,6 @@ Format
           * - fc.model
             - String, ``"VECM"``.
 
-          * - fc.training_dates
-            - Tx1 POSIX date index from the fit; empty for an undated fit.
-
           * - fc.freq
             - String, resolved frequency from the fit; empty for an undated fit.
 

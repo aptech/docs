@@ -11,7 +11,7 @@ Format
 .. function:: c = bvarChoose()
               c = bvarChoose(start)
 
-   :param start: Optional input, a positive number, a positive vector with one value per series, or ``"ar_p"`` / ``"ar_1"``. Default = {}, using the setting in the control or spec, otherwise its default. For an inactive SOC or SUR prior the default start is 1. Use a method mark with *residual_variances* and a vector mark with *residual_variances_values*. A method mark clears variance values inherited from the control or spec. Variance values supplied in the same call still win. To search from values already held in the control, use ``residual_variances_values=bvarChoose()``.
+   :param start: Optional input, a positive number, a positive vector with one value per series, or ``"ar_p"`` / ``"ar_1"``. Default = {}, using the setting in the control, otherwise its default. For an inactive SOC or SUR prior the default start is 1. Use a method mark with *residual_variances* and a vector mark with *residual_variances_values*. A method mark clears variance values inherited from the control. Variance values supplied in the same call still win. To search from values already held in the control, use ``residual_variances_values=bvarChoose()``.
    :type start: scalar, vector or string
 
    :return c: An instance of a :class:`bvarChoice` structure holding the start. Pass it as the value of the setting's keyword.
@@ -102,8 +102,8 @@ outside its search range is refused.
 fitted model as a recipe; selected settings are held, not reselected at each
 origin. See the forecast comparison in :func:`bvarPriorSelect`.
 
-A control structure (:class:`bvarControl`) or a spec
-(:class:`bvarMacroForecastSpec`) holds values only. What is chosen is
+A control structure (:class:`bvarControl` or
+:class:`bvarMacroForecastControl`) holds values only. What is chosen is
 marked in the call, never stored in the structure. A value in the structure
 is where ``bvarChoose()`` starts.
 

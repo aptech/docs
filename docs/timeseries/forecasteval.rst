@@ -8,7 +8,7 @@ Pseudo out-of-sample forecast evaluation: refit each model at repeated start dat
 Format
 ------
 
-.. function:: fe = forecastEval(y, models = "", train_end = "", h = 0, benchmark = "", window = "expanding", step = 1, period = 1, forecasts = {}, names = "", target = "", origins = {}, level = {0.68, 0.90}, dm = "hln", periods = {}, seed = 42, quiet = 0)
+.. function:: fe = forecastEval(y, models = "", train_end = "", h = 0, benchmark = "", window = "expanding", step = 1, period = 1, forecasts = {}, model_names = "", target = "", origins = {}, level = {0.68, 0.90}, dm = "hln", periods = {}, seed = 42, quiet = 0)
 
    :param y: the data: one series, or a dataframe with named columns and an optional date column. Fitted VAR, BVAR and VECM models find their variables in *y* by name.
    :type y: Nx1 vector or dataframe
@@ -37,8 +37,8 @@ Format
    :param forecasts: Optional keyword, forecasts made elsewhere for one target: one row per start date and *h* columns per model. The start dates must be those implied by *train_end* and *step* (or *origins*). Benchmark forecasts are still made by the function.
    :type forecasts: matrix
 
-   :param names: Optional keyword, names of the *forecasts* models.
-   :type names: string array
+   :param model_names: Optional keyword, names of the *forecasts* models.
+   :type model_names: string array
 
    :param target: Optional keyword, name of the variable to score, or a string array of names. Default = the variables of the first fitted model, or the series when *y* has one column.
    :type target: string or string array
@@ -50,7 +50,6 @@ Format
 
        A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
 
-       Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
        forecastEval requests 68% and 90% band coverage by default for every model. Classical models (ARIMA, ETS) are scored at these levels, not at the 0.95 that :func:`arimaForecast` and :func:`etsForecast` use by default.
 
    :type level: vector

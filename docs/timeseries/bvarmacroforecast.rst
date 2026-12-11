@@ -11,7 +11,7 @@ a least-squares VAR.
 Format
 ------
 
-.. function:: wf = bvarMacroForecast(y, h={}, holdout={}, lag1_prior_mean={}, max_lags={}, lag_ic="", overall_tightness={}, baseline="", level={}, dates={}, freq="", n_draws={}, seed={}, const={}, quiet={}, spec={}, residual_variances={}, residual_variances_values={})
+.. function:: wf = bvarMacroForecast(y, h={}, holdout={}, lag1_prior_mean={}, max_lags={}, ic="", overall_tightness={}, baseline="", level={}, dates={}, freq="", n_draws={}, seed={}, const={}, quiet={}, ctl={}, residual_variances={}, residual_variances_values={})
 
    :param y: The series to forecast, one column per variable, with no missing
        values. A dataframe supplies the variable names used in the tables and
@@ -38,10 +38,10 @@ Format
        Default = 8.
    :type max_lags: scalar
 
-   :param lag_ic: Optional keyword, criterion that chooses the lag order
+   :param ic: Optional keyword, criterion that chooses the lag order
        between 1 and *max_lags*: ``"aic"``, ``"bic"`` or ``"hq"``.
        Default = ``"bic"``.
-   :type lag_ic: string
+   :type ic: string
 
    :param overall_tightness: Optional keyword, how strongly the prior pulls
        the coefficients toward their prior means; smaller values pull harder.
@@ -49,8 +49,8 @@ Format
        chooses it from the training rows with :func:`bvarPriorSelect` (the
        value with the highest marginal likelihood times a weak prior on the
        tightness, between 0.0001 and 5), starting at the *overall_tightness*
-       of *spec*; ``bvarChoose(x)`` starts the search at *x*. Default: held
-       at the *overall_tightness* of *spec*, 0.2 unless changed, with no
+       of *ctl*; ``bvarChoose(x)`` starts the search at *x*. Default: held
+       at the *overall_tightness* of *ctl*, 0.2 unless changed, with no
        search.
    :type overall_tightness: scalar or struct
 
@@ -93,21 +93,21 @@ Format
    :param quiet: Optional keyword, 1 to print nothing. Default = 0.
    :type quiet: scalar
 
-   :param spec: Optional keyword, a :class:`bvarMacroForecastSpec` structure
-       from ``bvarMacroForecastSpecCreate`` holding the settings above. A
-       keyword given in the call replaces the value in *spec*. A spec holds
+   :param ctl: Optional keyword, a :class:`bvarMacroForecastControl` structure
+       from ``bvarMacroForecastControlCreate`` holding the settings above. A
+       keyword given in the call replaces the value in *ctl*. A control structure holds
        values only: what is chosen is set in the call.
-       *spec.overall_tightness* is the tightness held, or where
+       *ctl.overall_tightness* is the tightness held, or where
        ``bvarChoose()`` starts the search.
-   :type spec: struct
+   :type ctl: struct
 
-   :param residual_variances: Optional keyword, ``"ar_p"`` (default: each series' AR(p) with a constant on the full training sample) or ``"ar_1"`` (drop the first *p* rows, then fit AR(1) with a constant, as in GLP 2015). ``bvarChoose()`` or ``bvarChoose("ar_1")`` marks the variances for search. This keyword, including a mark, clears variance values inherited from the spec. Values supplied through *residual_variances_values* in the same call still win.
+   :param residual_variances: Optional keyword, ``"ar_p"`` (default: each series' AR(p) with a constant on the full training sample) or ``"ar_1"`` (drop the first *p* rows, then fit AR(1) with a constant, as in GLP 2015). ``bvarChoose()`` or ``bvarChoose("ar_1")`` marks the variances for search. This keyword, including a mark, clears variance values inherited from *ctl*. Values supplied through *residual_variances_values* in the same call still win.
    :type residual_variances: string or struct
 
    :param residual_variances_values: Optional keyword, a positive vector with one variance per series. These values override the method. ``bvarChoose(v)`` marks the variances for search starting at *v*. Default = empty.
    :type residual_variances_values: Mx1 or 1xM vector, or struct
 
-   The spec has the same *residual_variances* and *residual_variances_values*
+   The control structure has the same *residual_variances* and *residual_variances_values*
    fields. Keywords override those fields. A variance search here also needs
    ``overall_tightness=bvarChoose()``. Chosen values are held for the full-sample
    refit after the holdout fit.
@@ -133,8 +133,8 @@ Format
           * - wf.prior_search
             - :class:`priorSelectResult` structure. *wf.prior_search.overall_tightness* is the tightness used; *wf.prior_search.status* is "converged", "not_converged" or "at_bound" after a search and "not_run" when the tightness was held; *wf.prior_search.choose* lists what was chosen (``""`` when nothing was); *wf.prior_search.residual_variances_values* holds the chosen residual variances when they were chosen.
 
-          * - wf.spec
-            - :class:`bvarMacroForecastSpec` structure, every setting as used.
+          * - wf.ctl
+            - :class:`bvarMacroForecastControl` structure, every setting as used.
 
           * - wf.used_holdout
             - Scalar, 1 if a holdout check was made.
@@ -292,7 +292,7 @@ forecast for the variables you name.
         h=4,
         lag1_prior_mean={ 0, 1, 1, 1 },
         max_lags=4,
-        lag_ic="aic",
+        ic="aic",
         overall_tightness=0.2,
         level=0.90,
         quiet=1
@@ -332,7 +332,7 @@ forecast for the variables you name.
 Settings Kept in One Place
 ++++++++++++++++++++++++++
 
-A :class:`bvarMacroForecastSpec` structure holds the settings so that several
+A :class:`bvarMacroForecastControl` structure holds the settings so that several
 calls can share them. A keyword given in the call replaces the value in the
 structure.
 
@@ -349,28 +349,28 @@ structure.
 
     // Settings kept in one place and reused. What is chosen is marked in
     // each call.
-    struct bvarMacroForecastSpec spec;
-    spec = bvarMacroForecastSpecCreate();
-    spec.h = 12;
-    spec.max_lags = 4;
-    spec.lag_ic = "aic";
-    spec.n_draws = 2000;
-    spec.quiet = 1;
+    struct bvarMacroForecastControl ctl;
+    ctl = bvarMacroForecastControlCreate();
+    ctl.h = 12;
+    ctl.max_lags = 4;
+    ctl.ic = "aic";
+    ctl.n_draws = 2000;
+    ctl.quiet = 1;
 
     struct bvarMacroForecastResult wf_a, wf_b;
     wf_a = bvarMacroForecast(
         y,
         lag1_prior_mean={ 0, 1, 1, 1 },
         overall_tightness=bvarChoose(),
-        spec=spec
+        ctl=ctl
     );
-    // A keyword given in the call replaces the value in spec.
+    // A keyword given in the call replaces the value in ctl.
     wf_b = bvarMacroForecast(
         y,
         lag1_prior_mean={ 0, 1, 1, 1 },
         h=4,
         overall_tightness=bvarChoose(),
-        spec=spec
+        ctl=ctl
     );
 
     print "Forecast rows: " $+ ntos(rows(wf_a.forecast.median))
@@ -407,7 +407,7 @@ variable the printed summary lists them. The prior means are a
 fixed part of the prior: the search chooses the tightness, not the means.
 
 **The tightness search.** Left out, the overall tightness is held at
-*spec.overall_tightness*, 0.2 unless changed, and nothing is searched.
+*ctl.overall_tightness*, 0.2 unless changed, and nothing is searched.
 ``overall_tightness=bvarChoose()`` looks for the overall tightness alone, with
 the Minnesota prior's lag decay at 1 and without the sum-of-coefficients
 and single-unit-root priors. Only the overall tightness and the residual
@@ -474,4 +474,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`bvarChoose`, :func:`printForecast`, :func:`plotForecast`, :func:`bvarMacroForecastPrint`, :func:`bvarMacroForecastPlot`, :func:`bvarForecast`, :func:`bvarFit`, :func:`varLagSelect`, :func:`bvarPriorSelect`, :func:`forecastEval`
+.. seealso:: Functions :func:`bvarChoose`, :func:`printForecast`, :func:`plotForecast`, :func:`bvarMacroForecastPrint`, :func:`bvarForecast`, :func:`bvarFit`, :func:`varLagSelect`, :func:`bvarPriorSelect`, :func:`forecastEval`

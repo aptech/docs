@@ -105,4 +105,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`printForecast`, :func:`bvarMacroForecast`, :func:`bvarMacroForecastPlot`, :func:`plotForecast`
+.. seealso:: Functions :func:`printForecast`, :func:`bvarMacroForecast`, :func:`plotForecast`

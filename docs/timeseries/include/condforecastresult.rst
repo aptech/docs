@@ -17,10 +17,10 @@
      - Array of :class:`band` structures, bands of the scenario effect.
 
    * - cfc.draws
-     - (n_draws*h)xm matrix, every simulated path when *store_draws* = 1 (rows (d-1)*h+1 to d*h belong to path d); empty otherwise.
+     - (n_draws*h)xm matrix, every simulated path (rows (d-1)*h+1 to d*h belong to path d). Empty in the two results nested in a :func:`scenarioCompare` result.
 
    * - cfc.effect_draws
-     - (n_draws*h)xm matrix, every draw's scenario effect when *store_draws* = 1, same layout; empty otherwise.
+     - (n_draws*h)xm matrix, every draw's scenario effect, same layout. Empty in the two results nested in a :func:`scenarioCompare` result.
 
    * - cfc.forecast_dates
      - hx1 vector, dates of the forecast steps when the fit is dated; empty otherwise.

@@ -37,12 +37,6 @@
    * - fc.var_names
      - Mx1 string array, variable names of the fit.
 
-   * - fc.training_dates
-     - Tx1 vector, dates of the fitted data. Empty when the fit has no dates.
-
-   * - fc.xreg
-     - TxK matrix, exogenous regressors of the fit. Empty matrix if none.
-
    * - fc.xreg_future
      - hxK matrix, future values of the exogenous regressors as supplied. Empty matrix if none.
 
@@ -56,7 +50,7 @@
      - Scalar, number of observations in the fit (T).
 
    * - fc.fit_settings
-     - :class:`bvarControl` structure, the settings of the fit, as in *result.fit_settings*.
+     - :class:`bvarControl` structure, the settings of the fit, as in *result.fit_settings*, except *xreg*, which is empty: the fit keeps the regressors.
 
    * - fc.coefficient_prior_mean
      - Kxm matrix, the prior mean of B used by the fit.

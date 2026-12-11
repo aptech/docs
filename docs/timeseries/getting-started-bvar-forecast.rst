@@ -29,7 +29,7 @@ The Canonical Workflow
         holdout=20,
         lag1_prior_mean=0,
         max_lags=8,
-        lag_ic="bic",
+        ic="bic",
         overall_tightness=bvarChoose(),
         baseline="ols_var",
         level=0.68,
@@ -72,7 +72,7 @@ Step 2: Run the W1 Forecast
         holdout=20,
         lag1_prior_mean=0,
         max_lags=4,
-        lag_ic="bic",
+        ic="bic",
         overall_tightness=bvarChoose(),
         baseline="ols_var",
         level=0.68,
@@ -184,7 +184,7 @@ Concise 3-Variable Example
         holdout=20,
         lag1_prior_mean=0,
         max_lags=4,
-        lag_ic="bic",
+        ic="bic",
         overall_tightness=bvarChoose(),
         baseline="ols_var",
         level=0.68,
@@ -202,5 +202,5 @@ Related Functions
 -----------------
 
 See :func:`bvarMacroForecast`, :func:`printForecast`,
-:func:`plotForecast`, :func:`bvarMacroForecastPrint`, and
-:func:`bvarMacroForecastPlot` for function-level details.
+:func:`plotForecast`, and :func:`bvarMacroForecastPrint` for function-level
+details.

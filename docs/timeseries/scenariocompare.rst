@@ -8,7 +8,7 @@ Compare two scenario forecasts on the same fitted model: each scenario's forecas
 Format
 ------
 
-.. function:: sc = scenarioCompare(fit, baseline, alternative, names={}, variable={}, units="", label="Scenario comparison", level={0.68, 0.90}, n_draws={}, seed=42, store_draws=0, quiet=0, xreg_future={})
+.. function:: sc = scenarioCompare(fit, baseline, alternative, names={}, variable={}, units="", label="Scenario comparison", level={0.68, 0.90}, n_draws={}, seed=42, quiet=0, xreg_future={})
 
    :param fit: result from :func:`bvarFit` (posterior draws), :func:`varFit` (coefficients fixed at their least-squares estimates) or :func:`vecmToVar` (the VECM's coefficients fixed; refused when the VECM was fit with seasonal dummies or your own regressors). For a :func:`vecmToVar` result the forecast without conditions is the VECM's point forecast.
    :type fit: struct
@@ -45,9 +45,6 @@ Format
 
    :param seed: Optional keyword, seed for the simulated shocks. Default = 42.
    :type seed: scalar
-
-   :param store_draws: Optional keyword, 1 to keep every draw's difference in *sc.difference_draws*. Default = 0.
-   :type store_draws: scalar
 
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.
    :type quiet: scalar

@@ -8,7 +8,7 @@ Forecast a VAR or Bayesian VAR given assumed future values of some variables (a 
 Format
 ------
 
-.. function:: cfc = condForecast(fit, path, level={0.68, 0.90}, n_draws={}, seed=42, quiet=0, xreg_future={}, averages={}, average_of={}, store_draws=0)
+.. function:: cfc = condForecast(fit, path, level={0.68, 0.90}, n_draws={}, seed=42, quiet=0, xreg_future={}, averages={}, average_of={})
 
    :param fit: result from :func:`bvarFit` (one simulated path per posterior draw) or :func:`varFit` (coefficients fixed at their least-squares estimates and the residual covariance at its maximum likelihood value, divisor *T*, as in :func:`varForecast`), or a VECM written as a VAR by :func:`vecmToVar` (coefficients and the VECM's maximum likelihood covariance held fixed; refused when the VECM was fit with seasonal dummies or your own regressors).
    :type fit: struct
@@ -42,9 +42,6 @@ Format
 
    :param average_of: Optional keyword, the variable of each *averages* row, by name or number: one for every row, or one per row.
    :type average_of: string, string array or vector
-
-   :param store_draws: Optional keyword, 1 to keep every simulated path in *cfc.draws* and every draw's scenario effect in *cfc.effect_draws*. Default = 0.
-   :type store_draws: scalar
 
    :return cfc: An instance of a :class:`condForecastResult` structure containing:
 
@@ -101,8 +98,8 @@ the two expected paths:
     cut = hold;
     cut[., 7] = 1.64 - ({ 0.25, 0.5, 0.75, 1, 1, 1, 1, 1 });
 
-    a = condForecast(fit, hold, store_draws=1, quiet=1);
-    b = condForecast(fit, cut, store_draws=1, quiet=1);
+    a = condForecast(fit, hold, quiet=1);
+    b = condForecast(fit, cut, quiet=1);
 
     // Inflation (column 4): one row per draw, one column per quarter
     d = reshape(b.effect_draws[., 4] - a.effect_draws[., 4], a.n_draws, 8);

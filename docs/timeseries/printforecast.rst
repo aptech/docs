@@ -14,8 +14,6 @@ Format
               printForecast(wf, horizons=8)
               printForecast(wf, vars=vars, horizons=horizons)
               printForecast(fc)
-              forecastPrint(wf, vars=vars, horizons=horizons)
-              forecastPrint(fc)
 
    :param wf: Workflow result returned by :func:`bvarMacroForecast`.
    :type wf: struct bvarMacroForecastResult
@@ -50,7 +48,7 @@ Print Workflow Forecast Output
         holdout=20,
         lag1_prior_mean=0,
         max_lags=4,
-        lag_ic="bic",
+        ic="bic",
         overall_tightness=bvarChoose(),
         baseline="ols_var",
         level=0.68,
@@ -132,8 +130,6 @@ Selection Rules for Workflow Input
 
 Compatibility Aliases
 ---------------------
-
-:func:`forecastPrint` is a compatibility alias for :func:`printForecast`.
 :func:`bvarMacroForecastPrint` remains available as a workflow-specific
 compatibility alias. New examples use :func:`printForecast`.
 

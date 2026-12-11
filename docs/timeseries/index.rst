@@ -280,8 +280,6 @@ Plotting
 
    * - :func:`plotForecast`
      - Forecast fan chart with historical data and prediction bands.
-   * - :func:`bvarMacroForecastPlot`
-     - Compatibility alias for plotting a :func:`bvarMacroForecast` workflow result.
    * - :func:`arimaPlotForecast`
      - ARIMA forecast chart with historical data and prediction band.
    * - :func:`etsPlotForecast`
@@ -492,7 +490,6 @@ Control Structure Creators
     :caption: Plotting
 
     plotforecast
-    bvarmacroforecastplot
     arimaplotforecast
     etsplotforecast
     etsplotresiduals

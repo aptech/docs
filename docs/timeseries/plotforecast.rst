@@ -53,7 +53,7 @@ Workflow Forecast Plot
         holdout=20,
         lag1_prior_mean=0,
         max_lags=4,
-        lag_ic="bic",
+        ic="bic",
         overall_tightness=bvarChoose(),
         baseline="ols_var",
         level=0.68,
@@ -142,4 +142,4 @@ solid blue line.
 ``bvarForecast(result, h, 0.90)``. In the workflow path, pass ``level=0.90`` to
 :func:`bvarMacroForecast`.
 
-.. seealso:: Functions :func:`printForecast`, :func:`bvarForecast`, :func:`bvarFit`, :func:`bvarMacroForecast`, :func:`bvarMacroForecastPlot`
+.. seealso:: Functions :func:`printForecast`, :func:`bvarForecast`, :func:`bvarFit`, :func:`bvarMacroForecast`
