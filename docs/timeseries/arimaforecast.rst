@@ -9,7 +9,7 @@ Format
 ------
 
 .. function:: fc = arimaForecast(result, h)
-              fc = arimaForecast(result, h, xreg=X_future)
+              fc = arimaForecast(result, h, xreg_future=X_future)
               fc = arimaForecast(result, h, level=0.99)
               fc = arimaForecast(result, h, level=0.80|0.95)
               fc = arimaForecast(result, h, level=0.16, quiet=1)
@@ -21,8 +21,8 @@ Format
    :param h: forecast horizon (number of steps ahead). Must be at least 1.
    :type h: positive integer scalar
 
-   :param xreg: Optional keyword, future values of exogenous regressors. Required if the model was fit with *xreg*.
-   :type xreg: hxM matrix
+   :param xreg_future: Optional keyword, future values of exogenous regressors. Required if the model was fit with *xreg*.
+   :type xreg_future: hxM matrix
 
    :param level: Optional keyword, central mass of the prediction band: one value, or an ascending vector for several bands, each strictly between 0 and 1. Default = 0.95. Each level gives one element of *fc.bands*. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
 
@@ -291,7 +291,7 @@ When the model includes exogenous regressors, you must provide their future valu
                  0.8,
                  0.8 };
 
-    fc = arimaForecast(result, 4, xreg=X_future);
+    fc = arimaForecast(result, 4, xreg_future=X_future);
 
 .. note::
 
@@ -313,7 +313,7 @@ intervals seem unreasonably wide, consider whether you have over-differenced.
 
 **"Model was fit with M regressors" error:**
 An ARIMAX model requires future regressor values for forecasting. Provide an hxM
-matrix via ``xreg=X_future``. If future values are unknown, consider forecasting
+matrix via ``xreg_future=X_future``. If future values are unknown, consider forecasting
 the regressors separately or switching to a VAR model that forecasts all variables
 jointly.
 
@@ -335,7 +335,7 @@ the endpoints, not by adding estimation-scale SE to the returned point.
 **Exogenous regressors:** If the model was fit with *xreg*, the *xreg*
 keyword is required for forecasting. An error is raised if it is omitted:
 ``"Model was fit with M regressors. Provide hxM matrix of future values
-via xreg=X_future."``.
+via xreg_future=X_future."``.
 
 **Comparison with BVAR forecasts:**
 ARIMA forecasts are univariate — they use only the history of the target variable

@@ -15,7 +15,7 @@ Format
               result = garchFit(y, garch=1, arch=1)
               result = garchFit(y, p, q)
               result = garchFit(y, model="gjr")
-              result = garchFit(y, ar=1, x=X)
+              result = garchFit(y, ar=1, xreg=X)
               result = garchFit(df, formula, ar=1)
               result = garchFit(y, ctl=ctl)
 
@@ -73,10 +73,10 @@ Format
               0.
    :type ar: nonnegative integer scalar
 
-   :param x: Optional keyword, regressors in the mean, one row per row of
+   :param xreg: Optional keyword, regressors in the mean, one row per row of
              *y*. The column names of a dataframe label the coefficients.
              Default = none.
-   :type x: NxK matrix or dataframe
+   :type xreg: NxK matrix or dataframe
 
    :param init_policy: Optional keyword, start-up rule: how the variance
                        recursion starts before the first observation.
@@ -518,7 +518,7 @@ With ``on_error="return"`` a refusal returns the result with *status* and
 Remarks
 -------
 
-:func:`garchFit` stores the data of the fit in *result.y*, *result.x* and
+:func:`garchFit` stores the data of the fit in *result.y*, *result.xreg* and
 *result.dates*. :func:`garchForecast` forecasts from them, so it needs only
 the result, the horizon and, for a model with regressors, their future
 values.
@@ -666,15 +666,15 @@ By default a refusal ends the program with its message. With
      - A missing or non-finite value in *y* or *x*
      - ``garchFit: y has a missing or non-finite value at row 7. Remove or
        fill missing values before fitting.`` or ``garchFit: regressor
-       return_pct (x column 1) has a missing or non-finite value at row 1.
+       return_pct (xreg column 1) has a missing or non-finite value at row 1.
        Remove or fill missing values before fitting.``
    * - 7
      - An invalid argument. The message names it, for example:
      - ``garchFit: the GARCH order (garch) must be a positive integer.``,
        ``garchFit: the GARCH order is given twice (p and garch=). Give it once,
        as garch=.``, ``garchFit: the second argument is the GARCH order, not
-       the regressors. Give regressors as x=, for example garchFit(y,
-       x=X).``, ``garchFit: x has 10 rows; it needs one row per observation of
+       the regressors. Give regressors as xreg=, for example garchFit(y,
+       xreg=X).``, ``garchFit: xreg has 10 rows; it needs one row per observation of
        y (1974).``, ``garchFit: dist must be "normal" or "t".``,
        ``garchFit: covariance must be both, opg or none.``,
        ``garchFit: level must be a finite scalar strictly between 0 and 1.``,

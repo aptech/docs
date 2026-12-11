@@ -4,7 +4,7 @@
    * - fc.mean
      - hx1 vector, forecast of *y* for each period: *mu*, plus the AR terms
        (with earlier forecasts in place of unseen values of *y*), plus
-       *x_future* times the regressor coefficients.
+       *xreg_future* times the regressor coefficients.
 
    * - fc.variance
      - hx1 vector, conditional variance of the shock in period T+j given the

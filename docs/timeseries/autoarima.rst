@@ -277,7 +277,7 @@ separately with :func:`arimaFit`.
 
 Automatic selection determines the appropriate mean or drift for each
 candidate. Consequently, *ctl.include* must remain ``"auto"`` for this
-function. The constant is labeled ``"Mean"`` in *result.coef_names* when the
+function. The constant is labeled ``"Mean"`` in *result.coefficient_names* when the
 selected model has no differencing and ``"Drift"`` when it has any, ordinary
 or seasonal. The estimation methods accepted by *ctl.method* are ``"css-ml"``
 and ``"ml"``; matching is case-insensitive.

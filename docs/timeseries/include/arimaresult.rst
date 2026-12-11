@@ -38,7 +38,7 @@
    * - result.level
      - Vector, the central masses of *result.coef_bands*, in ascending order.
 
-   * - result.coef_names
+   * - result.coefficient_names
      - Kx1 string array, coefficient labels (e.g., ``"AR(1)"``, ``"MA(1)"``,
        ``"SMA(1)"``). The constant is labeled ``"Mean"`` when the model has
        no differencing and ``"Drift"`` when it has any, ordinary or seasonal.

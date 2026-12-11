@@ -71,7 +71,7 @@ levels, the search runs from zero through
 approximations; critical values use MacKinnon (2010) at that final sample size.
 
 KPSS uses the Newey-West (1994) data-driven bandwidth with Bartlett weights
-and all *n* observations, as in :func:`kpssTest` with ``lags="auto"``.
+and all *n* observations, as in :func:`kpssTest` with ``lags={}``.
 Its pilot lag is :math:`q=\lfloor n^{2/9}\rfloor`; using detrended residual
 autocovariances :math:`\gamma_j` divided by *n*, set
 :math:`s_0=\gamma_0+2\sum_{j=1}^q\gamma_j` and
@@ -84,7 +84,7 @@ with values outside it shown as "< 0.01" or "> 0.10".
 
 When included, PP uses *m* = *n* - 1 regression observations and bandwidth
 :math:`\max(1,\lfloor4(m/100)^{2/9}\rfloor)`, as in :func:`ppTest` with
-``lags="auto"``. The table reports its Z(t) statistic and asymptotic p-value.
+``lags={}``. The table reports its Z(t) statistic and asymptotic p-value.
 
 Trend values are accepted in any letter case. Invalid trends, missing or
 nonfinite data, constant series, or degenerate test regressions give an

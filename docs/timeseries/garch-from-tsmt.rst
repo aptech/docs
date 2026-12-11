@@ -37,7 +37,7 @@ Procedures
    * - ``garchFit(y, p, q)``
      - ``garchFit(y, garch=p, arch=q)`` (``garchFit(y, p, q)`` still works)
    * - ``garchFit(y, x, p, q)``
-     - ``garchFit(y, garch=p, arch=q, x=X)``
+     - ``garchFit(y, garch=p, arch=q, xreg=X)``
    * - ``garchFit(dataset, formula, p, q)``
      - ``garchFit(df, formula, garch=p, arch=q)``
    * - ``garchGJRFit(y, 1, 1)``
@@ -61,7 +61,7 @@ agree.
 
 The second argument is now always the GARCH order. A matrix there, as in the
 TSMT 4.1 call ``garchFit(y, x, p, q)``, is refused with a message that says
-to give the regressors as ``x=``.
+to give the regressors as ``xreg=``.
 
 GJR in GAUSS 27 is fitted with ``garch=1, arch=1``.
 
@@ -118,7 +118,7 @@ GARCH coefficients.
    * - ``beta0`` in ``gOut.par``
      - ``result.mu``
    * - ``beta`` in ``gOut.par`` (regressors)
-     - ``result.x_coefs``, named by ``result.x_names``
+     - ``result.xreg_coefs``, named by ``result.xreg_names``
    * - ``garch`` in ``gOut.par``
      - ``result.beta``
    * - ``arch`` in ``gOut.par``

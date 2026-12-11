@@ -19,7 +19,7 @@
    * - ctl.ar
      - Scalar, number of AR terms in the mean. Default = 0.
 
-   * - ctl.x
+   * - ctl.xreg
      - NxK matrix, regressors in the mean. Default = none (empty).
 
    * - ctl.leverage_order

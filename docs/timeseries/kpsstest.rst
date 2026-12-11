@@ -9,7 +9,7 @@ Format
 ------
 
 .. function:: kp = kpssTest(y)
-              kp = kpssTest(y, trend="c", quiet=0, lags="auto")
+              kp = kpssTest(y, trend="c", quiet=0, lags={})
 
    :param y: The series to test. A dataframe may contain one numeric column and one date-typed column, which is removed before testing. At least six finite, nonconstant observations are required. Missing values are errors; no rows are dropped.
    :type y: Nx1 vector or dataframe
@@ -20,7 +20,7 @@ Format
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.
    :type quiet: scalar
 
-   :param lags: Optional keyword, Bartlett bandwidth: ``"auto"`` (data-driven), ``"short"``, ``"long"``, or a finite nonnegative integer smaller than *n*. String rules are accepted in any letter case. Default = ``"auto"``. See Remarks for the formulas.
+   :param lags: Optional keyword, Bartlett bandwidth: ``{}`` (the automatic, data-driven rule), ``"short"``, ``"long"``, or a finite nonnegative integer smaller than *n*. The two names are accepted in any letter case; any other string, ``"auto"`` and the empty string included, is an error. Default = ``{}``. See Remarks for the formulas.
    :type lags: string or scalar
 
    :return kp: An instance of a :class:`kpssResult` structure containing:
@@ -101,7 +101,7 @@ let :math:`S_t=\sum_{i=1}^t e_i`. The statistic is
 where :math:`\gamma_j=n^{-1}\sum_{t=j+1}^n e_t e_{t-j}`. The kernel is
 Bartlett. The bandwidth rules use the full residual count *n*:
 
-- ``"auto"``: the Newey-West (1994) data-driven rule specified below.
+- ``{}`` (the default): the Newey-West (1994) data-driven rule specified below.
 - ``"short"``: :math:`\lfloor4(n/100)^{1/4}\rfloor`.
 - ``"long"``: :math:`\lfloor12(n/100)^{1/4}\rfloor`.
 - An integer sets *L* exactly, including zero, and must be smaller than *n*.

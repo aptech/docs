@@ -9,7 +9,7 @@ Format
 ------
 
 .. function:: pp = ppTest(y)
-              pp = ppTest(y, trend="c", quiet=0, lags="auto")
+              pp = ppTest(y, trend="c", quiet=0, lags={})
 
    :param y: The series to test. A dataframe may contain one numeric column and one date-typed column, which is removed before testing. At least six finite, nonconstant observations are required. Missing values are errors; no rows are dropped.
    :type y: Nx1 vector or dataframe
@@ -20,7 +20,7 @@ Format
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.
    :type quiet: scalar
 
-   :param lags: Optional keyword, Bartlett bandwidth: ``"auto"``, ``"short"``, ``"long"``, or a finite nonnegative integer smaller than *n* - 1. String rules are accepted in any letter case. Default = ``"auto"``. See Remarks for the formulas.
+   :param lags: Optional keyword, Bartlett bandwidth: ``{}`` (the automatic rule), ``"short"``, ``"long"``, or a finite nonnegative integer smaller than *n* - 1. The two names are accepted in any letter case; any other string, ``"auto"`` and the empty string included, is an error. Default = ``{}``. See Remarks for the formulas.
    :type lags: string or scalar
 
    :return pp: An instance of a :class:`ppResult` structure containing:
@@ -105,7 +105,7 @@ degrees-of-freedom adjustment to those products.
 
 Here *m* = *nobs* = *n* - 1 is the residual count. The bandwidth rules are
 
-- ``"auto"``: :math:`\max(1,\lfloor4(m/100)^{2/9}\rfloor)`.
+- ``{}`` (the default): :math:`\max(1,\lfloor4(m/100)^{2/9}\rfloor)`.
 - ``"short"``: :math:`\lfloor4(m/100)^{1/4}\rfloor`.
 - ``"long"``: :math:`\lfloor12(m/100)^{1/4}\rfloor`.
 - An integer sets *L* exactly, including zero, and must be smaller than *m*.

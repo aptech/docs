@@ -11,10 +11,10 @@ Format
 
 .. function:: fc = garchForecast(result)
               fc = garchForecast(result, h)
-              fc = garchForecast(result, h, x_future=X_future)
+              fc = garchForecast(result, h, xreg_future=X_future)
 
    :param result: a fit from :func:`garchFit`. It holds the data of the fit
-                  (*result.y*, *result.x*, *result.dates*), so nothing else
+                  (*result.y*, *result.xreg*, *result.dates*), so nothing else
                   about the past is needed.
    :type result: struct
 
@@ -22,12 +22,12 @@ Format
              observation. Default = 1.
    :type h: positive integer scalar
 
-   :param x_future: Optional keyword, the regressors in each forecast period:
-                    one row per period, one column per regressor of the fit,
-                    in the order of *result.x_names*. The columns of a
-                    dataframe are matched to the regressors by name. Required
-                    when the fit has regressors; refused when it has none.
-   :type x_future: hxK matrix or dataframe
+   :param xreg_future: Optional keyword, the regressors in each forecast period:
+                       one row per period, one column per regressor of the fit,
+                       in the order of *result.xreg_names*. The columns of a
+                       dataframe are matched to the regressors by name. Required
+                       when the fit has regressors; refused when it has none.
+   :type xreg_future: hxK matrix or dataframe
 
    :param quiet: Optional keyword, 1 to suppress the printed table. Default =
                  0.
@@ -227,10 +227,10 @@ this example holds them at the same values.
     n = rows(fm);
     spread = fm[n, "T10YFFM"];
     ipgrowth = 100 * (ln(fm[n, "INDPRO"]) - ln(fm[n-1, "INDPRO"]));
-    x_future = ones(3, 1) .* (asmatrix(spread) ~ asmatrix(ipgrowth));
+    xreg_future = ones(3, 1) .* (asmatrix(spread) ~ asmatrix(ipgrowth));
 
     struct garchForecastResult fc_x;
-    fc_x = garchForecast(fit_x, 3, x_future=x_future);
+    fc_x = garchForecast(fit_x, 3, xreg_future=xreg_future);
 
 ::
 
@@ -287,21 +287,21 @@ By default a refusal ends the program with its message. With
      - ``garchForecast: Warning: the fit did not converge, so these forecasts
        use its best finite run.``
    * - 6
-     - A missing or non-finite value in *x_future*, *result.x*, *result.y* or
+     - A missing or non-finite value in *xreg_future*, *result.xreg*, *result.y* or
        the fitted parameters
-     - ``garchForecast: x_future has a missing or non-finite value at row 2,
+     - ``garchForecast: xreg_future has a missing or non-finite value at row 2,
        column 2 (x2_ipgrowth_lag1).``
    * - 7
      - An invalid argument or result. The message names it, for example:
      - ``garchForecast: h must be a positive integer.``,
        ``garchForecast: the model has 2 regressors (x1_spread_lag1,
        x2_ipgrowth_lag1); give their values in each forecast period as
-       x_future, a matrix with 3 rows (one per period) and 2 columns.``,
-       ``garchForecast: x_future is 2x2; it needs 3 rows (one per forecast
+       xreg_future, a matrix with 3 rows (one per period) and 2 columns.``,
+       ``garchForecast: xreg_future is 2x2; it needs 3 rows (one per forecast
        period) and 2 columns (x1_spread_lag1, x2_ipgrowth_lag1).``,
-       ``garchForecast: x_future has no column x1_spread_lag1; its columns must
+       ``garchForecast: xreg_future has no column x1_spread_lag1; its columns must
        be the regressors of the fit (x1_spread_lag1, x2_ipgrowth_lag1).``,
-       ``garchForecast: the model has no regressors, so x_future is not used.
+       ``garchForecast: the model has no regressors, so xreg_future is not used.
        Leave it out.``, ``garchForecast: the fit was refused (status 1), so
        there is no model to forecast from.``, ``garchForecast: result.y is
        empty. Forecasts need a result from garchFit, which stores the data of

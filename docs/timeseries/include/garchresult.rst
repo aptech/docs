@@ -14,11 +14,11 @@
      - Scalar, largest modulus of the AR inverse roots; below 1 when the AR
        part is stationary. Missing without AR terms.
 
-   * - result.x_coefs
+   * - result.xreg_coefs
      - Kx1 vector, regressor coefficients. Empty without regressors.
 
-   * - result.x_names
-     - Kx1 string array, regressor names: the column names of *x* or of the
+   * - result.xreg_names
+     - Kx1 string array, regressor names: the column names of *xreg* or of the
        formula, else ``"x1"``, ``"x2"``, ...
 
    * - result.omega
@@ -143,7 +143,7 @@
    * - result.y
      - Nx1 vector, the series that was fitted.
 
-   * - result.x
+   * - result.xreg
      - NxK matrix, the regressors of the mean. Empty without regressors.
 
    * - result.dates

@@ -287,7 +287,7 @@ from the diffuse Kalman likelihood are represented by GAUSS missing values.
 The remaining residuals are innovation residuals on the series scale.
 
 Coefficient order in *result.coefs* is AR, MA, seasonal AR, seasonal MA,
-mean/drift, then exogenous-regressor coefficients. Use *result.coef_names* for
+mean/drift, then exogenous-regressor coefficients. Use *result.coefficient_names* for
 the corresponding labels.
 
 **Units.** The fit does not depend on the units of *y*. Multiplying the
