@@ -91,9 +91,10 @@ Remarks
 **Method.** The procedure follows Cavaliere, Rahbek and Taylor (2012, 2014):
 
 1. Estimate the VECM with rank *r0* (for *r0* = 0, a VAR in differences).
-2. Build a bootstrap sample from that model: start from the first *p* rows of
-   the data and generate the following rows one at a time from the estimated
-   model, with each residual vector multiplied by +1 or -1 at random (a wild
+2. Subtract from each series of residuals its mean over the sample. Build a
+   bootstrap sample from the model: start from the first *p* rows of the data
+   and generate the following rows one at a time from the estimated model, with
+   each centred residual vector multiplied by +1 or -1 at random (a wild
    bootstrap, which keeps the pattern of the residual variances over time).
 3. Compute the trace statistic for rank at most *r0* on the bootstrap sample.
 4. Repeat *n_boot* times. The p-value is
@@ -103,7 +104,8 @@ Remarks
    \frac{1 + \#\{\text{bootstrap statistics} \ge \text{observed statistic}\}}
         {1 + \text{number of valid replications}} .
 
-Unlike the published algorithm, the procedure does not check the roots of
+The published algorithm multiplies the residuals by standard normal draws; this procedure
+uses random signs. Unlike the published algorithm, the procedure does not check the roots of
 the model estimated in step 1 before simulating from it. For *r0* greater
 than zero, fit ``vecmFit(y, r0, p=vr.p, det_case=vr.det_case)`` on the same
 data and read ``Largest root (excl. M-r unit roots):`` in its printout. This
