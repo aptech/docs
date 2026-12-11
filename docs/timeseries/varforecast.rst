@@ -131,13 +131,9 @@ Accessing Individual Variables
     result = varFit(data, 4, quiet=1);
     fc = varForecast(result, 12, quiet=1);
 
-    // Select GDP growth by name
-    gdp_fc = fc.forecasts[., "gdp_growth"];
-    gdp_lo = fc.bands[1].lower[., "gdp_growth"];
-    gdp_hi = fc.bands[1].upper[., "gdp_growth"];
-
+    // Date, forecast and 95% band of GDP growth
     print "GDP forecast with 95% CI:";
-    print gdp_fc~gdp_lo~gdp_hi;
+    print bandTable(fc, "gdp_growth");
 
 Remarks
 -------

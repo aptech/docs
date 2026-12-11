@@ -3,72 +3,110 @@ plotForecast
 
 Purpose
 -------
-Plot forecast fan charts with observed data leading into the forecast horizon
-and shaded prediction or credible bands.
+Plot the history of a fitted series with its forecast and shaded prediction or
+credible bands.
 
 Format
 ------
 
-.. function:: plotForecast(wf)
+.. function:: plotForecast(fit, fc)
+              plotForecast(fit, fc, history=24)
+              plotForecast(fit, fc, vars=names)
+              plotForecast(fit, fc, start="1940", title="Nile forecast")
               plotForecast(wf, history=24)
               plotForecast(wf, 24)
-              plotForecast(result, fc)
-              plotForecast(result, fc, history=24)
-              plotForecast(result, fc, vars=names)
 
-   :param wf: Workflow result returned by :func:`bvarMacroForecast`.
+   :param fit: The fitted model, which holds the history. One of the types in
+       the table below.
+   :type fit: struct
+
+   :param fc: The forecast of that fit.
+   :type fc: struct
+
+   :param wf: Result of :func:`bvarMacroForecast`. It holds its own fit and
+       forecast, so no *fc* is given.
    :type wf: struct bvarMacroForecastResult
 
-   :param result: Estimation result containing historical data.
-   :type result: struct bvarResult
-
-   :param fc: Forecast result from :func:`bvarForecast`. Required when the
-       first argument is a :class:`bvarResult`.
-   :type fc: struct forecastResult
-
-   :param history: Optional keyword, number of final historical observations to
-       show before the forecast begins. If omitted, the plot shows the last 20%
-       of the sample or 40 observations, whichever is larger, capped at the
-       sample length. With workflow input, a scalar second argument is accepted
-       as shorthand for ``history``.
+   :param history: Optional keyword, number of final observations shown.
+       Default: every observation for ARIMA, ETS and GARCH fits; for the other
+       fits the last 20% of the sample or 40 observations, whichever is larger,
+       capped at the sample length. A *history* above the sample length is
+       refused for ARIMA, ETS and GARCH fits and shows the whole sample for the
+       others. With *wf*, a scalar second argument is shorthand for *history*.
    :type history: scalar
 
-   :param vars: Optional keyword, the variables to draw, one panel each, in
-       the order given: a string array of variable names or a vector of
-       column numbers. A name or number may appear once. Default: every
-       variable.
+   :param start: Optional keyword, first date shown, for a dated series:
+       ``"1940"``, ``"1940-06"``, ``"1940-06-15"`` or ``"2019-Q4"`` (``"1940"``
+       is read as 1940-01-01). Observations dated on or after it are shown.
+       Give *history* or *start*, not both.
+   :type start: string
+
+   :param dates: Optional keyword, time values for the observations, for example
+       years, used in place of the dates of the fit. Forecast times continue
+       with the last spacing.
+   :type dates: Nx1 vector
+
+   :param title: Optional keyword, title of a figure with one variable. Default:
+       the model or variable name, followed by the band levels.
+   :type title: string
+
+   :param vars: Optional keyword, the variables to draw, one panel each, in the
+       order given: a string array of variable names or a vector of column
+       numbers. A name or number may appear once. Default: every variable.
    :type vars: string array or vector
+
+   :param output_dir: Optional keyword, folder in which the figure is saved as
+       ``forecast.png``. It is created if it does not exist, and an earlier
+       ``forecast.png`` there is replaced. Default: draw only.
+   :type output_dir: string
+
+Accepted pairs
+--------------
+
+======================  ==============================  ====================================
+*fit*                   *fc*                            drawn
+======================  ==============================  ====================================
+:class:`arimaResult`    :func:`arimaForecast`           series, forecast, prediction bands
+:class:`etsResult`      :func:`etsForecast`             series, forecast, prediction bands
+:class:`varResult`      :func:`varForecast`             each variable, forecast, bands
+:class:`vecmResult`     :func:`vecmForecast`            each variable, forecast, bands
+:class:`bvarResult`     :func:`bvarForecast`            each variable, median, credible bands
+:class:`bvarSvResult`   :func:`bvarSvForecast`          each variable, median, credible bands
+:class:`garchResult`    :func:`garchForecast`           conditional volatility, then its forecast
+======================  ==============================  ====================================
+
+:func:`tvpSvFit` results are not accepted.
 
 Examples
 --------
 
-Workflow Forecast Plot
-++++++++++++++++++++++
+ARIMA forecast
+++++++++++++++
 
 ::
 
-    wf = bvarMacroForecast(
-        y,
-        h=8,
-        holdout=20,
-        lag1_prior_mean=0,
-        max_lags=4,
-        ic="bic",
-        overall_tightness=bvarChoose(),
-        baseline="ols_var",
-        level=0.68,
-        n_draws=2000,
-        seed=42,
-        quiet=1
-    );
+    new;
+    library timeseries;
 
-    plotForecast(wf, history=24);
+    nile = loadd(getGAUSSHome("pkgs/timeseries/examples/data/nile.csv"));
+    fit = autoArima(nile);
+    fc = arimaForecast(fit, 10);
 
-Basic Forecast Plot
-+++++++++++++++++++
+    // Whole series
+    plotForecast(fit, fc);
+
+    // From 1940 on
+    plotForecast(fit, fc, start="1940");
+
+    // The last 30 observations
+    plotForecast(fit, fc, history=30);
+
+BVAR forecast
++++++++++++++
 
 ::
 
+    new;
     library timeseries;
 
     fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv");
@@ -76,70 +114,75 @@ Basic Forecast Plot
     // Use 1960Q1-2019Q4 from the shipped vintage.
     data = selif(data, between(data[., "date"], "1960", "2020", "left"));
 
-    ctl = bvarControlCreate();
-    ctl.p = 4;
-    // Growth is centered at 0; persistent inflation and the funds rate at 1.
-    ctl.lag1_prior_mean = { 0, 1, 1 };
+    fit = bvarFit(data, p=4, quiet=1);
+    fc = bvarForecast(fit, 8, quiet=1);
 
-    result = bvarFit(data, p=ctl.p, ctl=ctl);
-    fc = bvarForecast(result, 8);
+    plotForecast(fit, fc);
 
-    plotForecast(result, fc);
+    // One variable, with the last 24 quarters of history
+    plotForecast(fit, fc, vars=2, history=24);
 
-Compact History Window
-++++++++++++++++++++++
+GARCH volatility
+++++++++++++++++
 
 ::
 
-    plotForecast(wf, 24);
-    plotForecast(result, fc, history=24);
+    new;
+    library timeseries;
 
-Some Variables of a Large Model
-+++++++++++++++++++++++++++++++
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv");
+    data = loadd(fname, "date + inflation");
+    data = selif(data, between(data[., "date"], "1960", "2020", "left"));
 
-A model of many series draws one panel per series. Name the ones to draw:
+    fit = garchFit(data, p=1, q=1, quiet=1);
+    fc = garchForecast(fit, 10, quiet=1);
 
-::
+    plotForecast(fit, fc, history=80);
 
-    string key_series = { "PAYEMS", "CPIAUCSL", "FEDFUNDS" };
-    plotForecast(fit, fc, vars=key_series, history=48);
+Workflow result
++++++++++++++++
 
-Save to File
-++++++++++++
+With ``wf`` returned by :func:`bvarMacroForecast`:
 
 ::
 
     plotForecast(wf, history=24);
-    plotSave("forecast_fan_chart.png", { 800, 600 }, "px");
+
+Save to a file
+++++++++++++++
+
+With a fit and its forecast:
+
+::
+
+    plotForecast(fit, fc, output_dir="figures");
 
 Remarks
 -------
 
-**Workflow input:** Passing a :class:`bvarMacroForecastResult` uses ``wf.fit``
-and ``wf.forecast``, the final full-sample BVAR fit and forecast returned by
-:func:`bvarMacroForecast`.
+**Layout:** One panel per variable, on a grid. The panel title gives the band
+levels, and there is no legend: the history is a black line, the forecast a
+blue line and the bands are shaded, narrower bands darker.
 
-**Lower-level input:** Passing a :class:`bvarResult` requires a matching
-:class:`forecastResult` from :func:`bvarForecast`.
+**Dates:** The time axis uses the dates stored in the fit when the data had a
+date column, otherwise 1, 2, ..., N. :func:`bvarSvFit` results store no dates;
+pass *dates* to label their axis. Pass the forecast of the same fit: when the
+fit and the forecast both carry dates and *dates* is not given, forecast dates
+that are not the next periods after the fitted dates are refused. A history
+with missing periods is drawn on a decimal-year axis.
 
-**Layout:** For multivariate models, each variable gets its own panel in a
-vertical stack. Panels are auto-titled with variable names from the forecast
-metadata when available. With *vars*, only the variables named are drawn,
-in the order given.
+**Bands:** The bands are those of the forecast, at its levels. Some ETS models
+have no analytic prediction interval; their plot shows the point forecast only.
+A GARCH figure has no bands.
 
-**Historical context:** By default, the plot shows the last 20% of the training
-data or 40 observations, whichever is larger, leading into the forecast horizon.
-The displayed history is capped at the sample length. Use ``history=N`` to show
-the last ``N`` historical observations instead; this is also capped at the sample
-length.
+Each call opens its own graph window.
 
-**Layering:** Historical data is plotted as a solid black line. The forecast band
-is a shaded area between the lower and upper bounds. The forecast median is a
-solid blue line.
+Library
+-------
+timeseries
 
-**Band level:** The band corresponds to the ``level`` used in the forecast call
-(default 68%). To show 90% bands in the lower-level path, use
-``bvarForecast(result, h, 0.90)``. In the workflow path, pass ``level=0.90`` to
-:func:`bvarMacroForecast`.
+Source
+------
+var.src
 
-.. seealso:: Functions :func:`printForecast`, :func:`bvarForecast`, :func:`bvarFit`, :func:`bvarMacroForecast`
+.. seealso:: Functions :func:`printForecast`, :func:`bandTable`, :func:`plotResiduals`, :func:`bvarMacroForecast`

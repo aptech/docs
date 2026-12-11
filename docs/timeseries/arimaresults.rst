@@ -64,4 +64,4 @@ Source
 ------
 arima.src
 
-.. seealso:: Functions :func:`autoArima`, :func:`arimaFit`, :func:`arimaCoefTable`
+.. seealso:: Functions :func:`autoArima`, :func:`arimaFit`, :func:`coefTable`

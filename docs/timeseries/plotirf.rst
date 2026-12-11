@@ -107,4 +107,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`irfCompute`, :func:`fevdCompute`, :func:`irfPlotData`
+.. seealso:: Functions :func:`irfCompute`, :func:`fevdCompute`, :func:`bandTable`

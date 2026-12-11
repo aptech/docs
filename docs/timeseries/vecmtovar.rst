@@ -110,7 +110,7 @@ three procedures. These procedures do not accept the result:
 :func:`varForecast`, :func:`irfCompute`, :func:`hdCompute`,
 :func:`varDiagnostics`, :func:`forecastModel`, :func:`forecastEval`,
 ``forecastCompare``, :func:`grangerTest`, :func:`varResults` and
-:func:`varCoefTable`. Use :func:`vecmForecast`, :func:`vecmIrf` and
+:func:`coefTable`. Use :func:`vecmForecast`, :func:`vecmIrf` and
 :func:`vecmDiagnostics` for forecasts, impulse responses and residual checks
 of a VECM. For forecast evaluation, pass the original :func:`vecmFit`
 result to :func:`forecastModel` and :func:`forecastEval`. That result retains

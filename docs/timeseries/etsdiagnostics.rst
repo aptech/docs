@@ -44,4 +44,4 @@ Source
 ------
 arima.src
 
-.. seealso:: Functions :func:`etsResults`, :func:`etsPlotResiduals`
+.. seealso:: Functions :func:`etsResults`, :func:`plotResiduals`

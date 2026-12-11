@@ -51,8 +51,6 @@ ARIMA / Univariate
      - Create control structure with default settings.
    * - :func:`arimaResults`
      - Reprint estimation summary table.
-   * - :func:`arimaCoefTable`
-     - Return coefficient table as dataframe.
    * - :func:`arimaDiagnostics`
      - Return Ljung-Box, Jarque-Bera and residual ACF diagnostics.
    * - :func:`tsDisplay`
@@ -84,8 +82,6 @@ ETS / Exponential Smoothing
      - Generate forecasts from a fitted ETS model.
    * - :func:`etsResults`
      - Reprint the ETS estimation summary.
-   * - :func:`etsCoefTable`
-     - Return ETS smoothing parameters and summary fields as a dataframe.
    * - :func:`etsDiagnostics`
      - Compute residual diagnostics for a fitted ETS model.
 
@@ -199,8 +195,6 @@ Impulse Responses & Structural Analysis
      - Forecast error variance decomposition.
    * - :func:`hdCompute`
      - Historical decomposition into structural shock contributions.
-   * - :func:`irfPlotData`
-     - Reshape IRF results into plot-ready dataframe.
 
 SVAR Identification
 ++++++++++++++++++++
@@ -263,8 +257,10 @@ Utilities
 
    * - :func:`varCompanion`
      - Extract companion matrix, eigenvalues, and stability indicator.
-   * - :func:`varCoefTable`
-     - Return coefficient table as dataframe.
+   * - :func:`coefTable`
+     - Coefficient table of a VAR, BVAR, ARIMA or ETS fit as a dataframe.
+   * - :func:`bandTable`
+     - One variable's centre and bands, from a forecast, coefficient bands or responses.
    * - :func:`varResults`
      - Reprint estimation summary for any result type.
    * - :func:`stlDecompose`
@@ -279,17 +275,11 @@ Plotting
    :widths: auto
 
    * - :func:`plotForecast`
-     - Forecast fan chart with historical data and prediction bands.
-   * - :func:`arimaPlotForecast`
-     - ARIMA forecast chart with historical data and prediction band.
-   * - :func:`etsPlotForecast`
-     - ETS forecast chart with historical data and prediction bands.
-   * - :func:`etsPlotResiduals`
-     - ETS residual diagnostics plot.
+     - History and forecast with shaded bands, for ARIMA, ETS, VAR, VECM, BVAR, SV and GARCH fits.
    * - :func:`plotIrf`
      - Impulse response grid, with credible bands for posterior results.
    * - :func:`plotResiduals`
-     - Residual diagnostics: time plot, ACF, histogram.
+     - Residual series, autocorrelations and histogram of a fitted model.
    * - :func:`plotStl`
      - STL decomposition: data, trend, seasonal, remainder.
 
@@ -340,7 +330,6 @@ Control Structure Creators
     arimaforecast
     arimacontrolcreate
     arimaresults
-    arimacoeftable
     arimadiagnostics
     tsdisplay
     stationaritytests
@@ -360,10 +349,7 @@ Control Structure Creators
     etsforecast
     etscontrolcreate
     etsresults
-    etscoeftable
     etsdiagnostics
-    etsplotforecast
-    etsplotresiduals
 
 .. toctree::
     :maxdepth: 1
@@ -436,7 +422,6 @@ Control Structure Creators
     irfcompute
     fevdcompute
     hdcompute
-    irfplotdata
 
 .. toctree::
     :maxdepth: 1
@@ -479,7 +464,8 @@ Control Structure Creators
     :caption: Utilities
 
     varcompanion
-    varcoeftable
+    coeftable
+    bandtable
     varresults
     stldecompose
     fcmetrics
@@ -490,9 +476,6 @@ Control Structure Creators
     :caption: Plotting
 
     plotforecast
-    arimaplotforecast
-    etsplotforecast
-    etsplotresiduals
     plotirf
     plotresiduals
     plotstl

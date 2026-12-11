@@ -46,4 +46,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`varFit`, :func:`bvarFit`, :func:`bvarSvFit`, :func:`varCoefTable`
+.. seealso:: Functions :func:`varFit`, :func:`bvarFit`, :func:`bvarSvFit`, :func:`coefTable`

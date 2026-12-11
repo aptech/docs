@@ -65,8 +65,8 @@ With posterior bands
     fevd = fevdCompute(irf);
 
     // 68% band for the monetary shock's share of GDP growth at 8 quarters
-    print fevd.bands[1].lower[7 * 3 + 1, 1] ~ fevd.fevd[7 * 3 + 1, 1]
-          ~ fevd.bands[1].upper[7 * 3 + 1, 1];
+    tbl = bandTable(fevd, "gdp_growth", shock="monetary");
+    print tbl[8, "lower_68" "median" "upper_68"];
 
 Remarks
 -------

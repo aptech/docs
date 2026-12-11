@@ -41,4 +41,4 @@ Source
 ------
 arima.src
 
-.. seealso:: Functions :func:`etsFit`, :func:`autoEts`, :func:`etsCoefTable`
+.. seealso:: Functions :func:`etsFit`, :func:`autoEts`, :func:`coefTable`

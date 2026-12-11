@@ -73,7 +73,7 @@ With a negative *lambda*, the transformation maps every positive value below
 :math:`-1/\lambda`. A point forecast or prediction limit at or above
 :math:`-1/\lambda` on the transformed scale has no value in data units and is
 returned as a missing value. This happens most often for the upper limit at a
-high confidence level. :func:`arimaPlotForecast` draws no band when a limit
+high confidence level. :func:`plotForecast` draws no band when a limit
 is missing.
 
 With a positive *lambda*, the transformation maps every positive value above

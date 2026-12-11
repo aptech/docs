@@ -174,10 +174,8 @@ Posterior bands from a BVAR
     irf = irfCompute(fit, 12, quiet=1);
 
     // Response of GDP growth to a funds rate shock, with the 68% band
-    h = 0:12;
-    gdp_row = 3 * h + 1;
-    print h ~ irf.bands[1].lower[gdp_row, 3] ~ irf.irf[gdp_row, 3]
-            ~ irf.bands[1].upper[gdp_row, 3];
+    tbl = bandTable(irf, "gdp_growth", shock="fed_funds");
+    print tbl[., "horizon" "lower_68" "median" "upper_68"];
 
 Each posterior draw gives one set of responses; *irf.irf* is the pointwise
 median and *irf.bands* holds the pointwise quantiles across draws.
@@ -386,4 +384,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`signRestrictions`, :func:`tvpSvFit`, :func:`fevdCompute`, :func:`hdCompute`, :func:`plotIrf`, :func:`irfPlotData`, :func:`svarControlCreate`
+.. seealso:: Functions :func:`signRestrictions`, :func:`tvpSvFit`, :func:`fevdCompute`, :func:`hdCompute`, :func:`plotIrf`, :func:`bandTable`, :func:`svarControlCreate`

@@ -3,62 +3,85 @@ plotResiduals
 
 Purpose
 -------
-Plot residual diagnostics: time series plot, autocorrelation function (ACF),
-and histogram. Three panels per variable.
+Plot residual checks for a fitted model: the residual series, its
+autocorrelations and a histogram. One figure per variable.
 
 Format
 ------
 
-.. function:: plotResiduals(result)
+.. function:: plotResiduals(fit)
+              plotResiduals(fit, vars=names)
+              plotResiduals(fit, dates=years)
 
-   :param result: Estimation result containing residuals.
-   :type result: struct varResult
+   :param fit: A result of :func:`arimaFit`, :func:`autoArima`, :func:`etsFit`,
+       :func:`autoEts`, :func:`varFit`, :func:`vecmFit`, :func:`bvarFit` or
+       :func:`garchFit`.
+   :type fit: struct
+
+   :param dates: Optional keyword, time values for the observations of the
+       fitted series, used in place of the dates of the fit.
+   :type dates: Nx1 vector
+
+   :param vars: Optional keyword, the variables to draw: a string array of names
+       or a vector of column numbers. Default: every variable.
+   :type vars: string array or vector
 
 Examples
 --------
 
-VAR Residual Diagnostics
-++++++++++++++++++++++++
+ARIMA residuals
++++++++++++++++
 
 ::
 
+    new;
     library timeseries;
 
-    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_quarterly.csv");
-    data = loadd(fname, "gdp_growth + cpi_inflation + fed_funds");
+    nile = loadd(getGAUSSHome("pkgs/timeseries/examples/data/nile.csv"));
+    fit = autoArima(nile, quiet=1);
 
-    ctl = varControlCreate();
-    ctl.p = 4;
-    ctl.quiet = 1;
+    plotResiduals(fit);
 
-    rv = varFit(data, ctl);
+One equation of a VAR
++++++++++++++++++++++
 
-    // 3 diagnostic panels per variable
-    plotResiduals(rv);
+::
+
+    new;
+    library timeseries;
+
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv");
+    data = loadd(fname, "date + gdp_growth + inflation + fed_funds");
+    data = selif(data, between(data[., "date"], "1960", "2020", "left"));
+
+    fit = varFit(data, p=4, quiet=1);
+
+    plotResiduals(fit, vars="inflation");
 
 Remarks
 -------
 
-**Three panels per variable:**
+**Panels:** The residual series with a zero line across the top; below it the
+autocorrelations with lines at :math:`\pm 1.96 / \sqrt{T}`, and a histogram.
+The number of lags is :math:`\lfloor 10 \log_{10} T \rfloor`, capped at
+:math:`T-1`, where *T* is the number of residuals used.
 
-1. **Time plot** — residuals over time with a zero line. Look for patterns,
-   structural breaks, or volatility clustering. If the residuals look random,
-   the model captures the serial dependence.
+**Ljung-Box:** ARIMA, ETS and GARCH figures report a Ljung-Box test in the title
+of the autocorrelation panel.
 
-2. **ACF** — autocorrelation at lags 1 through 20. The red dashed lines show
-   the 95% significance bounds (:math:`\pm 1.96 / \sqrt{T}`). Spikes beyond
-   these bounds indicate remaining autocorrelation that the model didn't capture.
+**GARCH:** The figure shows the standardized residuals.
 
-3. **Histogram** — distribution of residuals. Should look approximately normal
-   and centered at zero. Heavy tails suggest outliers or non-normality.
+**Start-up rows** without a residual are not drawn. VAR, VECM and BVAR
+residuals start after the first *p* observations.
 
-**Multivariate:** For models with m > 1 variables, each variable opens a
-separate plot window with its own 3-panel diagnostic display.
+Each figure opens its own graph window.
 
-**What to look for:**
+Library
+-------
+timeseries
 
-- ACF spikes at seasonal lags (12, 24 for monthly data) → add seasonal terms
-- Volatility clustering in the time plot → consider :func:`bvarSvFit`
-- Skewed histogram → model may be misspecified for extreme observations
+Source
+------
+var.src
 
-.. seealso:: Functions :func:`varFit`, :func:`varDiagnostics`
+.. seealso:: Functions :func:`arimaDiagnostics`, :func:`varDiagnostics`, :func:`garchDiagnostics`, :func:`plotForecast`
