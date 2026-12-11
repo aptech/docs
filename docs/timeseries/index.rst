@@ -192,11 +192,9 @@ Impulse Responses & Structural Analysis
    :widths: auto
 
    * - :func:`irfCompute`
-     - Impulse responses from VAR, BVAR and SV-BVAR fits: Cholesky, generalized, sign-restricted or long-run identification, with posterior bands.
+     - Impulse responses from VAR, BVAR, SV-BVAR and TVP-VAR-SV fits: Cholesky, generalized, sign-restricted or long-run identification, with posterior bands; TVP-VAR-SV responses by date, with per-draw date comparisons.
    * - :func:`signRestrictions`
      - Build a table of sign and zero restrictions for :func:`irfCompute`.
-   * - :func:`tvpSvIrf`
-     - Impulse responses by date from a time-varying-parameter VAR, with per-draw date comparisons.
    * - :func:`fevdCompute`
      - Forecast error variance decomposition.
    * - :func:`hdCompute`
@@ -438,7 +436,6 @@ Control Structure Creators
     :caption: IRF / FEVD / HD
 
     irfcompute
-    tvpsvirf
     fevdcompute
     hdcompute
     irfplotdata

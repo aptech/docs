@@ -38,13 +38,22 @@
      - String, ``"cholesky"``, ``"generalized"``, ``"sign"`` or ``"long_run"``.
 
    * - irf.normalization
-     - String, the shock size: ``"chol_one_sd"``, ``"unit_own_impact"``, ``"one_sd"`` or ``"one_sd_at(t)"``.
+     - String, the shock size: ``"chol_one_sd"``, ``"unit_own_impact"``, ``"one_sd"`` or ``"one_sd_at(t)"``. Empty for :func:`tvpSvFit` results (see *irf.shock_size*).
+
+   * - irf.shock_size
+     - String, :func:`tvpSvFit` results: ``"one_sd"``, ``"unit_own_impact"`` or ``"average"``. Empty for other fits.
+
+   * - irf.fit_date
+     - :func:`tvpSvFit` results: the fit date of the responses, as stored in *fit.fit_dates*. Empty for other fits.
+
+   * - irf.compare_to
+     - :func:`tvpSvFit` results with *compare_to*: the subtracted fit date; *irf.irf* and *irf.bands* then summarize the per-draw differences. Empty otherwise.
 
    * - irf.fit_type
-     - String, ``"var"``, ``"bvar"`` or ``"bvar_sv"``.
+     - String, ``"var"``, ``"bvar"``, ``"bvar_sv"`` or ``"tvp_sv"``.
 
    * - irf.n_draws
-     - Scalar, number of posterior draws used. 0 for :func:`varFit` results.
+     - Scalar, number of posterior draws used (the kept draws for :func:`tvpSvFit` results). 0 for :func:`varFit` results.
 
    * - irf.restrictions
      - Nx4 string array, sign identification only: the restrictions as resolved against the fit (variable, shock, horizons, sign).

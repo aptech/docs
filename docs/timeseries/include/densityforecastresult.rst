@@ -29,7 +29,7 @@
      - Scalar, number of forecast paths in the summaries.
 
    * - dfc.mode
-     - String, forecast mode used: ``"mean_path"`` or ``"simulate"``.
+     - String, forecast mode used: ``"mean_path"`` or ``"simulate"``. Always ``"simulate"`` for :func:`tvpSvForecast`.
 
    * - dfc.var_names
      - Mx1 string array, variable names.

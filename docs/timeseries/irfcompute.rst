@@ -3,15 +3,15 @@ irfCompute
 
 Purpose
 -------
-Compute impulse responses from a VAR, BVAR or SV-BVAR fit, with Cholesky,
-generalized, sign-restricted or long-run identification.
+Compute impulse responses from a VAR, BVAR, SV-BVAR or TVP-VAR-SV fit, with
+Cholesky, generalized, sign-restricted or long-run identification.
 
 Format
 ------
 
-.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", normalization="", restrictions={}, level={0.68, 0.90}, n_draws={}, max_tries=10000, seed=42, cumulative=0, ctl={})
+.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", normalization="", restrictions={}, level={0.68, 0.90}, n_draws={}, max_tries=10000, seed=42, cumulative=0, ctl={}, fit_date={}, compare_to={}, shock_size={})
 
-   :param fit: result from :func:`varFit`, :func:`bvarFit` or :func:`bvarSvFit`.
+   :param fit: result from :func:`varFit`, :func:`bvarFit`, :func:`bvarSvFit` or :func:`tvpSvFit`.
    :type fit: struct
 
    :param h: positive integer last horizon. Responses are returned for horizons 0 (impact) to *h*.
@@ -51,6 +51,8 @@ Format
              - cholesky, sign, long_run
            * - :func:`bvarSvFit`
              - sign (Cholesky identification is not available for :func:`bvarSvFit` results in this beta)
+           * - :func:`tvpSvFit`
+             - cholesky
 
    :type identification: string
 
@@ -65,21 +67,23 @@ Format
              - Each shock moves its own variable by exactly 1 on impact (:func:`varFit` results).
 
        Sign, generalized and long-run responses are one-standard-deviation shocks.
+       For :func:`tvpSvFit` results use *shock_size* instead; *normalization* must be omitted.
    :type normalization: string
 
    :param restrictions: Optional keyword, sign and zero restrictions from :func:`signRestrictions`, or the restriction table itself.
    :type restrictions: struct or Nx4 string array
 
-   :param level: Optional keyword, central masses of the pointwise credible bands. Default = ``{ 0.68, 0.90 }``. Sign-restricted responses, long-run responses from :func:`bvarFit` results and :func:`bvarSvFit` results support 0.68 and 0.90.
+   :param level: Optional keyword, central masses of the pointwise credible bands. Default = ``{ 0.68, 0.90 }``; ``{}`` and ``""`` give the default. Sign-restricted responses, long-run responses from :func:`bvarFit` results and :func:`bvarSvFit` results support 0.68 and 0.90. :func:`tvpSvFit` results take any central masses except those whose probabilities (1-L)/2 and (1+L)/2, rounded to 15 digits, collide or reach 1.
 
        A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
 
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
-       For sign restrictions, SV fits and long-run BVAR responses, ``level=`` accepts only 0.68 and 0.90.
+       For sign restrictions, SV-BVAR fits and long-run BVAR responses, ``level=`` accepts only 0.68 and 0.90.
+       :func:`tvpSvFit` results accept any ascending masses strictly between 0 and 1, except those whose rounded probabilities collide or reach 1.
 
    :type level: scalar or vector
 
-   :param n_draws: Optional keyword, :func:`bvarFit` results only: number of posterior draws to use. Default = all stored draws.
+   :param n_draws: Optional keyword, :func:`bvarFit` results only: number of posterior draws to use. Default = all stored draws. :func:`tvpSvFit` results always use every kept draw.
    :type n_draws: scalar
 
    :param max_tries: Optional keyword, sign identification: random rotations tried for each posterior draw before the draw is dropped. ``1`` gives the one-rotation-per-draw sampler of Uhlig (2005); see Remarks. Default = 10000.
@@ -88,14 +92,34 @@ Format
    :param seed: Optional keyword, sign identification: random seed. Default = 42.
    :type seed: scalar
 
-   :param cumulative: Optional keyword, set to 1 to also return cumulative responses in *irf.cirf*. Default = 0.
+   :param cumulative: Optional keyword, set to 1 to also return cumulative responses in *irf.cirf*. Default = 0. Not available for :func:`tvpSvFit` results.
    :type cumulative: scalar
 
-   :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with narrative restrictions and the rotation sampler choice.
+   :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with narrative restrictions and the rotation sampler choice. Not available for :func:`tvpSvFit` results.
    :type ctl: struct
 
    *ctl* must be a ``svarControl`` structure or ``{}`` (omitted).
    Other values or structure types are refused.
+
+   :param fit_date: Optional keyword, :func:`tvpSvFit` results only: the fit date whose coefficients, contemporaneous relations and shock standard deviations give the responses, as stored in *fit.fit_dates* or as a ``"YYYY-MM-DD"`` string for a dated fit. Default = the last fit date. An empty string, or a string array holding one, stops with a message.
+   :type fit_date: scalar or string
+
+   :param compare_to: Optional keyword, :func:`tvpSvFit` results only: a second fit date. For each kept draw the response at *compare_to* is subtracted from the response at *fit_date*, and *irf.irf* and *irf.bands* summarize those differences. An empty string, or a string array holding one, stops with a message.
+   :type compare_to: scalar or string
+
+   :param shock_size: Optional keyword, :func:`tvpSvFit` results only: the size of each shock. An empty string stops with a message.
+
+       .. list-table::
+           :widths: auto
+
+           * - "one_sd"
+             - One standard deviation at *fit_date* (default).
+           * - "unit_own_impact"
+             - Each shock moves its own variable by exactly 1 on impact.
+           * - "average"
+             - The contemporaneous relations at *fit_date*, with each shock's standard deviation set to that draw's geometric mean over all fit dates (exp of the average of h/2). The shock has the same size at every date.
+
+   :type shock_size: string
 
    :return irf: An instance of an :class:`irfResult` structure containing:
 
@@ -208,6 +232,31 @@ historical episodes. Continuing the example above, set them on an
 
     irf_n = irfCompute(fit, 20, restrictions=signs, ctl=ctl);
 
+Responses at two dates from a TVP-VAR
++++++++++++++++++++++++++++++++++++++
+
+::
+
+    new;
+    library timeseries;
+
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/primiceri_rebuild.csv");
+    y = loadd(fname, "date + inflation + unemployment + tbill_3m");
+    tfit = tvpSvFit(y, p=2, quiet=1);
+
+    // Responses at the last fit date, then in 1975Q1
+    irf = irfCompute(tfit, 20);
+    irf75 = irfCompute(tfit, 20, fit_date="1975-01-01", quiet=1);
+
+    // 1995Q1 minus 1975Q1, draw by draw, with each shock at that draw's
+    // average size so the difference reflects transmission
+    dif = irfCompute(tfit, 20, fit_date="1995-01-01", compare_to="1975-01-01",
+        shock_size="average", quiet=1);
+    plotIrf(dif);
+
+A band of *dif* that excludes zero says the response changed between the two
+dates. Two separate bands that overlap do not show that it did not.
+
 Long-run identification
 +++++++++++++++++++++++
 
@@ -303,6 +352,21 @@ joint statement about the whole path.
 the posterior draws of the contemporaneous structure; sign-restricted
 responses use the covariance matrix of the last sample period.
 
+**TVP-VAR-SV fits.** Each kept draw of a :func:`tvpSvFit` result holds its
+coefficients, contemporaneous relations and shock standard deviations at
+*fit_date* fixed over the horizon, with recursive identification in the
+column order of the fitted data. *irf.irf* is the pointwise median over the
+kept draws and *irf.bands* the pointwise bands; *irf.fit_date*,
+*irf.compare_to* and *irf.shock_size* record the request. With the default
+``shock_size="one_sd"``, responses at two dates differ partly because the
+shocks differ in size; ``"average"`` or ``"unit_own_impact"`` keep the shock
+size the same, so a difference reflects the transmission. Bands at tail
+levels such as 0.90 need more effective draws than the 68% band for the same
+precision. On a :func:`tvpSvFit` result, an identification other than
+Cholesky, *restrictions*, *cumulative* = 1, *n_draws*, *normalization* and
+*ctl* stop with a message; *seed* and *max_tries* belong to the
+sign-restriction sampler and are not used.
+
 References
 ----------
 
@@ -322,4 +386,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`signRestrictions`, :func:`fevdCompute`, :func:`hdCompute`, :func:`plotIrf`, :func:`irfPlotData`, :func:`svarControlCreate`
+.. seealso:: Functions :func:`signRestrictions`, :func:`tvpSvFit`, :func:`fevdCompute`, :func:`hdCompute`, :func:`plotIrf`, :func:`irfPlotData`, :func:`svarControlCreate`
