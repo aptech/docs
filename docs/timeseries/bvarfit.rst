@@ -3,12 +3,12 @@ bvarFit
 
 Purpose
 -------
-Fit a Bayesian VAR with the conjugate Minnesota prior.
+Fit a Bayesian VAR with a Minnesota prior and either a random or fixed error covariance.
 
 Format
 ------
 
-.. function:: fit = bvarFit(y, p={}, const={}, xreg={}, quiet={}, ctl={}, dates={}, freq="", lag1_prior_mean={}, overall_tightness={}, lag_decay={}, soc_tightness={}, sur_tightness={}, exogenous_scale={}, residual_variances={}, residual_variances_values={}, choose_by={}, prior={}, n_draws={}, seed={}, level={})
+.. function:: fit = bvarFit(y, p={}, const={}, xreg={}, quiet={}, ctl={}, dates={}, freq="", lag1_prior_mean={}, overall_tightness={}, lag_decay={}, soc_tightness={}, sur_tightness={}, exogenous_scale={}, residual_variances={}, residual_variances_values={}, choose_by={}, prior={}, n_draws={}, seed={}, level={}, fixed_covariance={}, cross_shrinkage={}, sigma_prior_df={}, on_error={})
 
    :param y: the data, one column per variable. A dataframe's column names label the output; a single date-typed column is used as the time index and left out of the model. A matrix's variables are labeled "Y1", "Y2", ...
    :type y: TxM matrix or dataframe
@@ -49,16 +49,16 @@ Format
    :param lag_decay: Optional keyword, how much harder longer lags are pulled: the prior standard deviation for lag *l* is the one for lag 1 divided by :math:`l^{\text{lag\_decay}}`. A number, or ``bvarChoose(start)`` to choose it. Default = 1.
    :type lag_decay: scalar or struct
 
-   :param soc_tightness: Optional keyword, tightness of the sum-of-coefficients prior (Doan, Litterman & Sims 1984), which pulls the sum of each variable's own-lag coefficients toward 1. It does so whatever *lag1_prior_mean* says, also for a variable whose first own lag is centered at 0. 0 turns it off; a positive value turns it on, and smaller values pull harder. Its dummy observations are built from the mean of the first *p* observations (the presample). A number, or ``bvarChoose(start)`` to choose it (``bvarChoose()`` on a value of 0 adds the prior and starts at 1). Default = 0.
+   :param soc_tightness: Optional keyword, tightness of the sum-of-coefficients prior (Doan, Litterman & Sims 1984), which pulls the sum of each variable's own-lag coefficients toward 1. A positive value turns it on, and smaller values pull harder. Its dummy observations use the mean of the first *p* observations. Default = ``{}`` (off). Available with ``prior="minnesota"``, where ``bvarChoose(start)`` can choose it.
    :type soc_tightness: scalar or struct
 
-   :param sur_tightness: Optional keyword, tightness of the single-unit-root prior (Sims 1993), which pulls the system toward a common stochastic trend. 0 turns it off. Its dummy observation is built from the same presample mean. A number, or ``bvarChoose(start)`` to choose it, as *soc_tightness*. Default = 0.
+   :param sur_tightness: Optional keyword, tightness of the single-unit-root prior (Sims 1993), which pulls the system toward a common stochastic trend. Its dummy observation uses the same presample mean. Default = ``{}`` (off). Available with ``prior="minnesota"``, where ``bvarChoose(start)`` can choose it.
    :type sur_tightness: scalar or struct
 
-   :param exogenous_scale: Optional keyword, prior standard deviation of the coefficients on *xreg*, relative to the equation's error standard deviation. Default = 1.
+   :param exogenous_scale: Optional keyword, prior standard deviation of the coefficients on *xreg*, relative to the equation's error standard deviation under ``"minnesota"``. Under ``"minnesota_fixed"``, it multiplies the AR residual standard deviation used to scale the prior, or the square root of a supplied variance. Default = 1.
    :type exogenous_scale: scalar
 
-   :param residual_variances: Optional keyword, ``"ar_p"`` (default: each series' AR(p) with a constant on the full training sample) or ``"ar_1"`` (drop the first *p* rows, then fit AR(1) with a constant, as in GLP 2015). ``bvarChoose()`` or ``bvarChoose("ar_1")`` marks the variances for search. This keyword, including a mark, clears variance values inherited from the control. Values supplied through *residual_variances_values* in the same call still win.
+   :param residual_variances: Optional keyword, ``"ar_p"`` (default) fits each series' AR(p) on the full training sample. Under ``"minnesota_fixed"`` this AR follows *const* and excludes *xreg*. Under ``"minnesota"`` it includes a constant. ``"ar_1"`` drops the first *p* rows, then fits AR(1) with a constant. This keyword clears variance values inherited from the control. Values supplied through *residual_variances_values* in the same call still win. A search mark is available under ``"minnesota"``.
    :type residual_variances: string or struct
 
    :param residual_variances_values: Optional keyword, a positive vector with one variance per series. These values override the method. ``bvarChoose(v)`` marks the variances for search starting at *v*. Default = empty.
@@ -68,8 +68,17 @@ Format
    :param choose_by: Optional keyword, the objective of a prior search, as in :func:`bvarPriorSelect`: ``"map"`` (default) or ``"ml"``. Used only when a setting is marked with :func:`bvarChoose`.
    :type choose_by: string
 
-   :param prior: Optional keyword, coefficient prior. Only ``"minnesota"`` is supported. Overrides *ctl.prior*.
+   :param prior: Optional keyword. ``"minnesota"`` (default) uses a conjugate prior with a random error covariance. ``"minnesota_fixed"`` uses independent normal coefficient priors and holds the error covariance fixed. Overrides *ctl.prior* and clears settings inherited from *ctl* that apply only to the other prior. Keywords must apply to the selected prior.
    :type prior: string
+
+   :param fixed_covariance: Optional keyword for ``"minnesota_fixed"``. ``"ar_diag"`` (default) uses the residual variances on the diagonal. ``"var_diag"`` uses the diagonal of the OLS VAR residual covariance. ``"var_full"`` uses the full OLS VAR residual covariance.
+   :type fixed_covariance: string
+
+   :param cross_shrinkage: Optional keyword for ``"minnesota_fixed"``. Positive multiplier on the prior standard deviation of other variables' lags, after adjusting for their units. Default = 0.5.
+   :type cross_shrinkage: scalar
+
+   :param sigma_prior_df: Optional keyword for ``"minnesota"``, degrees of freedom of the inverse-Wishart prior on the error covariance. Default = ``{}``, which resolves to M+2. An explicit value must exceed M+1.
+   :type sigma_prior_df: scalar
 
    :param n_draws: Optional keyword, number of posterior draws. Default = 5000.
    :type n_draws: scalar
@@ -79,6 +88,9 @@ Format
 
    :param level: Optional keyword, central mass of the coefficient bands *fit.b_bands*: one value, or an ascending vector for several bands, each strictly between 0 and 1. Overrides *ctl.level* for this call. Default = 0.68, the exact 16% and 84% posterior quantiles. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
    :type level: scalar or vector
+
+   :param on_error: Optional keyword. ``"stop"`` (default) displays the fit refusal and stops the program. ``"return"`` returns the status and message. Errors while parsing arguments, such as a malformed *dates* value, stop the call.
+   :type on_error: string
 
    :return fit: An instance of a :class:`bvarResult` structure containing:
 
@@ -282,8 +294,65 @@ scale; this is what keeps the posterior in closed form.
 **Posterior.** The posterior is again Normal-inverse-Wishart, so *b_post* is
 the exact posterior mean of the coefficients, and the draws are independent
 draws from the posterior: there is no burn-in and no convergence to check.
-The draws give the standard deviations and credible intervals, which move a
-little with the seed. *log_ml* is the log marginal likelihood, in closed form.
+The coefficient standard deviations are exact, and the coefficient bands at
+each requested *level* are exact Student-t quantiles. *log_ml* is the natural log marginal likelihood.
+
+**Fixed error covariance.** With ``prior="minnesota_fixed"``, the coefficient
+prior is normal with independent entries. The prior standard deviation
+for lag *l* of the equation's own variable is *overall_tightness* divided
+by *l* raised to *lag_decay*. For another variable's lag, multiply that
+standard deviation by *cross_shrinkage* and by the ratio of the equation's
+residual standard deviation to that variable's residual standard deviation.
+The constant's variance is *const_prior_variance* times the equation's
+residual variance under ``"fixed"``, or the equation's residual variance times
+the square of the product *overall_tightness* × *const_tightness* under
+``"litterman_coupled"``. The standard deviation of an exogenous coefficient
+is the AR residual standard deviation used to scale the prior (or the
+square root of a supplied variance) times *exogenous_scale*.
+
+Under ``"ar_diag"``, the residual variances that scale the coefficient prior
+also fill the diagonal of the fixed error covariance. The VAR choices use
+the sample covariance of the OLS residuals with divisor *T-K*, where *T*
+excludes the initial lag rows and *K* includes the constant and exogenous
+regressors when present. The separate prior scales still come from
+*residual_variances* or *residual_variances_values*. An auxiliary regression
+must have full rank and positive residual degrees of freedom. The full
+VAR covariance requires at least *M* residual degrees of freedom. The
+selected covariance must be positive definite.
+
+The posterior coefficients have an exact joint normal distribution. The
+fit returns its mean, median and standard deviations. *b_bands* holds the
+exact normal quantiles at each requested *level*, given the fixed covariance.
+*log_ml* integrates out the coefficients conditional on the fixed error
+covariance. All covariance summaries and all draw blocks contain that
+covariance. Each fixed choice uses a covariance estimated from the fitting
+sample, unless residual variances are supplied for ``"ar_diag"``. The
+conjugate fit integrates out the covariance, so its *log_ml* cannot be
+compared with the conditional scores. Comparing scores across fixed
+choices also mixes the evidence with how the covariance was estimated.
+The independent coefficient draws support :func:`bvarForecast` and
+:func:`irfCompute`. Forecasts also simulate future shocks. With a diagonal
+fixed covariance (``"ar_diag"`` or ``"var_diag"``), recursive impact
+responses across variables are zero and the variable order does not matter.
+
+For a fixed covariance, leave *soc_tightness*, *sur_tightness* and
+*sigma_prior_df* empty. Supply numeric prior settings to hold them fixed.
+The fit records ``result.prior_search.status="not_run"``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: auto
+
+   * - Fixed-covariance input or sample
+     - Fit behavior
+   * - Undefined data or invalid prior settings
+     - Refuses the fit and identifies the input that needs attention.
+   * - A rank-deficient auxiliary AR or VAR regression
+     - Refuses the fit and identifies the auxiliary regression.
+   * - Too few residual degrees of freedom
+     - Refuses the fit and reports the observation or regressor counts.
+   * - A non-positive-definite fixed covariance
+     - Refuses the fit and identifies the covariance calculation.
 
 **Choosing the prior center.** Use 1 (a random walk) for series that drift,
 such as levels, interest rates and inflation, and 0 for growth rates
@@ -291,7 +360,7 @@ such as levels, interest rates and inflation, and 0 for growth rates
 pulls toward a persistent series the data do not show; a zero center on a
 level pulls toward a series that returns quickly to its mean.
 
-**Choosing the prior in the same call.** A prior setting given as a plain
+**Choosing the conjugate prior in the same call.** A prior setting given as a plain
 number is held at that value. Given as ``bvarChoose(x)``, it is chosen by
 marginal likelihood before the fit, starting at *x* (``bvarChoose()`` starts
 at the setting's value in *ctl*, or its default), and the model is then
@@ -309,7 +378,9 @@ prior without searching again.
 
 **Settings in the control struct.** The intercept prior and the other
 settings that have no keyword are set in a :class:`bvarControl` structure.
-The fit's settings, with resolved values, are kept in *fit.fit_settings*.
+*fit.fit_settings* keeps the settings for reuse. An omitted *sigma_prior_df*
+stays empty there, and *fit.sigma_prior_df* holds the value used by the
+conjugate fit.
 
 References
 ----------

@@ -592,9 +592,16 @@ dates behind a large mean.
 **Failed fits** are recorded in *status* and *status_messages* and counted
 separately for each model. Scoring continues on the common successful dates.
 A least-squares VAR refit can fail if the sample is too short or its design
-is rank deficient. A BVAR prior supplies information, so the model can
-have more coefficients per equation than observations (Banbura, Giannone and
-Reichlin 2010).
+is rank deficient. A Bayesian prior can support more coefficients per
+equation than usable observations (Banbura, Giannone and Reichlin 2010).
+The auxiliary VAR used for ``"minnesota_fixed"`` with ``fixed_covariance="var_diag"``
+requires at least *p* + *K* + 1 training rows. With ``"var_full"`` it requires
+*p* + *K* + *M*, where *K* is the number of regressors per equation and
+*M* is the number of variables. A BVAR refit can be refused at a start date,
+for example if a regression
+used to estimate the prior scales is rank deficient. The evaluation records
+the refusal in *status* and *status_messages* and excludes that date from
+scoring.
 
 **Diebold-Mariano test.** Stars compare each model with the benchmark using
 :func:`dmTest` on squared errors, two-sided, with the horizon as *h*; the

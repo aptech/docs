@@ -2,7 +2,7 @@
    :widths: auto
 
    * - result.fit_settings
-     - :class:`bvarControl` structure, the settings the fit used, with resolved values: *sigma_prior_df* (m+2 when given as ``{}``) and *lag1_prior_mean* (one value per variable).
+     - :class:`bvarControl` structure, the settings the fit used. *lag1_prior_mean* holds one value per variable. *sigma_prior_df* stays empty when omitted. *fixed_covariance* and *cross_shrinkage* are resolved under ``"minnesota_fixed"``.
 
    * - result.m
      - Scalar, number of endogenous variables.
@@ -23,7 +23,7 @@
      - Mx1 string array, variable names.
 
    * - result.prior
-     - String, ``"minnesota"``.
+     - String, ``"minnesota"`` or ``"minnesota_fixed"``.
 
    * - result.coefficient_prior_mean
      - Kxm matrix, the prior mean of B. Only each variable's coefficient on its own first lag can be nonzero.
@@ -44,34 +44,58 @@
      - Kxm matrix, posterior standard deviation of B.
 
    * - result.b_bands
-     - Array of :class:`band` structures, one per requested level in ascending order (the *level* keyword of :func:`bvarFit`; default one band at 0.68). *result.b_bands[i].lower* and *result.b_bands[i].upper* are Kxm matrices, the exact (1 - *level*)/2 and (1 + *level*)/2 posterior quantiles of each coefficient of B at *result.b_bands[i].level* (each coefficient is Student-t; the draws are not used). At the default 0.68 they are the 16% and 84% quantiles.
+     - Array of :class:`band` structures, one per requested level in ascending order (the *level* keyword of :func:`bvarFit`; default one band at 0.68). *result.b_bands[i].lower* and *result.b_bands[i].upper* are Kxm matrices, the exact (1 - *level*)/2 and (1 + *level*)/2 posterior quantiles of each coefficient of B at *result.b_bands[i].level* (normal given the fixed covariance under ``"minnesota_fixed"``, and Student-t under ``"minnesota"``). These quantiles are computed directly from the posterior. At the default 0.68 they are the 16% and 84% quantiles.
 
    * - result.level
      - Vector, the central masses of *result.b_bands*, in ascending order.
    * - result.sigma_mean
-     - mxm matrix, posterior mean of the error covariance :math:`\Sigma`.
+     - mxm matrix, posterior mean of the error covariance :math:`\Sigma`. Under ``"minnesota_fixed"``, all three covariance summaries equal the fixed covariance.
 
    * - result.b_post
-     - Kxm matrix, exact analytic posterior coefficient matrix (conjugate
-       Minnesota prior only; empty otherwise). For the conjugate posterior the
-       coefficient distribution is symmetric, so this single matrix is the
-       posterior mean, median, and mode, with no simulation noise.
+     - Kxm matrix, exact posterior coefficient mean, median and mode. The
+       coefficient marginals are Student-t under ``"minnesota"`` and normal
+       under ``"minnesota_fixed"``.
 
    * - result.sigma_post_mean
      - mxm matrix, analytic posterior mean of :math:`\Sigma`,
-       :math:`S_{post}/(\alpha_{post}-m-1)` (conjugate prior only; empty
-       otherwise, and empty when :math:`\alpha_{post} \le m+1`). This is the
-       Bayes point summary of the error covariance.
+       :math:`S_{post}/(\alpha_{post}-m-1)` under ``"minnesota"``.
+       The fixed covariance under ``"minnesota_fixed"``.
 
    * - result.sigma_post_mode
      - mxm matrix, analytic posterior mode of :math:`\Sigma`,
-       :math:`S_{post}/(\alpha_{post}+m+1)` (conjugate prior only; empty
-       otherwise). This is the plug-in covariance used by Giannone, Lenza,
-       and Primiceri (2015); use it to reproduce GLP-style impulse response
-       and forecast calculations exactly.
+       :math:`S_{post}/(\alpha_{post}+m+1)` under ``"minnesota"``.
+       The fixed covariance under ``"minnesota_fixed"``.
+
+   * - result.sigma_prior_df
+     - Resolved degrees of freedom of the inverse-Wishart prior under
+       ``"minnesota"``. Empty under ``"minnesota_fixed"``.
 
    * - result.log_ml
-     - Scalar, log marginal likelihood. Only available for conjugate Minnesota prior; missing otherwise.
+     - Scalar, natural log marginal likelihood. Under ``"minnesota_fixed"``, it is conditional on the selected error covariance.
+       All three fixed choices estimate the covariance from the fitting sample
+       unless residual variances are supplied for ``"ar_diag"``. The conjugate
+       fit integrates out the covariance, so its score cannot be compared with
+       the conditional scores. Comparisons across fixed choices also reflect
+       how the covariance was estimated.
+
+   * - result.status
+     - Scalar. Nonzero values record a fit refusal when *on_error* is ``"return"``.
+
+       - 0 — Fit succeeded.
+       - 1 — Too few observations for the model.
+       - 2 — Singular matrix in the posterior computation.
+       - 4 — Invalid input or settings.
+       - 5 — Internal estimation failure.
+       - 6 — Missing or non-finite value in *y* or *xreg*.
+       - 21 — Too few observations to estimate the AR residual variances with ``"minnesota_fixed"``. The default conjugate route returns status 4 in this case.
+       - 22 — The auxiliary AR regression is rank deficient or cannot produce positive finite residual variances.
+       - 23 — Too few residual degrees of freedom to estimate the fixed covariance.
+       - 24 — The auxiliary VAR regression for the fixed covariance is rank deficient.
+       - 25 — The fixed covariance is not positive definite.
+       - 26 — The fixed-covariance coefficient posterior could not be factored.
+
+   * - result.status_message
+     - String, the fit refusal message. Empty on success.
 
    * - result.companion_mean
      - (mp)x(mp) matrix, companion matrix at the posterior mean of the coefficients (*result.b_post*). Its largest eigenvalue modulus and the stationary flag come from :func:`varFitInspect`.
@@ -86,7 +110,7 @@
      - (n_draws K)xm matrix, posterior draws of B stacked: draw d is rows (d-1)K+1 to dK. Each K-row block has equations in columns and rows ordered as constant (when present), lag 1 through lag p (each block in variable order), then exogenous regressors in *xreg* column order. No trend is added. The coefficient summaries and prior-mean matrix use this same row order.
 
    * - result.sigma_draws
-     - (n_draws m)xm matrix, posterior draws of :math:`\Sigma` stacked: draw d is rows (d-1)m+1 to dm.
+     - (n_draws m)xm matrix, error covariances stacked, with draw d in rows (d-1)m+1 to dm. Every block equals the fixed covariance under ``"minnesota_fixed"``.
 
    * - result.y
      - Txm matrix, original data.

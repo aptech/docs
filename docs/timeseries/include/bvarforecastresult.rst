@@ -52,6 +52,9 @@
    * - fc.fit_settings
      - :class:`bvarControl` structure, the settings of the fit, as in *result.fit_settings*, except *xreg*, which is empty: the fit keeps the regressors.
 
+   * - fc.sigma_prior_df
+     - Degrees of freedom of the inverse-Wishart prior used by the conjugate fit. Empty for a fixed-covariance fit.
+
    * - fc.coefficient_prior_mean
      - Kxm matrix, the prior mean of B used by the fit.
 

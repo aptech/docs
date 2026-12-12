@@ -8,7 +8,13 @@
      - Scalar, 1 to include a constant in each equation, 0 to leave it out. Default = 1. Must be a scalar 0 or 1.
 
    * - ctl.prior
-     - String, ``"minnesota"`` (the only prior :func:`bvarFit` supports). Default = ``"minnesota"``.
+     - String, ``"minnesota"`` (default, random error covariance) or ``"minnesota_fixed"`` (fixed error covariance).
+
+   * - ctl.fixed_covariance
+     - String, under ``"minnesota_fixed"``. ``"ar_diag"`` uses the prior's residual variances on the diagonal. ``"var_diag"`` uses the diagonal of the OLS VAR residual covariance. ``"var_full"`` uses the full OLS VAR residual covariance. An empty string resolves to ``"ar_diag"``.
+
+   * - ctl.cross_shrinkage
+     - Positive scalar under ``"minnesota_fixed"``. Multiplies the prior standard deviation of other variables' lags. An empty matrix resolves to 0.5.
 
    * - ctl.overall_tightness
      - Scalar, how hard the prior pulls the coefficients toward its center: roughly the prior standard deviation of each variable's coefficient on its own first lag. Smaller values pull harder. Default = 0.2.
@@ -25,10 +31,10 @@
        ===== =====================================================
 
    * - ctl.soc_tightness
-     - Scalar, sum-of-coefficients prior (Doan, Litterman & Sims 1984): pulls the sum of each variable's own-lag coefficients toward 1, which helps forecasts of data in levels. 0 turns it off; a positive value turns it on, and smaller values pull harder. Its dummy observations are built from the mean of the first *p* observations (the presample). Default = 0.
+     - Scalar, sum-of-coefficients prior. A positive value pulls the sum of each variable's own-lag coefficients toward 1. Default = ``{}`` (off). Available under ``"minnesota"``.
 
    * - ctl.sur_tightness
-     - Scalar, single-unit-root prior (Sims 1993): pulls the system toward a common stochastic trend. 0 turns it off; a positive value turns it on, and smaller values pull harder. Its dummy observation is built from the same presample mean. Default = 0.
+     - Scalar, single-unit-root prior. A positive value pulls the system toward a common stochastic trend. Default = ``{}`` (off). Available under ``"minnesota"``.
 
    * - ctl.const_prior
      - String, the prior on the constants.
@@ -39,22 +45,25 @@
        ========================= ===============================================================
 
    * - ctl.const_prior_variance
-     - Scalar, prior variance of the constants under ``"fixed"``. Default = 1e7.
+     - Scalar, prior variance scale of the constants under ``"fixed"``. Default = 1e7. Under ``"minnesota_fixed"``, the constant's prior variance is this scale times the equation's residual variance.
 
    * - ctl.const_tightness
      - Scalar, used only under ``"litterman_coupled"`` (see *ctl.const_prior*). Default = 1e4.
 
    * - ctl.exogenous_scale
-     - Positive scalar, prior standard deviation of the coefficients on exogenous regressors (*xreg*), relative to the equation's error standard deviation. Default = 1.
+     - Positive scalar, prior standard deviation of the coefficients on exogenous regressors (*xreg*), relative to the equation's error standard deviation under ``"minnesota"``. Under ``"minnesota_fixed"``, it multiplies the AR residual standard deviation used to scale the prior, or the square root of a supplied variance. Default = 1.
 
    * - ctl.sigma_prior_df
-     - Scalar, degrees of freedom of the inverse-Wishart prior on the error covariance. Default = ``{}``, which resolves to m+2. An explicit value must exceed m+1.
+     - Scalar, degrees of freedom of the inverse-Wishart prior on the error covariance. Under ``"minnesota"``, the default ``{}`` resolves to M+2 and an explicit value must exceed M+1. The resolved value is stored in *result.sigma_prior_df*. Under ``"minnesota_fixed"``, leave this empty.
 
    * - ctl.residual_variances
      - String, how the residual scales that set the prior's units are found.
 
-       ``"ar_p"`` (default) uses each variable's AR(p) with a constant
-       on the full training sample, dividing RSS by Traw-2p-1.
+       ``"ar_p"`` (default) uses each variable's AR(p) on the full
+       training sample. Under ``"minnesota_fixed"`` the auxiliary AR follows
+       *ctl.const* and excludes *xreg*. The divisor is the number of AR
+       response rows minus the number of AR regressors. Under
+       ``"minnesota"`` it always includes a constant.
        ``"ar_1"`` drops the first p rows, then fits AR(1) with a constant,
        dividing RSS by Traw-p-3, as Giannone, Lenza & Primiceri (2015).
 
@@ -74,6 +83,9 @@
 
    * - ctl.quiet
      - Scalar, 1 to suppress printed output. Default = 0. Must be a scalar 0 or 1.
+
+   * - ctl.on_error
+     - String, ``"stop"`` (default) displays the fit refusal and stops the program. ``"return"`` returns the status and message.
 
    * - ctl.choose_by
      - String, the objective of a prior search (:func:`bvarPriorSelect`, or :func:`bvarFit` with a setting marked by :func:`bvarChoose`): ``"map"`` (default) chooses by marginal likelihood plus the Giannone, Lenza & Primiceri (2015) priors on what is chosen, ``"ml"`` by marginal likelihood alone. The control holds values only: what a search chooses is marked in the call, never stored here.
