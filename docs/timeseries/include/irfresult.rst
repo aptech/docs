@@ -65,10 +65,10 @@
      - String, :func:`varFit` results: why the bands are missing, or a note that the bias correction left a root on or outside the unit circle (the estimate, or a count of replicates). ``""`` otherwise.
 
    * - irf.n_draws_attempted
-     - Scalar, sign identification: posterior draws tried.
+     - Scalar, sign identification: attempts, each one posterior draw and one rotation (by default); with *max_tries* given, posterior draws tried.
 
    * - irf.n_draws_accepted
-     - Scalar, sign identification: posterior draws for which a rotation satisfying every restriction was found.
+     - Scalar, sign identification: accepted draws, those with a rotation that satisfies every restriction.
 
    * - irf.draw_accept_rate
      - Scalar, *n_draws_accepted* / *n_draws_attempted*.

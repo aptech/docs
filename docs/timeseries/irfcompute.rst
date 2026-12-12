@@ -9,7 +9,7 @@ Cholesky, generalized, sign-restricted or long-run identification.
 Format
 ------
 
-.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", normalization="", restrictions={}, level={0.68, 0.90}, n_draws={}, max_tries=10000, seed=42, cumulative=0, ctl={}, fit_date={}, compare_to={}, shock_size={}, n_boot={})
+.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", normalization="", restrictions={}, level={0.68, 0.90}, n_draws={}, max_tries={}, seed=42, cumulative=0, ctl={}, fit_date={}, compare_to={}, shock_size={}, n_boot={})
 
    :param fit: result from :func:`varFit`, :func:`bvarFit`, :func:`bvarSvFit` or :func:`tvpSvFit`.
    :type fit: struct
@@ -86,7 +86,7 @@ Format
    :param n_draws: Optional keyword, :func:`bvarFit` results only: number of posterior draws to use. Default = all stored draws. :func:`tvpSvFit` results always use every kept draw.
    :type n_draws: scalar
 
-   :param max_tries: Optional keyword, sign identification: random rotations tried for each posterior draw before the draw is dropped. ``1`` gives the one-rotation-per-draw sampler of Uhlig (2005); see Remarks. Default = 10000.
+   :param max_tries: Optional keyword, sign identification: what happens when a rotation fails the restrictions. Not given (the default), each failed rotation is followed by a new posterior draw; see Remarks. A positive integer instead tries up to *max_tries* rotations on the same posterior draw before the draw is dropped. Default = {}.
    :type max_tries: scalar
 
    :param seed: Optional keyword, random seed for sign identification and for the bootstrap of :func:`varFit` results. Default = 42.
@@ -219,8 +219,8 @@ A monetary policy shock identified with sign restrictions
     plotIrf(irf);
 
 The printout lists the restrictions as resolved against the fit, the number
-of posterior draws for which a rotation satisfying every restriction was
-found, and the responses to the *monetary* shock. Shocks without
+of accepted draws and of attempts, and the responses to the *monetary*
+shock. Shocks without
 restrictions are not identified and are left out of the printout and the
 plot.
 
@@ -374,25 +374,35 @@ time and integrate out the others using their historical correlation. They
 do not depend on the ordering, but the shocks are not orthogonal.
 
 **Sign restrictions** (Uhlig 2005; Rubio-Ramirez, Waggoner and Zha 2010).
-For each posterior draw of the coefficients and covariance matrix, random
-orthogonal rotations of the Cholesky factor are drawn until one satisfies
-every restriction; if none does within *max_tries*, the draw is dropped and
-counted in *irf.n_draws_attempted* but not in *irf.n_draws_accepted*. Zero restrictions
+Each attempt takes one of the stored posterior draws of the coefficients
+and covariance matrix at random and one random orthogonal rotation of its
+Cholesky factor. If the rotation fails a restriction, the next attempt takes
+a new posterior draw. Attempts continue until as many draws are accepted as
+were considered (*n_draws*), so a stored draw can be used more than once,
+each time with a different rotation. Each posterior draw then counts in
+proportion to the share of its rotations that satisfy the restrictions,
+the posterior of Uhlig (2005) and of the sign-only sampler of Arias,
+Rubio-Ramirez and Waggoner (2018).
+*irf.n_draws_attempted* counts the attempts and *irf.n_draws_accepted* the
+accepted draws. The call stops with an error if 10,000 attempts for each
+requested draw do not give that many accepted draws. With zero restrictions
+alone every rotation is admissible, and each stored draw is used once. Zero restrictions
 are imposed exactly by building the rotation one column at a time (Arias,
 Rubio-Ramirez and Waggoner 2018). Narrative restrictions (Antolin-Diaz and
 Rubio-Ramirez 2018) are checked on each accepted draw and are available for
 :func:`bvarFit` results. Sign identification needs posterior draws, so it is
 not available for :func:`varFit` results.
 
-*max_tries* decides how posterior draws are weighted. With ``max_tries=1``
-each posterior draw gets one rotation and is kept only if it satisfies the
-restrictions, the sampler of Uhlig (2005) and Arias, Rubio-Ramirez and
-Waggoner (2018): a draw counts in proportion to the share of rotations that
-satisfy the restrictions. Only that share of draws is kept, so fit with
-correspondingly more posterior draws (for example ``n_draws=50000`` when
-about 2% are kept). With a large *max_tries* (the default) nearly every draw
-that can satisfy the restrictions is kept and counts equally; the two can
-give noticeably different bands when the restrictions are tight.
+With *max_tries* given, rotations are retried on the same posterior draw,
+up to *max_tries* times; a draw with no passing rotation is dropped and
+counted in *irf.n_draws_attempted* but not in *irf.n_draws_accepted*.
+``max_tries=1`` gives each stored draw one rotation: the same weighting as
+the default, but only the share of draws whose rotation passes is kept, so
+fit with correspondingly more posterior draws (for example
+``n_draws=50000`` when about 2% are kept). With a large *max_tries* nearly
+every draw that can satisfy the restrictions is kept and counts equally,
+which gives a different posterior; the two can give noticeably different
+bands when the restrictions are tight.
 
 **Long-run restrictions** (Blanchard and Quah 1989) make the long-run
 impact matrix lower triangular: shock *j* has no permanent effect on the
