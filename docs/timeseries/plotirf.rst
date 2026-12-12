@@ -4,7 +4,8 @@ plotIrf
 Purpose
 -------
 Plot impulse responses, cumulative responses or forecast error variance
-shares in a grid, with credible bands for posterior results.
+shares in a grid, with credible bands for posterior results and bootstrap bands
+for :func:`varFit` results.
 
 Format
 ------
@@ -94,7 +95,8 @@ shock names stored in *irf*. Under sign identification only the restricted
 shocks are plotted.
 
 **Bands.** For posterior results the median is drawn as a line over shaded
-pointwise credible bands; the darker band is the narrower one. A dashed
+pointwise credible bands; for :func:`varFit` results the point response is drawn
+over the bootstrap bands. The darker band is the narrower one. A dashed
 gray line marks zero.
 
 **Variance shares** are plotted from horizon 1, the one-step decomposition.

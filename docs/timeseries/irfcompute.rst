@@ -9,7 +9,7 @@ Cholesky, generalized, sign-restricted or long-run identification.
 Format
 ------
 
-.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", normalization="", restrictions={}, level={0.68, 0.90}, n_draws={}, max_tries=10000, seed=42, cumulative=0, ctl={}, fit_date={}, compare_to={}, shock_size={})
+.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", normalization="", restrictions={}, level={0.68, 0.90}, n_draws={}, max_tries=10000, seed=42, cumulative=0, ctl={}, fit_date={}, compare_to={}, shock_size={}, n_boot={})
 
    :param fit: result from :func:`varFit`, :func:`bvarFit`, :func:`bvarSvFit` or :func:`tvpSvFit`.
    :type fit: struct
@@ -73,11 +73,11 @@ Format
    :param restrictions: Optional keyword, sign and zero restrictions from :func:`signRestrictions`, or the restriction table itself.
    :type restrictions: struct or Nx4 string array
 
-   :param level: Optional keyword, central masses of the pointwise credible bands. Default = ``{ 0.68, 0.90 }``; ``{}`` and ``""`` give the default. Sign-restricted responses, long-run responses from :func:`bvarFit` results and :func:`bvarSvFit` results support 0.68 and 0.90. :func:`tvpSvFit` results take any central masses except those whose probabilities (1-L)/2 and (1+L)/2, rounded to 15 digits, collide or reach 1.
+   :param level: Optional keyword, central masses of the pointwise bands: credible bands for posterior fits, bootstrap confidence bands for :func:`varFit` results. Default = ``{ 0.68, 0.90 }``; ``{}`` and ``""`` give the default. Sign-restricted responses, long-run responses from :func:`bvarFit` results and :func:`bvarSvFit` results support 0.68 and 0.90. :func:`tvpSvFit` results take any central masses except those whose probabilities (1-L)/2 and (1+L)/2, rounded to 15 digits, collide or reach 1.
 
        A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
 
-       Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
+       Impulse responses show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
        For sign restrictions, SV-BVAR fits and long-run BVAR responses, ``level=`` accepts only 0.68 and 0.90.
        :func:`tvpSvFit` results accept any ascending masses strictly between 0 and 1, except those whose rounded probabilities collide or reach 1.
 
@@ -89,11 +89,14 @@ Format
    :param max_tries: Optional keyword, sign identification: random rotations tried for each posterior draw before the draw is dropped. ``1`` gives the one-rotation-per-draw sampler of Uhlig (2005); see Remarks. Default = 10000.
    :type max_tries: scalar
 
-   :param seed: Optional keyword, sign identification: random seed. Default = 42.
+   :param seed: Optional keyword, random seed for sign identification and for the bootstrap of :func:`varFit` results. Default = 42.
    :type seed: scalar
 
    :param cumulative: Optional keyword, set to 1 to also return cumulative responses in *irf.cirf*. Default = 0. Not available for :func:`tvpSvFit` results.
    :type cumulative: scalar
+
+   :param n_boot: Optional keyword, :func:`varFit` results: number of bootstrap replicates for the bands. Default = 2000 for Cholesky responses of a VAR with a constant and no trend or *xreg*; ``0`` returns point responses only. Other :func:`varFit` results (no constant, a trend, *xreg*, generalized or long-run identification) get point responses and a printed note; *n_boot* above 0 for them stops with a message. See Remarks.
+   :type n_boot: scalar
 
    :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with narrative restrictions and the rotation sampler choice. Not available for :func:`tvpSvFit` results.
    :type ctl: struct
@@ -130,8 +133,8 @@ Format
 Examples
 --------
 
-Cholesky responses from a VAR
-+++++++++++++++++++++++++++++
+Cholesky responses from a VAR, with bootstrap bands
++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 ::
 
@@ -148,12 +151,20 @@ Cholesky responses from a VAR
 
     irf = irfCompute(fit, 12);
 
+    // Response of GDP growth to a funds rate shock, with the 90% band
+    h = 0:12;
+    gdp_row = 3 * h + 1;
+    print h ~ irf.bands[2].lower[gdp_row, 3] ~ irf.irf[gdp_row, 3]
+            ~ irf.bands[2].upper[gdp_row, 3];
+
     // Normalize each own-variable impact to 1
     irf_unit = irfCompute(fit, 12, normalization="unit_own_impact");
 
-The printout starts with the model and shock description, followed by one
-table per shock. Row *h* of the table for a shock holds the responses of
-every variable *h* quarters after the shock.
+The printout starts with the model, the number of bootstrap replicates, the
+shock description and the bands, followed by one table per shock. Row *h*
+of the table for a shock holds the least-squares responses of every
+variable *h* quarters after the shock. The bands are in *irf.bands*:
+68% first, then 90%.
 
 Posterior bands from a BVAR
 +++++++++++++++++++++++++++
@@ -281,6 +292,55 @@ The literal default ``level={0.68, 0.90}`` has no effect on point-only
 results. Other band requests require a posterior or band-enabled route.
 The requested masses must be ascending; the headline band uses ``level[1]``.
 
+**Bootstrap bands for VAR results.** For Cholesky responses of a
+:func:`varFit` result the bands are bias-corrected bootstrap confidence
+bands (Kilian 1998), computed as in Kilian and Lutkepohl (2017, chapter 12):
+
+1. The least-squares slope coefficients are corrected for their
+   small-sample bias with the closed-form approximation of Pope (1990).
+   While the corrected VAR has a root on or outside the unit circle, the
+   correction is scaled back in steps of 1%; at 1% the last correction is
+   kept, and a printed line says so. A least-squares VAR with such a root
+   is left uncorrected, and a printed line says so. These lines are also
+   kept in *irf.bands_message*.
+2. Each replicate starts from *p* consecutive observations at a random
+   point of the sample, is simulated forward from the corrected
+   coefficients and resampled residuals, and is refitted by least squares
+   with the same lag order, constant and *resid_cov*. Its slope
+   coefficients are bias-corrected the same way and its responses computed
+   with its own residual covariance. A replicate whose least-squares VAR
+   has a root on or outside the unit circle is left uncorrected;
+   *irf.n_explosive_draws* counts these. If a replicate's correction scaled
+   back to 1% still leaves such a root, the last correction is kept and a
+   printed line, also kept in *irf.bands_message*, gives their number.
+3. The bands are pointwise percentiles (Type 7) of the replicate responses
+   at each horizon, and of their running sums for *irf.cirf_bands*. The
+   original code takes its percentiles by another rule, so its band edges
+   can differ slightly from these on the same replicates.
+
+*irf.irf* remains the least-squares point response, so a band need not be
+centered on it. Data with a constant are demeaned before the bootstrap,
+which leaves the estimates unchanged and makes the bands independent of
+the level of the data. *irf.n_draws* holds the number of replicates. Each
+replicate refits the VAR, so a large model takes longer: a three-variable
+VAR(24) on 419 monthly observations with 2,000 replicates takes about
+3 seconds on a computer using 16 threads, and about 30 seconds on one
+thread.
+Use ``n_boot=0`` when only the point responses are needed.
+
+If the estimate or a replicate cannot be fitted or bias-corrected (for
+example, regressors that are collinear to working precision, or lags so
+nearly collinear that the bias correction cannot be computed to working
+precision), the default
+call returns the point responses without bands; with *n_boot* given, it
+stops with a message. Either way *irf.bands_message* (or the message) says
+which fit failed. *irf.bands_message* is ``""`` when the bands are complete
+with nothing to report.
+
+Bootstrap bands for VAR results without a constant or with a trend or
+*xreg*, and for generalized or long-run responses, are not computed in this
+release.
+
 **VAR covariance.** Cholesky and generalized responses use *fit.sigma*,
 the covariance chosen by :func:`varFit`'s *resid_cov*. Long-run responses
 follow the same divisor when refitting. A change from ``"ml"`` to ``"df"``
@@ -361,18 +421,21 @@ shocks differ in size; ``"average"`` or ``"unit_own_impact"`` keep the shock
 size the same, so a difference reflects the transmission. Bands at tail
 levels such as 0.90 need more effective draws than the 68% band for the same
 precision. On a :func:`tvpSvFit` result, an identification other than
-Cholesky, *restrictions*, *cumulative* = 1, *n_draws*, *normalization* and
-*ctl* stop with a message; *seed* and *max_tries* belong to the
-sign-restriction sampler and are not used.
+Cholesky, *restrictions*, *cumulative* = 1, *n_draws*, *normalization*,
+*ctl* and *n_boot* stop with a message; *seed* and *max_tries* are not
+used.
 
 References
 ----------
 
 - Antolin-Diaz, J. and J.F. Rubio-Ramirez (2018). "Narrative sign restrictions for SVARs." *American Economic Review*, 108(10), 2802-2829.
 - Arias, J.E., J.F. Rubio-Ramirez and D.F. Waggoner (2018). "Inference based on structural vector autoregressions identified with sign and zero restrictions: theory and applications." *Econometrica*, 86(2), 685-720.
+- Kilian, L. (1998). "Small-sample confidence intervals for impulse response functions." *Review of Economics and Statistics*, 80(2), 218-230.
+- Kilian, L. and H. Lutkepohl (2017). *Structural Vector Autoregressive Analysis*. Cambridge University Press. Chapter 12.
 - Blanchard, O.J. and D. Quah (1989). "The dynamic effects of aggregate demand and supply disturbances." *American Economic Review*, 79(4), 655-673.
 - Lutkepohl, H. (2005). *New Introduction to Multiple Time Series Analysis*. Springer. Chapters 2.3 and 9.
 - Pesaran, M.H. and Y. Shin (1998). "Generalized impulse response analysis in linear multivariate models." *Economics Letters*, 58(1), 17-29.
+- Pope, A.L. (1990). "Biases of estimators in multivariate non-Gaussian autoregressions." *Journal of Time Series Analysis*, 11(3), 249-258.
 - Rubio-Ramirez, J.F., D.F. Waggoner and T. Zha (2010). "Structural vector autoregressions: theory of identification and algorithms for inference." *Review of Economic Studies*, 77(2), 665-696.
 - Uhlig, H. (2005). "What are the effects of monetary policy on output? Results from an agnostic identification procedure." *Journal of Monetary Economics*, 52(2), 381-419.
 

@@ -5,16 +5,16 @@
      - (h+1)·m x m matrix, the responses: point estimates for a :func:`varFit` result, using its chosen residual covariance for one-standard-deviation shocks, pointwise posterior medians otherwise. Rows h·m+1 to (h+1)·m hold horizon h; element [i, j] of that block is the response of variable i to shock j. The first block (h = 0) is the impact matrix.
 
    * - irf.bands
-     - Array of :class:`band` structures, one per level (posterior fits only). ``irf.bands[k].lower`` and ``irf.bands[k].upper`` have the layout of *irf.irf*; ``irf.bands[k].level`` is the central mass.
+     - Array of :class:`band` structures, one per level: credible bands for posterior fits, bootstrap confidence bands for :func:`varFit` results (see Remarks of :func:`irfCompute`). ``irf.bands[k].lower`` and ``irf.bands[k].upper`` have the layout of *irf.irf*; ``irf.bands[k].level`` is the central mass.
 
    * - irf.level
-     - Vector, central masses of the bands. Empty for :func:`varFit` results.
+     - Vector, central masses of the bands. Empty for point responses only.
 
    * - irf.cirf
-     - Cumulative responses (sum of the responses from horizon 0 to h), same layout as *irf.irf*. Empty unless ``cumulative=1``. For posterior fits each draw is cumulated before summarizing.
+     - Cumulative responses (sum of the responses from horizon 0 to h), same layout as *irf.irf*. Empty unless ``cumulative=1``. For posterior fits each draw, and for bootstrap bands each replicate, is cumulated before summarizing.
 
    * - irf.cirf_bands
-     - Array of :class:`band` structures for *irf.cirf* (posterior fits with ``cumulative=1``).
+     - Array of :class:`band` structures for *irf.cirf* (results with bands and ``cumulative=1``).
 
    * - irf.irf_point
      - :func:`bvarFit` results with Cholesky identification: responses at the posterior mean of the coefficients and covariance matrix. Empty otherwise.
@@ -53,10 +53,16 @@
      - String, ``"var"``, ``"bvar"``, ``"bvar_sv"`` or ``"tvp_sv"``.
 
    * - irf.n_draws
-     - Scalar, number of posterior draws used (the kept draws for :func:`tvpSvFit` results). 0 for :func:`varFit` results.
+     - Scalar, number of posterior draws used (the kept draws for :func:`tvpSvFit` results); for :func:`varFit` results the number of bootstrap replicates (0 for point responses only).
 
    * - irf.restrictions
      - Nx4 string array, sign identification only: the restrictions as resolved against the fit (variable, shock, horizons, sign).
+
+   * - irf.n_explosive_draws
+     - Scalar, :func:`varFit` bootstrap bands: replicates whose least-squares VAR had a root on or outside the unit circle and were left without bias correction. Long-run :func:`bvarFit` responses: posterior draws with an explosive VAR.
+
+   * - irf.bands_message
+     - String, :func:`varFit` results: why the bands are missing, or a note that the bias correction left a root on or outside the unit circle (the estimate, or a count of replicates). ``""`` otherwise.
 
    * - irf.n_draws_attempted
      - Scalar, sign identification: posterior draws tried.

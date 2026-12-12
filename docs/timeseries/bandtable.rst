@@ -97,7 +97,8 @@ Remarks
 -------
 
 Every value is the value stored in the result. Results without bands, such as
-responses of a VAR fitted by least squares, return the centre only. A level
+responses computed with ``n_boot=0`` or a :func:`hdCompute` decomposition of a
+:func:`varFit` result, return the centre only. A level
 whose bounds the result does not have, as for some ETS forecasts, has missing
 values in its columns.
 
