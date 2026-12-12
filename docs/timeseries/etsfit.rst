@@ -12,8 +12,8 @@ Format
               result = etsFit(y, ctl)
               result = etsFit(y, period=12)
 
-   :param y: time series data.
-   :type y: Nx1 vector
+   :param y: one time series with no missing values.
+   :type y: Nx1 vector, or a dataframe with a date column and one series
 
    :param ctl: Optional input, an instance of an :class:`etsControl` structure. An instance is initialized by calling :func:`etsControlCreate` and the following members can be set:
 
@@ -102,6 +102,20 @@ period 12 (14 parameters + 5); y has 18.``
 These two checks apply to a fixed specification. When ``ctl.trend`` or
 ``ctl.season`` is ``-1``, :func:`autoEts` makes the choice instead.
 
+**Other refusals.** Fixed and automatic fits refuse a missing or infinite value
+in *y*, a *y* with more than one series, and a setting outside its allowed
+values. A fixed seasonal model also needs ``ctl.period`` from 2 to 24.
+
+**A search can stop short.** The likelihood of an ETS model can have several
+peaks and flat stretches, and :func:`etsFit` searches from a few standard
+starting points. It can stop well below the best fit of the model you name,
+mostly on long seasonal series and on series that move over a wide range, such
+as interest rates. ``result.converged`` = 1 does not rule this out. To check a
+fit, also fit the same model without its trend or its season. If
+``result.log_likelihood`` is far below that of the smaller model, the search
+stopped short: use the smaller model, or :func:`autoEts`, which compares many
+models. A fit can also stop short without showing this.
+
 **Constant series.** A model fitted to a series whose values are all equal
 can fit it exactly. Then the residuals and ``result.sigma2`` are 0,
 ``result.log_likelihood`` is +INF, the information criteria are -INF, and
@@ -114,8 +128,9 @@ large but finite.
 
 By default a refusal ends the program. With ``ctl.on_error = "return"``,
 :func:`etsFit` instead returns a result whose *status* is nonzero (1 for a
-short series, 4 for data that are not positive) and whose *status_message*
-holds the message, so that a loop over many series can record the failure and
+short series, 4 for data that are not positive, 6 for a missing value, 7 for a
+setting outside its allowed values or a *y* with more than one series or a
+string or category column) and whose *status_message* holds the message, so that a loop over many series can record the failure and
 continue:
 
 ::

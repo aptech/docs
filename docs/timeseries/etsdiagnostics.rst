@@ -36,6 +36,9 @@ Remarks
 Use the Ljung-Box output to screen for remaining residual autocorrelation and
 the Jarque-Bera output to screen for non-normal residuals.
 
+:func:`etsDiagnostics` takes one argument, the :class:`etsResult`; a second one
+is refused.
+
 Library
 -------
 timeseries

@@ -67,7 +67,9 @@
      - Nx1 vector, in-sample fitted values.
 
    * - result.converged
-     - Scalar, 1 if the optimizer converged, 0 otherwise.
+     - Scalar, 1 if the optimizer converged, 0 otherwise. When the second
+       search of :func:`autoEts` gives a better fit, 1 if either search of
+       that model converged.
 
    * - result.n_params
      - Scalar, number of estimated parameters in the fitted model: the
@@ -112,9 +114,13 @@
        === ==============================================================
        1   *y* is too short for the model (:func:`etsFit`).
        3   No model was found for the requested error type (:func:`autoEts`).
-       4   The model has a multiplicative error or season and *y* has a
-           zero or negative value (:func:`etsFit`).
+       4   *y* has a zero or negative value, and a named model has a
+           multiplicative error or season (:func:`etsFit`) or the search
+           is limited to ``ctl.error`` = 1.
        5   Internal error.
+       6   *y* has a missing or infinite value.
+       7   *y* has more than one series or is a string or category
+           column, or a setting is outside its allowed values.
        === ==============================================================
 
    * - result.status_message

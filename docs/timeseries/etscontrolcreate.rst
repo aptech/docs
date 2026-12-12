@@ -33,10 +33,10 @@ Examples
 Remarks
 -------
 
-Set ``ctl.trend`` or ``ctl.season`` to ``-1`` to let the wrapper choose the
-corresponding component automatically. Use :func:`etsFit` with this structure
-for fixed or semi-automatic ETS fitting, or call :func:`autoEts` directly for
-full automatic model selection.
+-1, the default, in either ``ctl.trend`` or ``ctl.season`` hands the whole
+choice of model to :func:`autoEts`. For a fixed model set both to a value of 0
+or more. Use :func:`etsFit` with this structure for a fixed model, or call
+:func:`autoEts` directly for automatic model selection.
 
 Library
 -------
