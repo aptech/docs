@@ -22,6 +22,7 @@ Format
    :type h: positive integer scalar
 
    :param xreg_future: Optional keyword, future values of exogenous regressors. Required if the model was fit with *xreg*.
+                A category or string regressor is refused. Convert it to number columns first.
    :type xreg_future: hxM matrix
 
    :param level: Optional keyword, central mass of the prediction band: one value, or an ascending vector for several bands, each strictly between 0 and 1. Default = 0.95. Each level gives one element of *fc.bands*. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
@@ -46,6 +47,13 @@ For ARIMA, *fc.h* is the requested horizon, *fc.m* is 1, and *fc.level* lists
 the requested levels, one for each element of *fc.bands*. Each forecast array
 has h rows and one column. With several levels, each band holds the numbers a
 call with that level alone returns.
+
+:func:`arimaForecast` fills *forecasts*, *se*, *bands* (one band for each
+level), *level* (the requested levels), *h*, *m*, *var_names* (the name of the
+series, or ``"Forecast"``), *model*, and, when the data are dated,
+*forecast_dates* and *freq*. It does not fill the other members of the
+structure: *xreg_future* (also when *xreg_future* is given), *p*, *const* and
+*n_total* stay empty or 0. The intervals are in *bands*.
 
 .. list-table::
    :header-rows: 1

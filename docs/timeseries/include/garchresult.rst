@@ -35,7 +35,8 @@
      - px1 vector, GARCH coefficients.
 
    * - result.nu
-     - Scalar, degrees of freedom of the *t* distribution (``dist="t"`` only).
+     - Scalar, degrees of freedom of the *t* distribution with ``dist="t"``;
+       a missing value with normal errors.
 
    * - result.loglik
      - Scalar, log likelihood at the estimates.
@@ -65,18 +66,26 @@
    * - result.covariance_hessian, result.covariance_robust, result.covariance_opg
      - kxk matrices, the matching covariance matrices. *covariance_opg* is
        filled whenever standard errors are available, also when it is not
-       shown.
+       shown. Each is k x k in the order of *parameter_table*. All entries are
+       missing when no standard errors are available, including with
+       ``covariance="none"``; *covariance_opg* is also all missing when it
+       cannot be computed. With status ``"df_upper_bound"`` the row and column
+       of *df* are missing.
 
    * - result.standard_error_status
-     - String, ``"available"``, ``"persistence_boundary"``, ``"nonregular"``,
-       ``"failed"``, ``"skipped"``, ``"skipped: fit did not converge"`` or
+     - String, ``"available"``, ``"persistence_boundary"``,
+       ``"df_upper_bound"``, ``"nonregular"``, ``"failed"``, ``"skipped"``, ``"skipped: fit did not converge"`` or
        ``"skipped: no fit"``. The standard errors section of :func:`garchFit` explains each one.
 
    * - result.inference_message
      - String, one line that explains *standard_error_status*.
 
    * - result.covariance_method
-     - String, the covariances computed, for example ``"hessian_and_robust_uncentered"``.
+     - String, the covariances computed: ``"hessian_and_robust_uncentered"``
+       by default, ``"hessian_robust_and_opg_uncentered"`` with
+       ``covariance="opg"``, ``"unavailable"`` when standard errors were asked
+       for and could not be given, and ``"none"`` when none were computed
+       (``covariance="none"``, a fit that did not converge, or no fit).
 
    * - result.covariance_scale
      - String, ``"natural_parameters_original_data_scale"``: the estimates
@@ -114,7 +123,14 @@
      - Scalars, iterations and likelihood evaluations of the selected optimizer run.
 
    * - result.projected_gradient_norm, result.requested_tolerance
-     - Scalars, the projected-gradient norm reached and the tolerance requested (*ctl.tol*).
+     - Scalars, the projected-gradient norm reached and the tolerance requested
+       (*ctl.tol*). The norm is the largest absolute element of the projected
+       gradient of the negative log-likelihood of *y* divided by the standard
+       deviation of its mean-equation residuals, taken in the optimizer's own
+       coordinates (transformations of *omega*, the persistence, the shares of
+       the ARCH and GARCH terms, the mean coefficients and *df*), not in the
+       parameters as printed. It measures convergence; do not compare it with a
+       gradient in the printed parameters.
 
    * - result.optimizer_path, result.termination_reason, result.raw_task
      - Strings and a scalar that record how the optimizer finished.

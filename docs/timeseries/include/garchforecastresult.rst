@@ -24,8 +24,9 @@
        least *fc.variance*; without AR terms it equals *fc.variance*.
 
    * - fc.forecast_dates
-     - hx1 vector, dates of periods T+1 to T+h when the fit has dates,
-       otherwise 1 to h.
+     - hx1 vector, dates of periods T+1 to T+h when the fit has dates of a
+       recognized frequency (see *Forecast dates* on the
+       :func:`garchForecast` page), otherwise 1 to h.
 
    * - fc.freq
      - String, step of *forecast_dates*: ``"annual"``, ``"quarterly"``,

@@ -341,6 +341,8 @@ Control Structure Creators
     arimacontrolcreate
     arimaresults
     arimadiagnostics
+    arimafcscore
+    arimacompare
     tsdisplay
     stationaritytests
     adftest

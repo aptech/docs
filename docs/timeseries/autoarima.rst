@@ -13,7 +13,9 @@ Format
               result = autoArima(y, period=12, ctl=ctl)
               result = autoArima(y, xreg=X, xreg_names=names)
 
-   :param y: time series data.
+   :param y: time series data. In a dataframe, the series must be a number
+             column. The fit identifies a category or string column by name and
+             reports its type. One date column may supply the time index.
    :type y: Nx1 vector
 
    :param period: Optional seasonal period, such as 12 for monthly data or 4
@@ -23,7 +25,8 @@ Format
 
    :param xreg: Optional exogenous regressors. The search fits regression
                 models with ARIMA errors using the same regressors for every
-                candidate.
+                candidate. A category or string regressor is refused. Convert
+                it to number columns first.
    :type xreg: NxM matrix
 
    :param xreg_names: Optional column names for *xreg*.
@@ -114,7 +117,7 @@ when *period* was supplied.
 As in :func:`arimaFit`, every AR and MA coefficient of a candidate is kept
 inside a limit just short of the nonstationary or noninvertible boundary, so
 a candidate whose unconstrained maximum lies outside the limit is compared at
-its best fit inside the limit.
+its best fit inside the limit. :func:`arimaFit` gives the size of the limit.
 
 **Models with several AR and MA coefficients.** The search judges each
 candidate by a fit from one start, so a candidate whose fit stops at a lower
@@ -184,6 +187,9 @@ lambda.`` for the same series with ``ctl.max_d = 0``.
 
 **Short series.** At least 3 observations are required.
 
+**Column types.** A category or string column as *y* or in *xreg* stops the
+search with a message that names the column and its type.
+
 By default these conditions end the program with the message. With
 ``ctl.on_error = "return"``, :func:`autoArima` instead returns a result whose
 *status* is nonzero and whose *status_message* holds the same text, so a loop
@@ -212,7 +218,9 @@ maximum p/q of 5, d of 2, seasonal P/Q of 2, seasonal D of 1, and
 maximum optimizer iterations are 1000, and tolerance is 1e-8.
 
 Inspect *result.order*, *sorder*, *include_mean*, *method*, *lambda* and
-*converged*. *n_candidates*, *n_failed* and *n_rejected* describe the search;
+*converged*. *n_candidates*, *n_failed* and *n_rejected* describe the search
+that ran; the order in which candidates are tried and these counts are not
+fixed and can change between releases.
 *iterations* and *function_evaluations* describe the winning fit. The result
 does not retain every requested search setting. Save the control structure
 and explicit keywords with the complete result.

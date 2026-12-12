@@ -19,7 +19,12 @@ Format
               result = garchFit(df, formula, ar=1)
               result = garchFit(y, ctl=ctl)
 
-   :param y: the series, for example percentage returns. A dataframe may
+   :param y: the series, for example percentage returns. The response must be
+             a number column, whether supplied directly or on the left of a
+             formula; a category or string column is refused (status 7 with
+             ``on_error="return"``). A factor written on the right of the
+             formula, for example ``factor(group)``, supplies categorical
+             regressors. A dataframe may
              also hold one date column; the dates label the forecasts of
              :func:`garchForecast`. With a *formula*, a dataframe (or the
              name of a dataset) that holds *y*, the regressors and,
@@ -137,6 +142,10 @@ Format
 
 Model
 -----
+
+GARCH models the variance of returns, or of another series whose level does
+not trend. For a trending series in levels the fit can stop at the persistence
+limit (persistence 1), below the best fit, with a warning.
 
 The mean equation is
 
@@ -676,7 +685,8 @@ By default a refusal ends the program with its message. With
        the regressors. Give regressors as xreg=, for example garchFit(y,
        xreg=X).``, ``garchFit: xreg has 10 rows; it needs one row per observation of
        y (1974).``, ``garchFit: dist must be "normal" or "t".``,
-       ``garchFit: covariance must be both, opg or none.``,
+       ``garchFit: covariance must be both, opg or none.``, ``garchFit: grp must be a number column; it is a
+       category column.``,
        ``garchFit: level must be a finite scalar strictly between 0 and 1.``,
        ``garchFit: presample_state must be finite and positive for the
        selected init_policy.``, ``garchFit: ctl.max_iters must be a positive

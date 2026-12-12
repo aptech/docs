@@ -16,7 +16,9 @@ Format
               result = arimaFit(y, p=1, d=1, q=1)
               result = arimaFit(y, xreg=X, ctl=ctl)
 
-   :param y: time series data.
+   :param y: time series data. In a dataframe, the series must be a number
+             column. The fit identifies a category or string column by name and
+             reports its type. One date column may supply the time index.
    :type y: Nx1 vector
 
    :param p: Optional AR order. Default = 0.
@@ -44,7 +46,8 @@ Format
 
    :param xreg: Optional exogenous regressors. Fits a regression with ARIMA
                 errors: :math:`y_t = X_t'\beta + \eta_t`, where :math:`\eta_t`
-                follows the specified ARIMA process.
+                follows the specified ARIMA process. A category or string
+                regressor is refused. Convert it to number columns first.
    :type xreg: NxM matrix
 
    :param xreg_names: Optional column names for *xreg*. If omitted, names are
@@ -284,7 +287,14 @@ estimate: ``"mean"`` and ``"drift"`` are refused there, and ``"auto"`` and
 
 The residual and fitted vectors retain the same row count as *y*. Rows excluded
 from the diffuse Kalman likelihood are represented by GAUSS missing values.
-The remaining residuals are innovation residuals on the series scale.
+Each remaining residual is the one-step forecast error :math:`v_t` divided by
+:math:`\sqrt{F_t}`, where :math:`F_t` is the variance of that error in units
+of *result.sigma2*. :math:`F_t` is above 1 in the first rows after the filter
+starts and approaches 1 afterwards. In those first rows *result.residuals*
+therefore differs from *y - result.fitted*, which is :math:`v_t` itself. The
+mean square of the residuals equals *result.sigma2*.
+:func:`arimaDiagnostics`, the two tests of the printed summary and
+:func:`plotResiduals` use *result.residuals*.
 
 Coefficient order in *result.coefs* is AR, MA, seasonal AR, seasonal MA,
 mean/drift, then exogenous-regressor coefficients. Use *result.coefficient_names* for
@@ -338,12 +348,26 @@ themselves must be complete. A fixed *lambda* is applied to the observed
 values, and ``lambda="auto"`` chooses the transformation from the observed
 values. Infinite values and missing values in *xreg* are not allowed.
 
-**Coefficients at the estimation limit.** Each AR and MA coefficient is kept
-inside a limit just short of the nonstationary or noninvertible boundary. When
-a coefficient is held there, *result.coefficients_at_limit* is positive and
-the summary prints a note: the estimates are then the best fit inside the
-limit, not the unconstrained maximum likelihood. An AR coefficient held at the
-limit often means that the series needs another difference.
+**Coefficients at the estimation limit.** Each AR and MA polynomial, ordinary
+or seasonal, is estimated through its partial autocorrelations, and these are
+limited in size to stay short of the nonstationary or noninvertible boundary.
+For an AR(1) or MA(1) polynomial the partial autocorrelation is the
+coefficient itself.
+
+- In a model without seasonal AR or MA terms the limit is 0.980581
+  (:math:`5/\sqrt{26}`).
+- In a model with seasonal AR or MA terms the limit is 0.935454, for every
+  polynomial, the ordinary ones included. A fit that reaches it is searched
+  again with the limit 0.894427, and in some cases that second fit is the one
+  returned.
+
+When a coefficient is held at the limit, *result.coefficients_at_limit* is
+positive and the summary prints a note: the estimates are then the best fit
+the search found inside the limit, not the unconstrained maximum likelihood.
+An AR coefficient held at the limit often means that the series needs another
+difference. The note speaks only for the returned fit. A fit with no
+coefficient at the limit can still have a higher peak beyond it, which the
+search does not examine.
 
 **Models with several AR and MA coefficients.** For these models the
 likelihood can have more than one peak. :func:`arimaFit` tries a standard set
@@ -376,6 +400,8 @@ Refusals and Messages
    * - The series is constant, or constant after the model's differencing
      - ``arimaFit: the series is constant after differencing (d=1, D=0); there
        is nothing for an ARIMA model to estimate.``
+   * - A category or string column as *y* or in *xreg*
+     - The message names the column and its type.
    * - An infinite value in *y*
      - ``arimaFit: y has a missing or non-finite value at row 5, column 1.``
    * - ``lambda=0`` with a zero or negative value in *y*

@@ -308,10 +308,13 @@ By default a refusal ends the program with its message. With
        the fit; fit the model again.``
    * - 11
      - The parameters are outside the range forecasts need (for example after
-       editing the result), or a forecast overflows
+       editing the result), or a forecast overflows. A fitted *gamma* may be
+       negative: forecasts need *alpha* >= 0 and *alpha* + *gamma* >= 0 at
+       each lag, with *alpha* = 0 at a lag that has only *gamma*.
      - ``garchForecast: the fitted parameters or start-up values are outside
-       the range forecasts need: omega must be positive, the ARCH, leverage and
-       GARCH coefficients nonnegative, the persistence below 1, the t degrees
+       the range forecasts need: omega must be positive, the ARCH and GARCH
+       coefficients nonnegative, each leverage coefficient no smaller than
+       minus its ARCH coefficient, the persistence below 1, the t degrees
        of freedom above 2, and the start-up values finite.`` An overflow names
        the output, for example ``garchForecast: the variance forecast
        overflows (is not finite) within the h periods: ...``
