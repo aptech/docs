@@ -240,6 +240,16 @@ Forecast Evaluation
      - Compute scoring rules (RMSE, MASE, sMAPE).
    * - :func:`dmTest`
      - Diebold-Mariano test for equal predictive ability.
+   * - :func:`mzTest`
+     - Mincer-Zarnowitz test of forecast efficiency.
+   * - :func:`forecastCompare`
+     - One variable's forecasts from a VAR and two Bayesian VARs side by side.
+   * - :func:`crpsScore`
+     - Mean CRPS of normal forecasts.
+   * - :func:`crpsEnsemble`
+     - CRPS of each forecast given as draws.
+   * - :func:`logScoreEnsemble`
+     - Log score of each forecast given as draws.
    * - :func:`cwTest`
      - Clark-West test for nested model comparison.
    * - :func:`mcsTest`
@@ -452,6 +462,11 @@ Control Structure Creators
     forecasteval
     forecastmodel
     fcscore
+    forecastcompare
+    crpsscore
+    crpsensemble
+    logscoreensemble
+    mztest
     dmtest
     cwtest
     mcstest

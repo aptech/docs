@@ -57,6 +57,10 @@ uniformly distributed on [0, 1]. Three tests are applied:
 A well-calibrated forecast should have non-significant p-values for all
 three tests.
 
+The three tests assume one-step-ahead forecasts: for forecasts more than one
+step ahead the PIT values of overlapping forecasts are serially correlated even
+when the forecast is correct, so the tests reject too often.
+
 Model
 -----
 

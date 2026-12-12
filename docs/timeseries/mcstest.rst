@@ -29,7 +29,7 @@ Format
    :param quiet: Optional keyword, set to 1 to suppress output. Default = 0.
    :type quiet: scalar
 
-   :return mcs: An instance of a :class:`mcsResult` structure containing surviving model indices, p-values, and elimination order.
+   :return mcs: An instance of a :class:`mcsResult` structure containing surviving model indices and p-values.
    :rtype mcs: struct
 
 Examples
@@ -47,7 +47,6 @@ Examples
 
     print "Surviving models:" mcs.surviving;
     print "MCS p-values:" mcs.p_values;
-    print "Elimination order:" mcs.elimination_order;
 
 Remarks
 -------
