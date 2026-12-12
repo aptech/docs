@@ -45,7 +45,7 @@ Format
                   *ctl.lambda* is used; its default disables Box-Cox.
    :type lambda: scalar or string
 
-   :param level: Optional keyword, central mass of the coefficient bands *result.coef_bands*: one value, or an ascending vector for several bands, each strictly between 0 and 1. If omitted, *ctl.level* is used; its default is 0.95. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
+   :param level: Optional keyword, central mass of the coefficient bands *result.coef_bands*: one value, or an ascending vector for several bands, each strictly between 0 and 1. If omitted, *ctl.level* is used; its default is 0.95.
    :type level: scalar or vector
 
    :param quiet: Optional output control. Set to 1 to suppress the summary.

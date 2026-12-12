@@ -48,8 +48,6 @@ Format
 
    :param level: Optional keyword, band levels whose coverage is reported. Values must be strictly between 0 and 1 and strictly ascending without repeats. Descending or repeated values are refused; the function does not sort them. Default = ``{ 0.68, 0.90 }``.
 
-       A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
-
        forecastEval requests 68% and 90% band coverage by default for every model. Classical models (ARIMA, ETS) are scored at these levels, not at the 0.95 that :func:`arimaForecast` and :func:`etsForecast` use by default.
 
    :type level: vector

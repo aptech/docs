@@ -113,7 +113,7 @@ Format
    :type covariance: string
 
    :param level: Optional keyword, level of the parameter limits. Default =
-                 0.95. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
+                 0.95.
    :type level: scalar strictly between 0 and 1
 
    :param quiet: Optional keyword, 1 to suppress the printed summary.

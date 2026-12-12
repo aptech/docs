@@ -12,7 +12,6 @@ Format
               fc = arimaForecast(result, h, xreg_future=X_future)
               fc = arimaForecast(result, h, level=0.99)
               fc = arimaForecast(result, h, level=0.80|0.95)
-              fc = arimaForecast(result, h, level=0.16, quiet=1)
 
    :param result: an instance of an :class:`arimaResult` structure returned by
                   :func:`arimaFit` or :func:`autoArima`.
@@ -25,14 +24,11 @@ Format
                 A category or string regressor is refused. Convert it to number columns first.
    :type xreg_future: hxM matrix
 
-   :param level: Optional keyword, central mass of the prediction band: one value, or an ascending vector for several bands, each strictly between 0 and 1. Default = 0.95. Each level gives one element of *fc.bands*. A level below 0.5 prints one line saying that *level* is a central mass: 0.16 gives a 16% band, not an 84% one.
+   :param level: Optional keyword, central mass of the prediction band: one value, or an ascending vector for several bands, each strictly between 0 and 1. Default = 0.95. Each level gives one element of *fc.bands*.
 
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
 
    :type level: scalar or vector
-
-   :param quiet: Optional keyword, 1 to leave out the line printed when a level is below 0.5. Default = 0.
-   :type quiet: scalar
 
    :return fc: An instance of a :class:`forecastResult` structure containing:
 
