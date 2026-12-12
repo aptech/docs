@@ -3,12 +3,12 @@ forecastEval
 
 Purpose
 -------
-Pseudo out-of-sample forecast evaluation: refit each model at repeated start dates, forecast ahead, and compare the forecasts with what happened. Reports RMSE relative to a benchmark with Diebold-Mariano tests, mean error, and band coverage.
+Pseudo out-of-sample forecast evaluation: refit each model at repeated start dates, forecast ahead, and compare the forecasts with what happened. Reports RMSE relative to a benchmark with Diebold-Mariano tests, mean error, band coverage and, on request, the CRPS and log score of each model's forecast distribution.
 
 Format
 ------
 
-.. function:: fe = forecastEval(y, models = "", train_end = "", h = 0, benchmark = "", window = "expanding", step = 1, period = 1, forecasts = {}, model_names = "", target = "", origins = {}, level = {0.68, 0.90}, dm = "hln", periods = {}, seed = 42, quiet = 0)
+.. function:: fe = forecastEval(y, models = "", train_end = "", h = 0, benchmark = "", window = "expanding", step = 1, period = 1, forecasts = {}, model_names = "", target = "", origins = {}, level = {0.68, 0.90}, dm = "hln", periods = {}, seed = 42, scores = "", quiet = 0)
 
    :param y: the data: one series, or a dataframe with named columns and an optional date column. Fitted VAR, BVAR and VECM models find their variables in *y* by name.
    :type y: Nx1 vector or dataframe
@@ -62,6 +62,9 @@ Format
 
    :param seed: Optional keyword, random seed for BVAR draws; start date *i* uses *seed* + *i* - 1. Default = 42.
    :type seed: scalar
+
+   :param scores: Optional keyword, density scores to compute at every start date and horizon: ``"crps"``, ``"logscore"``, or both as ``{ "crps", "logscore" }``. Both are losses: lower is better. See **Density scores** below. Default = ``""`` (none).
+   :type scores: string or string array
 
    :param quiet: Optional keyword, 1 to suppress printing. Default = 0.
    :type quiet: scalar
@@ -212,6 +215,61 @@ The output is:
     4            100     100             100
 
     Failed fits: none
+
+Add ``scores=`` to judge the whole forecast distribution, not only the point
+forecast. The RMSE, mean error and coverage tables are unchanged; two tables
+follow them:
+
+::
+
+    new;
+    library timeseries;
+
+    nile = loadd(getGAUSSHome("pkgs/timeseries/examples/data/nile.csv"));
+
+    // Score the whole forecast distribution as well as the point forecast
+    fe = forecastEval(
+        nile,
+        { "ARIMA(0,1,1)", "ARIMA(1,1,1)" },
+        train_end="1920",
+        h=5,
+        scores={ "crps", "logscore" }
+    );
+
+The output ends with:
+
+::
+
+    Mean CRPS (lower is better)
+
+    Horizon  ARIMA(0,1,1)  ARIMA(1,1,1)
+    -----------------------------------
+    1                66.4          65.8
+    2                69.4          68.3
+    3                70.9          69.0
+    4                75.0          71.8
+    5                76.3          72.8
+
+    Mean log score: minus the log predictive density at the outcome (lower is better)
+
+    Horizon  ARIMA(0,1,1)  ARIMA(1,1,1)
+    -----------------------------------
+    1               6.237         6.223
+    2               6.282         6.277
+    3               6.307         6.291
+    4               6.355         6.322
+    5               6.374         6.334
+
+    Scores: normal density from each model's forecast standard error.
+
+    Failed fits: none
+
+The naive benchmark has no forecast distribution, so it has no scores. The
+ARIMA(1,1,1) model has the lower CRPS and log score at every horizon, in line
+with its lower RMSE. The CRPS is in the units of the data (here the river's
+flow). The log score also depends on the units: multiplying the data by c
+adds log c to every log score, so compare log scores only between models of
+the same series in the same units.
 
 Model specifications are strings, so a list can also be kept in a variable:
 
@@ -501,6 +559,36 @@ VECM intervals include future shocks only and leave out coefficient
 uncertainty). Naive, snaive, drift and mean forecasts
 have no band, nor does a BVAR with ``point="posterior_mean"``.
 
+**Density scores.** With *scores*, each forecast is also scored as a
+distribution against the outcome. The continuous ranked probability score
+(CRPS) is E|X - y| - E|X - X'|/2, where X and X' are independent draws from
+the forecast distribution and y is the outcome. It is in the units of the
+data, and for a point forecast it reduces to the absolute error. The log score is minus the log of the forecast density at the
+outcome. Both are lower for better forecasts and are averaged over the same
+start dates as the RMSE.
+
+ARIMA, AR, ETS, VAR and VECM forecasts are scored with a normal distribution
+centred on the forecast with the forecast standard error, the distribution
+behind their bands, using the closed forms in Gneiting and Raftery (2007). A
+BVAR is scored from its draws at each start date: the CRPS from its
+predictive draws, and the log score from its posterior draws, as the
+average over those draws of the normal forecast density each one implies
+(its conditional mean and *h*-step variance), as Krüger, Lerch,
+Thorarinsdottir and Gneiting (2021) recommend. This keeps the tails of the
+BVAR's forecast distribution, so an outcome far outside the simulated paths
+is scored as the model's density says. Naive, snaive, drift and mean
+forecasts, a BVAR with ``point="posterior_mean"``, *forecasts* models and
+ETS models with additive errors and multiplicative seasons have no forecast
+distribution and no scores; *model_densities* in the result says which
+models are scored. If an automatic ETS search picks such a model at a start
+date, that date's scores are missing. A missing score on any date of the
+common sample leaves that model's mean missing. The mean scores cover the
+whole evaluation sample; *periods* does not split them.
+
+The log score heavily penalizes an outcome in the far tail of a forecast
+distribution; one such date can decide its mean. Check *log_score* for the
+dates behind a large mean.
+
 **Failed fits** are recorded in *status* and *status_messages* and counted
 separately for each model. Scoring continues on the common successful dates.
 A least-squares VAR refit can fail if the sample is too short or its design
@@ -595,6 +683,14 @@ With one target the rows are just the start dates or horizons.
      - (Th) x M average of actual minus forecast and the two-sided p-value of zero mean error.
    * - coverage
      - (Th) x (ML) share of outcomes inside the band; level *l* uses columns (l-1)M+1 to lM (missing: no band).
+   * - scores
+     - String array, the density scores computed (``"crps"``, ``"logscore"``; "" when none).
+   * - model_densities
+     - Mx1 string array, ``"normal"`` (scored from the forecast and its standard error), ``"draws"`` (a BVAR scored from its draws) or "" (no scores).
+   * - crps, log_score
+     - (TO) x (hM) score per start date and horizon, laid out as *errors* (missing: no forecast distribution or no outcome; empty when not requested).
+   * - mean_crps, mean_log_score
+     - (Th) x M mean score on the common sample (empty when not requested).
    * - period_bounds, period_labels
      - Qx2 first and last date forecast in each sub-period, and Qx1 labels (empty without *periods*).
    * - period_n_used, period_rmse, period_ratio, period_dm_pvalue, period_mean_error, period_mean_error_pvalue
@@ -608,8 +704,10 @@ References
 - Banbura, M., D. Giannone and L. Reichlin (2010). "Large Bayesian vector auto regressions." *Journal of Applied Econometrics*, 25(1), 71-92.
 - Diebold, F.X. and R.S. Mariano (1995). "Comparing predictive accuracy." *Journal of Business & Economic Statistics*, 13(3), 253-263.
 - Abiry, R., J. Hurley, P. Labonne, D. Latto, H. Li, A. Moreira, J. Oyegoke and S. Singh (2026). "Learning from forecast errors: the Bank's enhanced approach to forecast evaluation." Bank of England Macro Technical Paper No. 6.
+- Gneiting, T. and A.E. Raftery (2007). "Strictly proper scoring rules, prediction, and estimation." *Journal of the American Statistical Association*, 102(477), 359-378.
 - Harvey, D., S. Leybourne, and P. Newbold (1997). "Testing the equality of prediction mean squared errors." *International Journal of Forecasting*, 13(2), 281-291.
 - Hyndman, R.J. and G. Athanasopoulos (2021). *Forecasting: Principles and Practice*, 3rd ed. OTexts.
+- Krüger, F., S. Lerch, T. Thorarinsdottir and T. Gneiting (2021). "Predictive inference based on Markov chain Monte Carlo output." *International Statistical Review*, 89(2), 274-301.
 - Newey, W.K. and K.D. West (1987). "A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix." *Econometrica*, 55(3), 703-708.
 
 Library
@@ -620,4 +718,4 @@ Source
 ------
 forecast_eval.src
 
-.. seealso:: Functions :func:`forecastModel`, :func:`dmTest`, :func:`cwTest`, :func:`fcScore`, :func:`varFit`, :func:`bvarFit`, :func:`arimaFit`, :func:`autoArima`, :func:`etsFit`
+.. seealso:: Functions :func:`forecastModel`, :func:`dmTest`, :func:`cwTest`, :func:`fcScore`, :func:`crpsScore`, :func:`crpsEnsemble`, :func:`varFit`, :func:`bvarFit`, :func:`arimaFit`, :func:`autoArima`, :func:`etsFit`
