@@ -71,6 +71,13 @@ multiplicative error or season when *y* has a zero or negative value, and
 models with at least *n_obs* - 1 parameters, where *n_obs* is the number of rows of *y*. The minimum length that
 :func:`etsFit` requires of a fixed model does not apply here.
 
+**Very short series.** With 2 to 4 observations no model has a finite AICc, so
+there is nothing to compare. Unless the values are all equal, :func:`autoEts`
+then returns simple exponential smoothing, ``"ANN"``, fitted to those
+observations, with ``result.aicc`` = +INF. With 2 observations
+``result.sigma2_bc`` is also missing, and :func:`etsForecast` gives no
+interval. With ``ctl.error = 1`` a series this short is refused.
+
 **Second search.** After it has fitted every candidate, :func:`autoEts` takes
 the two models with the lowest AICc that it may choose and fits them again,
 from the same starting values and with a tolerance of 1e-12 (or ``ctl.tol`` if

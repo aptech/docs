@@ -32,7 +32,8 @@
 
    * - result.sigma2_bc
      - Scalar, innovation variance allowing for the estimated parameters,
-       SSE / (*result.n_obs* - *result.n_params*). :func:`etsResults` prints it as
+       SSE / (*result.n_obs* - *result.n_params*). A missing value when
+       *result.n_obs* is not larger than *result.n_params*. :func:`etsResults` prints it as
        Sigma^2 (df-adj.), and :func:`etsForecast` uses it for the prediction
        intervals.
 
@@ -53,8 +54,9 @@
        value when *result.log_likelihood* is missing.
 
    * - result.aicc
-     - Scalar, corrected Akaike information criterion. -INF for an exact fit;
-       a missing value when *result.log_likelihood* is missing.
+     - Scalar, corrected Akaike information criterion. A missing value when
+       *result.log_likelihood* is missing. Otherwise +INF when *result.n_obs* is at most
+       *result.n_params* + 2, and -INF for an exact fit to a longer series.
 
    * - result.bic
      - Scalar, Bayesian information criterion (Schwarz). -INF for an exact
@@ -69,7 +71,9 @@
    * - result.converged
      - Scalar, 1 if the optimizer converged, 0 otherwise. When the second
        search of :func:`autoEts` gives a better fit, 1 if either search of
-       that model converged.
+       that model converged. A value of 1 means that the search stopped
+       normally; it does not mean that no other parameter values fit better,
+       because a likelihood can have more than one peak.
 
    * - result.n_params
      - Scalar, number of estimated parameters in the fitted model: the

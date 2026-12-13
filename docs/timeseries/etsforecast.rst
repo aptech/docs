@@ -72,6 +72,8 @@ zero width.
 Models with additive errors and a multiplicative season, ETS(A,N,M),
 ETS(A,A,M) and ETS(A,Ad,M), have no analytic prediction interval: their
 ``fc.se`` and the *lower* and *upper* of every band in ``fc.bands`` are missing.
+They are also missing when the series has no more observations than
+``result.n_params``.
 
 :func:`etsForecast` refuses an *h* that is not a whole number of at least 1, a
 *level* not strictly between 0 and 1, a result whose *status* is neither 0 nor
