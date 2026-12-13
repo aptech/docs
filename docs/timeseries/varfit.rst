@@ -12,6 +12,7 @@ Format
               fit = varFit(y, p=4)
               fit = varFit(y, p=4, const=0, trend=1, xreg=X, resid_cov="ml")
               fit = varFit(y, ctl=ctl)
+              fit = varFit(y, p=4, on_error="return")
 
    :param y: the data, one column per variable. A dataframe's column names label the output; a single date-typed column is used as the time index and left out of the model. A matrix's variables are labeled "Y1", "Y2", ...
    :type y: TxM matrix or dataframe
@@ -48,6 +49,13 @@ Format
 
    *ctl* must be a ``varControl`` structure or ``{}`` (omitted).
    Other values or structure types are refused.
+
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the
+                    fit is refused; ``"return"`` returns *fit* with
+                    *fit.status* and *fit.status_message* set and prints no
+                    refusal message. Overrides *ctl.on_error*. Default =
+                    ``"stop"``.
+   :type on_error: string
 
    :return fit: An instance of a :class:`varResult` structure containing:
 
@@ -181,6 +189,14 @@ p + 2 rows, more usable observations than coefficients per equation, and
 T - p - K must be at least m for the residual covariance. A rank-deficient
 design raises an error naming the dependent series, lag, constant, trend
 or *xreg* columns. Remove redundant columns or reduce the model.
+
+**Refusals and status.** By default a refused fit ends the program with
+its message. With ``on_error="return"`` (or *ctl.on_error*) it returns
+*fit* with *fit.status* and *fit.status_message* set: 7 for an invalid input
+or setting, 1 for too few rows, 6 for a missing or non-finite value, 19 for
+a rank-deficient design. A *ctl* that is not a ``varControl`` structure, or
+an *on_error* that is neither ``"stop"`` nor ``"return"``, always ends the
+program. :func:`varForecast` refuses a fit whose *status* is not 0.
 
 **Information criteria.** With :math:`T_e = T - p`,
 

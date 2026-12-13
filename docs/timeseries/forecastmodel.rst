@@ -75,7 +75,9 @@ A fitted model is a recipe. :func:`forecastEval` keeps its lag order and
 constant, a VAR's trend and residual covariance choice, and a BVAR's prior
 and prior settings, and re-estimates it at every start date on the data
 available then; its estimates are not used. Models with
-user regressors (*xreg* or ``ctl.xreg``) are not supported yet.
+user regressors (*xreg* or ``ctl.xreg``) are not supported yet. A fit that
+was refused (its *status* is not 0, returned with ``on_error="return"``) holds
+no recipe and is refused, with the fit's message.
 
 **VECM models.** Pass the :func:`vecmFit` result, including a result with
 seasonal dummies. A :func:`vecmToVar` result cannot be refitted as a VECM

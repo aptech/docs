@@ -8,7 +8,7 @@ Generate posterior predictive forecasts with credible bands from a fitted Bayesi
 Format
 ------
 
-.. function:: fc = bvarForecast(result, h, level={0.68, 0.90}, n_draws={}, seed=42, quiet=0, xreg_future={})
+.. function:: fc = bvarForecast(result, h, level={0.68, 0.90}, n_draws={}, seed=42, quiet=0, xreg_future={}, on_error="stop")
 
    :param result: an instance of a :class:`bvarResult` structure returned by :func:`bvarFit`.
    :type result: struct
@@ -33,6 +33,12 @@ Format
 
    :param xreg_future: Optional keyword, future values of the exogenous regressors: *h* rows and one column per regressor in the fit. Required if the model was fit with *xreg*, and not allowed otherwise. If both have column names, they must match the fit's, in the same order.
    :type xreg_future: hxK matrix
+
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the
+                    forecast is refused; ``"return"`` returns *fc* with
+                    *fc.status* and *fc.status_message* set and prints no
+                    refusal message. Default = ``"stop"``.
+   :type on_error: string
 
    :return fc: An instance of a :class:`bvarForecastResult` structure containing:
 
@@ -209,6 +215,14 @@ Algorithm
 2. Compute the median and quantiles of :math:`\{\hat{y}_{T+h}^{(s)}\}_{s=1}^{n\_draws}` at each horizon.
 
 **Complexity:** :math:`O(n\_draws \cdot h \cdot m^2 p)`. Sub-second for typical configurations.
+
+**Refusals and status.** :func:`bvarForecast` refuses a fit whose *status*
+is not 0 (``bvarForecast: the fit was refused (status 19), so there is no
+model to forecast from.``), an *h* or *n_draws* that is not a whole number
+of at least 1, an invalid *level* and an *xreg_future* of the wrong size
+(status 7), and an *xreg_future* with a missing value (status 6). By default
+a refusal ends the program; with ``on_error="return"`` it returns *fc* with
+*fc.status* and *fc.status_message* set.
 
 Troubleshooting
 ---------------

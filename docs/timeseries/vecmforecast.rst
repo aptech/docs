@@ -9,7 +9,7 @@ Format
 ------
 
 .. function:: fc = vecmForecast(vr, h)
-              fc = vecmForecast(vr, h, level=0.95, quiet=0)
+              fc = vecmForecast(vr, h, level=0.95, quiet=0, xreg_future={}, on_error="stop")
 
    :param vr: an instance of a :class:`vecmResult` structure returned by :func:`vecmFit` or :func:`vecmAuto`.
    :type vr: struct
@@ -17,14 +17,23 @@ Format
    :param h: number of steps ahead.
    :type h: scalar
 
-   :param level: Optional keyword, coverage of the forecast intervals, strictly between 0 and 1. Default = 0.95.
+   :param level: Optional keyword, coverage of the forecast intervals, strictly between 0 and 1; several levels, strictly ascending, give one band each. Default = 0.95.
 
        Bayesian results show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
 
-   :type level: scalar
+   :type level: scalar or vector
 
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.
    :type quiet: scalar
+
+   :param xreg_future: Optional keyword, future values of the regressors the fit took in ``ctl.xreg``, one row per step and one column per regressor, in the fitted order. Required when the fit has such regressors; must be empty otherwise. The seasonal dummies of a fit with ``season=s`` are not part of it. Default = none.
+   :type xreg_future: hxK matrix
+
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the
+                    forecast is refused; ``"return"`` returns *fc* with
+                    *fc.status* and *fc.status_message* set and prints no
+                    refusal message. Default = ``"stop"``.
+   :type on_error: string
 
    :return fc: An instance of a :class:`forecastResult` structure. :func:`vecmForecast` fills these members:
 
@@ -38,10 +47,19 @@ Format
             - hxM matrix, forecast standard errors.
 
           * - fc.bands
-            - One :class:`band` structure for the requested level: *fc.bands[1].lower* and *fc.bands[1].upper* are hxM matrices of the lower and upper bounds of the forecast intervals, and *fc.bands[1].level* is their coverage.
+            - One :class:`band` structure per requested level, in the order of *level*: *fc.bands[i].lower* and *fc.bands[i].upper* are hxM matrices of the lower and upper bounds of the forecast intervals, and *fc.bands[i].level* is their coverage. The table prints *fc.bands[1]*.
 
           * - fc.level
-            - Scalar, coverage of the intervals.
+            - Vector, the requested levels in ascending order.
+
+          * - fc.xreg_future
+            - The *xreg_future* given; empty for a fit without ``ctl.xreg``.
+
+          * - fc.status
+            - Scalar, 0 when the forecasts were computed. Any other value means no forecast was computed, which can be seen only with ``on_error="return"``: 7 a refused fit or an invalid input, 6 a missing or non-finite value in *xreg_future*, and the codes of :func:`vecmFit` for a failure in the computation.
+
+          * - fc.status_message
+            - String, the reason no forecast was computed. Empty when *fc.status* is 0.
 
           * - fc.h
             - Scalar, number of steps ahead.
@@ -161,9 +179,29 @@ For example, if data row 1 is 1990Q3, Season 1 is the third quarter.
 For quarterly data ending in season 3, the first forecast uses season 4, then seasons 1, 2 and 3.
 These dummies are known, so their future values require no extra input.
 
-**User regressors.** A model fitted with user regressors in ``ctl.xreg``
-cannot be forecast because their future values are required. This also
-applies when the fit includes both user regressors and seasonal dummies.
+**User regressors.** A model fitted with your own regressors in
+``ctl.xreg`` needs their future values in *xreg_future*: *h* rows, one column
+per regressor, in the order of ``ctl.xreg``. They enter the forecast as in
+estimation, with the coefficients ``vr.phi_exo``; any seasonal dummies are
+added after them. For example, with a regressor ``x`` of T + 8 known values:
+
+::
+
+    struct vecmControl ctl;
+    ctl = vecmControlCreate();
+    ctl.p = 3;
+    ctl.xreg = x[1:T];
+    vr = vecmFit(y, 1, ctl=ctl);
+    fc = vecmForecast(vr, 8, xreg_future=x[T+1:T+8]);
+
+**Refusals and status.** :func:`vecmForecast` refuses a fit whose *status*
+is not 0 (``vecmForecast: the fit was refused (status 7), so there is no
+model to forecast from.``), an *h* that is not a whole number of at least 1,
+a *level* outside (0, 1) or not ascending, a missing *xreg_future* for a fit
+with ``ctl.xreg``, an *xreg_future* of the wrong size or for a fit without
+``ctl.xreg`` (status 7), and an *xreg_future* with a missing value (status
+6). By default a refusal ends the program; with ``on_error="return"`` it
+returns *fc* with *fc.status* and *fc.status_message* set.
 
 References
 ----------

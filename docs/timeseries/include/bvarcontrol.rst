@@ -85,7 +85,7 @@
      - Scalar, 1 to suppress printed output. Default = 0. Must be a scalar 0 or 1.
 
    * - ctl.on_error
-     - String, ``"stop"`` (default) displays the fit refusal and stops the program. ``"return"`` returns the status and message.
+     - String, ``"stop"`` (default) ends the program when the fit is refused; ``"return"`` returns the result with *status* and *status_message* set and prints no refusal message. The *on_error* keyword overrides it.
 
    * - ctl.choose_by
      - String, the objective of a prior search (:func:`bvarPriorSelect`, or :func:`bvarFit` with a setting marked by :func:`bvarChoose`): ``"map"`` (default) chooses by marginal likelihood plus the Giannone, Lenza & Primiceri (2015) priors on what is chosen, ``"ml"`` by marginal likelihood alone. The control holds values only: what a search chooses is marked in the call, never stored here.

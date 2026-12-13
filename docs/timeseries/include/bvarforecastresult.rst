@@ -1,6 +1,12 @@
 .. list-table::
    :widths: auto
 
+   * - fc.status
+     - Scalar, 0 when the forecasts were computed. Any other value means that no forecast was computed, which can be seen only with ``on_error="return"``: 1 a fit with too few observations, 5 an internal error, 6 a missing or non-finite value in *xreg_future*, 7 a refused fit or an invalid input, 19 a covariance draw that is not positive definite.
+
+   * - fc.status_message
+     - String, the reason no forecast was computed. Empty when *fc.status* is 0.
+
    * - fc.median
      - hxm matrix, point forecasts: the pointwise median of the simulated paths, with the column names of the fitted data. It is the same whatever levels are requested.
 

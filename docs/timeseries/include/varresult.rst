@@ -5,6 +5,12 @@ impulse-response, historical-decomposition and scenario functions.
 .. list-table::
    :widths: auto
 
+   * - result.status
+     - Scalar, 0 for a fit. Any other value means the fit was refused, which can be seen only with ``on_error="return"``: 1 too few observations, 5 an internal error, 6 a missing or non-finite value, 7 an invalid input or setting, 19 linearly dependent series or regressors.
+
+   * - result.status_message
+     - String, the reason the fit was refused. Empty when *result.status* is 0.
+
    * - result.m
      - Scalar, number of endogenous variables.
 

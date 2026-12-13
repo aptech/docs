@@ -1,6 +1,12 @@
 .. list-table::
    :widths: auto
 
+   * - vr.status
+     - Scalar, 0 for a fit. Any other value means the fit was refused, which can be seen only with ``on_error="return"``: 1 too few observations, 3 a model that cannot be used (beta cannot be normalized), 5 an internal error, 6 a missing or non-finite value, 7 an invalid input or setting, 12 a missing buffer, 19 linearly dependent series or regressors, or a singular matrix.
+
+   * - vr.status_message
+     - String, the reason the fit was refused. Empty when *vr.status* is 0.
+
    * - vr.m
      - Scalar, number of series.
 

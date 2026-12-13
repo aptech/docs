@@ -89,7 +89,11 @@ Format
    :param level: Optional keyword, central mass of the coefficient bands *fit.b_bands*: one value, or an ascending vector for several bands, each strictly between 0 and 1. Overrides *ctl.level* for this call. Default = 0.68, the exact 16% and 84% posterior quantiles.
    :type level: scalar or vector
 
-   :param on_error: Optional keyword. ``"stop"`` (default) displays the fit refusal and stops the program. ``"return"`` returns the status and message. Errors while parsing arguments, such as a malformed *dates* value, stop the call.
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the
+                    fit is refused; ``"return"`` returns *fit* with
+                    *fit.status* and *fit.status_message* set and prints no
+                    refusal message. Overrides *ctl.on_error*. Default =
+                    ``"stop"``.
    :type on_error: string
 
    :return fit: An instance of a :class:`bvarResult` structure containing:
@@ -381,6 +385,18 @@ settings that have no keyword are set in a :class:`bvarControl` structure.
 *fit.fit_settings* keeps the settings for reuse. An omitted *sigma_prior_df*
 stays empty there, and *fit.sigma_prior_df* holds the value used by the
 conjugate fit.
+
+**Refusals and status.** By default a refused fit ends the program with
+its message. With ``on_error="return"`` (or *ctl.on_error*) it returns
+*fit* with *fit.status* and *fit.status_message* set: 7 for an invalid input
+or setting, 1 for too few rows, 6 for a missing or non-finite value, 19 for
+linearly dependent regressors or a singular matrix. A series that is
+constant has zero residual variance; the fit is refused with a message that
+names it (``bvarFit: y column 3 (Y3) is constant (every value is 2). ...``).
+A failed search for a setting marked with :func:`bvarChoose` is refused the
+same way. A *ctl* that is not a ``bvarControl`` structure, or an *on_error*
+that is neither ``"stop"`` nor ``"return"``, always ends the program.
+:func:`bvarForecast` refuses a fit whose *status* is not 0.
 
 References
 ----------

@@ -8,7 +8,7 @@ Generate h-step-ahead forecasts with confidence intervals from a fitted VAR mode
 Format
 ------
 
-.. function:: fc = varForecast(result, h, level=0.95, quiet=0, xreg_future={}, coef_uncertainty=0)
+.. function:: fc = varForecast(result, h, level=0.95, quiet=0, xreg_future={}, coef_uncertainty=0, on_error="stop")
 
    :param result: an instance of a :class:`varResult` structure returned by :func:`varFit`.
    :type result: struct
@@ -30,6 +30,12 @@ Format
 
    :param coef_uncertainty: Optional keyword, scalar 0 (default) for future shocks only, or 1 to add approximate coefficient estimation uncertainty. Only fits without trend or xreg are supported.
    :type coef_uncertainty: scalar
+
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the
+                    forecast is refused; ``"return"`` returns *fc* with
+                    *fc.status* and *fc.status_message* set and prints no
+                    refusal message. Default = ``"stop"``.
+   :type on_error: string
 
    :return fc: An instance of a :class:`forecastResult` structure containing:
 
@@ -161,6 +167,17 @@ uncertainty accumulates with the forecast horizon.
 **Exogenous regressors:** If the model was fit with *xreg*, the *xreg_future* keyword
 is required for forecasting. The matrix must have *h* rows and the same number
 of columns as the original regressors. An error is raised if omitted.
+
+**Refusals and status.** :func:`varForecast` refuses a fit whose *status*
+is not 0 (``varForecast: the fit was refused (status 7), so there is no
+model to forecast from.``), an *h* that is not a whole number of at least 1,
+an invalid *level* and an *xreg_future* of the wrong size (status 7), and an
+*xreg_future* with a missing value, or a result whose stored coefficients,
+residual covariance or *y* hold one (status 6). A stored historical *xreg*
+that does not match the fit, including one with a missing value, is refused
+with status 7. By default a refusal ends the
+program; with ``on_error="return"`` it returns *fc* with *fc.status* and
+*fc.status_message* set.
 
 **Non-stationary models:** Forecasts from non-stationary VARs (explosive
 eigenvalues) may diverge rapidly. Check *result.is_stationary* before forecasting.

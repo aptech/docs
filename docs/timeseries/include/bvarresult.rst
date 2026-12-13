@@ -79,23 +79,10 @@
        how the covariance was estimated.
 
    * - result.status
-     - Scalar. Nonzero values record a fit refusal when *on_error* is ``"return"``.
-
-       - 0 — Fit succeeded.
-       - 1 — Too few observations for the model.
-       - 2 — Singular matrix in the posterior computation.
-       - 4 — Invalid input or settings.
-       - 5 — Internal estimation failure.
-       - 6 — Missing or non-finite value in *y* or *xreg*.
-       - 21 — Too few observations to estimate the AR residual variances with ``"minnesota_fixed"``. The default conjugate route returns status 4 in this case.
-       - 22 — The auxiliary AR regression is rank deficient or cannot produce positive finite residual variances.
-       - 23 — Too few residual degrees of freedom to estimate the fixed covariance.
-       - 24 — The auxiliary VAR regression for the fixed covariance is rank deficient.
-       - 25 — The fixed covariance is not positive definite.
-       - 26 — The fixed-covariance coefficient posterior could not be factored.
+     - Scalar, 0 for a fit. Any other value means the fit was refused, which can be seen only with ``on_error="return"``: 1 too few observations, 3 residual variances that are not positive and finite, 5 an internal error, 6 a missing or non-finite value, 7 an invalid input or setting, 19 linearly dependent regressors, a constant series or a singular matrix.
 
    * - result.status_message
-     - String, the fit refusal message. Empty on success.
+     - String, the reason the fit was refused. Empty when *result.status* is 0.
 
    * - result.companion_mean
      - (mp)x(mp) matrix, companion matrix at the posterior mean of the coefficients (*result.b_post*). Its largest eigenvalue modulus and the stationary flag come from :func:`varFitInspect`.

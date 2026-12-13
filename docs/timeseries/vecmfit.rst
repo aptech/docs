@@ -11,6 +11,7 @@ Format
 .. function:: vr = vecmFit(y, r)
               vr = vecmFit(y, r, p=1, det_case=3, season=0, quiet=0, ctl={}, freq="")
               vr = vecmFit(y, r, ctl=ctl)
+              vr = vecmFit(y, r, p=2, on_error="return")
 
    :param y: the series in levels, not differences. If a dataframe, one date-typed column is removed before estimation and the remaining column names label the output; two or more date-typed columns are refused. The input-row dates are stored in ``vr.dates`` and the resolved frequency in ``vr.freq``. There is no ``dates=`` keyword.
    :type y: TxM matrix or dataframe
@@ -38,6 +39,13 @@ Format
 
    *ctl* must be a ``vecmControl`` structure or ``{}`` (omitted).
    Other values or structure types are refused.
+
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the
+                    fit is refused; ``"return"`` returns *vr* with
+                    *vr.status* and *vr.status_message* set and prints no
+                    refusal message. Overrides *ctl.on_error*. Default =
+                    ``"stop"``.
+   :type on_error: string
 
    :param freq: Optional keyword, calendar frequency: ``"annual"``, ``"quarterly"`` (or ``"q"``), ``"monthly"``, ``"weekly"`` or ``"daily"``. Default = ``""``, inferred from a date column. Irregular spacing or fewer than three dates requires an explicit frequency. A nonempty frequency without a date column is refused. This keyword also applies when *ctl* is supplied.
    :type freq: string
@@ -223,10 +231,11 @@ unrestricted. ``vr.phi_exo`` holds the coefficients, your regressors first,
 then the seasonal dummies.
 
 A fit with seasonal dummies or your own regressors can be passed to
-:func:`vecmIrf`, :func:`vecmDiagnostics` and :func:`vecmToVar`.
-:func:`vecmForecast`, :func:`vecmBetaTest` and :func:`vecmAlphaTest` also accept
-seasonal dummies, but refuse user regressors in ``ctl.xreg``. Future seasonal
-columns are constructed automatically for forecasts. :func:`vecmBootstrap`
+:func:`vecmIrf`, :func:`vecmDiagnostics`, :func:`vecmToVar` and
+:func:`vecmForecast`; the forecast needs the future values of your regressors
+in its *xreg_future* keyword, and constructs the future seasonal columns
+itself. :func:`vecmBetaTest` and :func:`vecmAlphaTest` also accept seasonal
+dummies, but refuse user regressors in ``ctl.xreg``. :func:`vecmBootstrap`
 continues to refuse both seasonal dummies and user regressors.
 
 **Residual covariance.** ``vr.sigma_u`` is the maximum likelihood estimate
@@ -264,6 +273,15 @@ series with *p* = 2 and *det_case* = 3 have *k* = 4 + 1 + 4 = 9, so they need
 A series that is an exact or near-exact linear combination of the others is
 refused. The units of the series do not matter: a series in billions next
 to one in percent is fine.
+
+**Refusals and status.** By default a refused fit ends the program with
+its message. With ``on_error="return"`` (or *ctl.on_error*) it returns *vr*
+with *vr.status* and *vr.status_message* set: 7 for an invalid input or
+setting, 1 for too few rows, 6 for a missing or non-finite value, 19 for
+linearly dependent series or regressors. A *ctl* that is not a
+``vecmControl`` structure, or an *on_error* that is neither ``"stop"`` nor
+``"return"``, always ends the program. :func:`vecmForecast` refuses a fit
+whose *status* is not 0.
 
 Library
 -------

@@ -12,3 +12,6 @@
 
    * - ctl.xreg
      - Matrix of your own regressors, one column each, with T rows (the rows of *y*) or T-p rows (the rows used in estimation). They enter every equation unrestricted. Default = {} (none).
+
+   * - ctl.on_error
+     - String, ``"stop"`` (default) ends the program when the fit is refused; ``"return"`` returns the result with *status* and *status_message* set and prints no refusal message. The *on_error* keyword overrides it.
