@@ -6,7 +6,7 @@ impulse-response, historical-decomposition and scenario functions.
    :widths: auto
 
    * - result.status
-     - Scalar, 0 for a fit. Any other value means the fit was refused, which can be seen only with ``on_error="return"``: 1 too few observations, 5 an internal error, 6 a missing or non-finite value, 7 an invalid input or setting, 19 linearly dependent series or regressors.
+     - Scalar, 0 for a fit. Any other value means the fit was refused, which can be seen only with ``on_error="return"``: 1 too few observations, 5 an internal error, 6 a missing or non-finite value, 7 an invalid input or setting, 19 a rank-deficient design or a singular residual covariance matrix. With status 19, *result.loglik*, *result.aic*, *result.bic* and *result.hq* are missing.
 
    * - result.status_message
      - String, the reason the fit was refused. Empty when *result.status* is 0.

@@ -194,7 +194,16 @@ or *xreg* columns. Remove redundant columns or reduce the model.
 its message. With ``on_error="return"`` (or *ctl.on_error*) it returns
 *fit* with *fit.status* and *fit.status_message* set: 7 for an invalid input
 or setting, 1 for too few rows, 6 for a missing or non-finite value, 19 for
-a rank-deficient design. A *ctl* that is not a ``varControl`` structure, or
+a rank-deficient design or a singular residual covariance matrix. With
+status 19, *fit.loglik*, *fit.aic*, *fit.bic* and *fit.hq* are missing.
+
+The residual covariance can be singular even when all regressors are
+independent. For example, including a series and its first difference
+can leave both equations with the same residuals. Use one of the two
+series. If the series are nearly identical, consider modeling their
+difference together with one of the series.
+
+A *ctl* that is not a ``varControl`` structure, or
 an *on_error* that is neither ``"stop"`` nor ``"return"``, always ends the
 program. :func:`varForecast` refuses a fit whose *status* is not 0.
 
