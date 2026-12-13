@@ -216,4 +216,4 @@ Source
 ------
 vecm.src
 
-.. seealso:: Functions :func:`vecmFit`, :func:`vecmAuto`, :func:`vecmIrf`, :func:`varForecast`
+.. seealso:: Functions :func:`vecmFit`, :func:`vecmAuto`, :func:`irfCompute`, :func:`varForecast`

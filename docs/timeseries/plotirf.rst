@@ -24,15 +24,17 @@ Format
            :widths: auto
 
            * - "irf"
-             - Responses (default).
+             - Responses.
            * - "cirf"
              - Cumulative responses. Compute *irf* with ``cumulative=1``.
            * - "fevd"
              - Forecast error variance shares (see :func:`fevdCompute`).
 
+       Default = "cirf" when *irf* was computed with ``cumulative=1``, otherwise "irf".
+
    :type plot_type: string
 
-   :param shock: Optional keyword, the shocks to plot, by name (*irf.shock_names*) or by number. A string array or a vector selects several. Default = every shock, or only the restricted shocks under sign identification.
+   :param shock: Optional keyword, the shocks to plot, by name (*irf.shock_names*) or by number. Names match ignoring case; an exact match comes first. A string array or a vector selects several. Default = every shock, or only the restricted shocks under sign identification.
    :type shock: string, string array, scalar or vector
 
 Examples
@@ -72,11 +74,14 @@ Posterior bands and a sign-restricted shock
     );
     irf = irfCompute(fit, 20, restrictions=signs, cumulative=1, quiet=1);
 
-    // One column: the responses to the monetary shock
+    // One column: the cumulative responses to the monetary shock, because
+    // irf was computed with cumulative=1. The running sum of gdp_growth is
+    // the response of the GDP level; for fed_funds, a level, read the
+    // responses themselves (below).
     plotIrf(irf);
 
-    // Cumulative responses
-    plotIrf(irf, plot_type="cirf");
+    // The responses themselves
+    plotIrf(irf, plot_type="irf");
 
 Save to file
 ++++++++++++
@@ -91,8 +96,9 @@ Remarks
 
 **Grid layout.** Row *i*, column *j* shows the response of variable *i* to
 shock *j*. Each panel is titled "variable ← shock" using the variable and
-shock names stored in *irf*. Under sign identification only the restricted
-shocks are plotted.
+shock names stored in *irf*; titles of cumulative responses end with
+"(cumulative)". Under sign identification only the restricted shocks are
+plotted.
 
 **Bands.** For posterior results the median is drawn as a line over shaded
 pointwise credible bands; for :func:`varFit` results the point response is drawn

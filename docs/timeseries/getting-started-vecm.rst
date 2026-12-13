@@ -31,7 +31,7 @@ Quick Example
     fc = vecmForecast(vr, 8);           // 8 quarters ahead, 95% intervals
 
     struct irfResult ir;
-    ir = vecmIrf(vr, 20);               // impulse responses of the levels
+    ir = irfCompute(vr, 20);            // impulse responses of the levels
 
 Step 1: Load the data in levels
 -------------------------------
@@ -269,7 +269,7 @@ Step 7: Impulse responses
 ::
 
     struct irfResult ir;
-    ir = vecmIrf(vr, 20);
+    ir = irfCompute(vr, 20);
 
 ::
 
@@ -381,7 +381,7 @@ What Next
 - :func:`johansenTest` documents the statistics and critical values.
 - :func:`vecmToVar` writes the fitted model as a VAR in levels.
 
-.. seealso:: Functions :func:`johansenTest`, :func:`vecmFit`, :func:`vecmAuto`, :func:`vecmDiagnostics`, :func:`vecmBetaTest`, :func:`vecmAlphaTest`, :func:`vecmBootstrap`, :func:`vecmForecast`, :func:`vecmIrf`, :func:`vecmToVar`
+.. seealso:: Functions :func:`johansenTest`, :func:`vecmFit`, :func:`vecmAuto`, :func:`vecmDiagnostics`, :func:`vecmBetaTest`, :func:`vecmAlphaTest`, :func:`vecmBootstrap`, :func:`vecmForecast`, :func:`irfCompute`, :func:`vecmToVar`
 
 References
 ----------

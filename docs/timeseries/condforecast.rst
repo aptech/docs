@@ -10,7 +10,7 @@ Format
 
 .. function:: cfc = condForecast(fit, path, level={0.68, 0.90}, n_draws={}, seed=42, quiet=0, xreg_future={}, averages={}, average_of={})
 
-   :param fit: result from :func:`bvarFit` (one simulated path per posterior draw) or :func:`varFit` (coefficients fixed at their least-squares estimates and the residual covariance at its maximum likelihood value, divisor *T*, as in :func:`varForecast`), or a VECM written as a VAR by :func:`vecmToVar` (coefficients and the VECM's maximum likelihood covariance held fixed; refused when the VECM was fit with seasonal dummies or your own regressors).
+   :param fit: result from :func:`bvarFit` (one simulated path per posterior draw) or :func:`varFit` (coefficients fixed at their least-squares estimates and the residual covariance at its maximum likelihood value, divisor *T*, as in :func:`varForecast`), or a VECM written as a VAR by :func:`vecmToVar` (coefficients and the VECM's maximum likelihood covariance held fixed; refused when the VECM was fit with seasonal dummies or your own regressors). A :func:`bvarSvFit` result stops with a message: holding each draw's volatility at its last in-sample value for every step would make the bands too narrow. Use :func:`bvarSvForecast` for its unconditional forecast.
    :type fit: struct
 
    :param path: the forecast horizon is the number of rows. A finite entry fixes that variable at that step; a missing value (see :func:`miss`) leaves it free.
@@ -23,7 +23,7 @@ Format
 
    :type level: scalar or vector
 
-   :param n_draws: Optional keyword. For a :func:`bvarFit` result, the number of posterior draws to use (default and maximum: all stored draws). For a :func:`varFit` or :func:`vecmToVar` result, the number of simulated paths (default 5000).
+   :param n_draws: Optional keyword. For a :func:`bvarFit` result, the number of posterior draws to use, at most *fit.n_kept* (default: all stored draws). For a :func:`varFit` or :func:`vecmToVar` result, the number of simulated paths (default 5000).
    :type n_draws: scalar
 
    :param seed: Optional keyword, seed for the simulated future shocks. Default = 42.

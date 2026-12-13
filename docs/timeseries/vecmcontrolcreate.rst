@@ -49,7 +49,7 @@ deterministic terms and the print switch are read from it; set ``ctl.p``,
 ``ctl.det_case`` and ``ctl.quiet`` instead of the keywords. ``season`` is
 not a member of the structure; pass it as a keyword together with *ctl*.
 
-A fit with regressors can be passed to :func:`vecmIrf`,
+A fit with regressors can be passed to :func:`irfCompute`,
 :func:`vecmDiagnostics` and :func:`vecmToVar`. :func:`vecmForecast` does not
 accept it, because a forecast would need future values of the regressors, and
 neither do :func:`vecmBetaTest`, :func:`vecmAlphaTest` and

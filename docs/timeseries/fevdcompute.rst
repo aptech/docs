@@ -77,7 +77,7 @@ by the same factor. It cancels from the variance shares, so FEVD is
 unchanged. Generalized responses are refused because this function
 requires orthogonal shocks. Recompute with Cholesky or long-run
 identification. A :func:`vecmToVar` result cannot be passed through
-:func:`irfCompute`; use :func:`vecmIrf` for VECM responses.
+:func:`irfCompute`; pass the :func:`vecmFit` result itself.
 
 **Definition.** The share of variable *i*'s *h*-step forecast error
 variance due to shock *j* is
@@ -107,7 +107,7 @@ nothing. The printout shows the identified shocks only, and
 shares plus the remaining shocks' combined share sum to 1.
 
 **Shock size.** Variance shares need one-standard-deviation shocks, so
-responses computed with ``normalization="unit_own_impact"`` are rejected.
+responses computed with ``shock_size="unit_own_impact"`` are rejected.
 
 References
 ----------

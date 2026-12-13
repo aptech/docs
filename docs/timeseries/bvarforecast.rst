@@ -166,7 +166,7 @@ band, pass one level, for example ``level=0.95``.
 **Posterior draws:**
 :func:`bvarFit` draws :math:`(B, \Sigma)` from the conjugate Minnesota
 posterior. :func:`bvarForecast` simulates one path from each of the first
-*n_draws* stored draws; by default it uses all *result.n_draws* of them.
+*n_draws* stored draws; by default it uses all *result.n_kept* of them.
 
 Model
 -----

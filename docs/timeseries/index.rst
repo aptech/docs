@@ -143,7 +143,7 @@ Cointegration and VECM
      - Extract the short-run coefficient matrix of one lagged difference.
    * - :func:`vecmForecast`
      - Forecast the levels of the series from a VECM, with prediction intervals.
-   * - :func:`vecmIrf`
+   * - :func:`irfCompute`
      - Impulse responses of the levels from a VECM (Cholesky or generalized).
    * - :func:`vecmToVar`
      - Write a fitted VECM as a VAR in levels.
@@ -403,7 +403,6 @@ Control Structure Creators
     vecmresults
     vecmgamma
     vecmforecast
-    vecmirf
     vecmtovar
     vecmbetatest
     vecmalphatest

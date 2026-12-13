@@ -30,7 +30,7 @@ Format
 
    :type level: scalar or vector
 
-   :param n_draws: Optional keyword, number of posterior draws used for the bands. Default = all stored draws.
+   :param n_draws: Optional keyword, number of posterior draws used for the bands, the first *n_draws* stored, at most *fit.n_kept*. Default = all stored draws.
    :type n_draws: scalar
 
    :return hd: An instance of an :class:`hdResult` structure containing:

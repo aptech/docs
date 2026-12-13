@@ -2,7 +2,7 @@
    :widths: auto
 
    * - irf.irf
-     - (h+1)·m x m matrix, the responses: point estimates for a :func:`varFit` result, using its chosen residual covariance for one-standard-deviation shocks, pointwise posterior medians otherwise. Rows h·m+1 to (h+1)·m hold horizon h; element [i, j] of that block is the response of variable i to shock j. The first block (h = 0) is the impact matrix.
+     - (h+1)·m x m matrix, the responses: point estimates for a :func:`varFit` or :func:`vecmFit` result, using its chosen residual covariance for one-standard-deviation shocks, pointwise posterior medians otherwise. Rows h·m+1 to (h+1)·m hold horizon h; element [i, j] of that block is the response of variable i to shock j. The first block (h = 0) is the impact matrix.
 
    * - irf.bands
      - Array of :class:`band` structures, one per level: credible bands for posterior fits, bootstrap confidence bands for :func:`varFit` results (see Remarks of :func:`irfCompute`). ``irf.bands[k].lower`` and ``irf.bands[k].upper`` have the layout of *irf.irf*; ``irf.bands[k].level`` is the central mass.
@@ -37,11 +37,8 @@
    * - irf.identification
      - String, ``"cholesky"``, ``"generalized"``, ``"sign"`` or ``"long_run"``.
 
-   * - irf.normalization
-     - String, the shock size: ``"chol_one_sd"``, ``"unit_own_impact"``, ``"one_sd"`` or ``"one_sd_at(t)"``. Empty for :func:`tvpSvFit` results (see *irf.shock_size*).
-
    * - irf.shock_size
-     - String, :func:`tvpSvFit` results: ``"one_sd"``, ``"unit_own_impact"`` or ``"average"``. Empty for other fits.
+     - String, the shock size: ``"one_sd"`` or ``"unit_own_impact"``; :func:`tvpSvFit` results also ``"average"``. A :func:`bvarSvFit` result's ``"one_sd"`` is one standard deviation at the last sample period.
 
    * - irf.fit_date
      - :func:`tvpSvFit` results: the fit date of the responses, as stored in *fit.fit_dates*. Empty for other fits.
@@ -50,7 +47,7 @@
      - :func:`tvpSvFit` results with *compare_to*: the subtracted fit date; *irf.irf* and *irf.bands* then summarize the per-draw differences. Empty otherwise.
 
    * - irf.fit_type
-     - String, ``"var"``, ``"bvar"``, ``"bvar_sv"`` or ``"tvp_sv"``.
+     - String, ``"var"``, ``"bvar"``, ``"bvar_sv"``, ``"tvp_sv"``, or ``"VECM, rank r"`` with the fitted rank for :func:`vecmFit` results.
 
    * - irf.n_draws
      - Scalar, number of posterior draws used (the kept draws for :func:`tvpSvFit` results); for :func:`varFit` results the number of bootstrap replicates (0 for point responses only).
@@ -58,8 +55,8 @@
    * - irf.restrictions
      - Nx4 string array, sign identification only: the restrictions as resolved against the fit (variable, shock, horizons, sign).
 
-   * - irf.n_explosive_draws
-     - Scalar, :func:`varFit` bootstrap bands: replicates whose least-squares VAR had a root on or outside the unit circle and were left without bias correction. Long-run :func:`bvarFit` responses: posterior draws with an explosive VAR.
+   * - irf.n_unstable_draws
+     - Scalar, :func:`varFit` bootstrap bands: replicates whose least-squares VAR had a root on or outside the unit circle and were left without bias correction. Long-run :func:`bvarFit` responses: posterior draws whose VAR has a root on or outside the unit circle.
 
    * - irf.bands_message
      - String, :func:`varFit` results: why the bands are missing, or a note that the bias correction left a root on or outside the unit circle (the estimate, or a count of replicates). ``""`` otherwise.

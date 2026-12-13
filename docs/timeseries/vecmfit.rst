@@ -231,7 +231,7 @@ unrestricted. ``vr.phi_exo`` holds the coefficients, your regressors first,
 then the seasonal dummies.
 
 A fit with seasonal dummies or your own regressors can be passed to
-:func:`vecmIrf`, :func:`vecmDiagnostics`, :func:`vecmToVar` and
+:func:`irfCompute`, :func:`vecmDiagnostics`, :func:`vecmToVar` and
 :func:`vecmForecast`; the forecast needs the future values of your regressors
 in its *xreg_future* keyword, and constructs the future seasonal columns
 itself. :func:`vecmBetaTest` and :func:`vecmAlphaTest` also accept seasonal
@@ -291,4 +291,4 @@ Source
 ------
 vecm.src
 
-.. seealso:: Functions :func:`johansenTest`, :func:`vecmAuto`, :func:`vecmForecast`, :func:`vecmIrf`, :func:`vecmDiagnostics`, :func:`vecmBetaTest`, :func:`vecmAlphaTest`
+.. seealso:: Functions :func:`johansenTest`, :func:`vecmAuto`, :func:`vecmForecast`, :func:`irfCompute`, :func:`vecmDiagnostics`, :func:`vecmBetaTest`, :func:`vecmAlphaTest`

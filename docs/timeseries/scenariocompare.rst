@@ -38,7 +38,7 @@ Format
 
    :type level: scalar or vector
 
-   :param n_draws: Optional keyword, as for :func:`condForecast`.
+   :param n_draws: Optional keyword, as for :func:`condForecast`: for a :func:`bvarFit` result, the number of posterior draws to use, at most *fit.n_kept*.
    :type n_draws: scalar
 
    :param seed: Optional keyword, seed for the simulated shocks. Default = 42.

@@ -3,15 +3,15 @@ irfCompute
 
 Purpose
 -------
-Compute impulse responses from a VAR, BVAR, SV-BVAR or TVP-VAR-SV fit, with
-Cholesky, generalized, sign-restricted or long-run identification.
+Compute impulse responses from a VAR, VECM, BVAR, SV-BVAR or TVP-VAR-SV fit,
+with Cholesky, generalized, sign-restricted or long-run identification.
 
 Format
 ------
 
-.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", normalization="", restrictions={}, level={0.68, 0.90}, n_draws={}, max_tries={}, seed=42, cumulative=0, ctl={}, fit_date={}, compare_to={}, shock_size={}, n_boot={})
+.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", shock_size={}, restrictions={}, level={0.68, 0.90}, n_draws={}, max_tries={}, seed=42, cumulative=0, ctl={}, fit_date={}, compare_to={}, n_boot={})
 
-   :param fit: result from :func:`varFit`, :func:`bvarFit`, :func:`bvarSvFit` or :func:`tvpSvFit`.
+   :param fit: result from :func:`varFit`, :func:`vecmFit` (or :func:`vecmAuto`), :func:`bvarFit`, :func:`bvarSvFit` or :func:`tvpSvFit`.
    :type fit: struct
 
    :param h: positive integer last horizon. Responses are returned for horizons 0 (impact) to *h*.
@@ -47,6 +47,8 @@ Format
              - Identifications
            * - :func:`varFit`
              - cholesky, generalized, long_run
+           * - :func:`vecmFit`
+             - cholesky, generalized
            * - :func:`bvarFit`
              - cholesky, sign, long_run
            * - :func:`bvarSvFit`
@@ -56,19 +58,20 @@ Format
 
    :type identification: string
 
-   :param normalization: Optional keyword, the size of the shock under Cholesky identification.
+   :param shock_size: Optional keyword, the size of each shock. Default = ``"one_sd"``. Read ignoring case.
 
        .. list-table::
            :widths: auto
 
-           * - "chol_one_sd"
-             - One standard deviation (default for :func:`varFit` and :func:`bvarFit` results).
+           * - "one_sd"
+             - One standard deviation (default). For :func:`tvpSvFit` results, one standard deviation at *fit_date*.
            * - "unit_own_impact"
-             - Each shock moves its own variable by exactly 1 on impact (:func:`varFit` results).
+             - Each shock moves its own variable by exactly 1 on impact. Cholesky identification of :func:`varFit`, :func:`vecmFit` and :func:`tvpSvFit` results.
+           * - "average"
+             - :func:`tvpSvFit` results only: the contemporaneous relations at *fit_date*, with each shock's standard deviation set to that draw's geometric mean over all fit dates (exp of the average of h/2). The shock has the same size at every date.
 
-       Sign, generalized and long-run responses are one-standard-deviation shocks.
-       For :func:`tvpSvFit` results use *shock_size* instead; *normalization* must be omitted.
-   :type normalization: string
+       Generalized, sign-restricted and long-run responses, and every response from a :func:`bvarFit` or :func:`bvarSvFit` result, are to one-standard-deviation shocks; another *shock_size* stops with a message, as does an empty string.
+   :type shock_size: string
 
    :param restrictions: Optional keyword, sign and zero restrictions from :func:`signRestrictions`, or the restriction table itself.
    :type restrictions: struct or Nx4 string array
@@ -81,7 +84,7 @@ Format
 
    :type level: scalar or vector
 
-   :param n_draws: Optional keyword, :func:`bvarFit` results only: number of posterior draws to use. Default = all stored draws. :func:`tvpSvFit` results always use every kept draw.
+   :param n_draws: Optional keyword, :func:`bvarFit` results only: number of posterior draws to use, the first *n_draws* stored, at most *fit.n_kept*. Default = all stored draws. :func:`bvarSvFit` and :func:`tvpSvFit` results always use every kept draw.
    :type n_draws: scalar
 
    :param max_tries: Optional keyword, sign identification: what happens when a rotation fails the restrictions. Not given (the default), each failed rotation is followed by a new posterior draw; see Remarks. A positive integer instead tries up to *max_tries* rotations on the same posterior draw before the draw is dropped. Default = {}.
@@ -90,13 +93,13 @@ Format
    :param seed: Optional keyword, random seed for sign identification and for the bootstrap of :func:`varFit` results. Default = 42.
    :type seed: scalar
 
-   :param cumulative: Optional keyword, set to 1 to also return cumulative responses in *irf.cirf*. Default = 0. Not available for :func:`tvpSvFit` results.
+   :param cumulative: Optional keyword, set to 1 to also return cumulative responses (running sums over the horizons) in *irf.cirf*; *irf.irf* still holds the responses. The printed tables then show the cumulative responses, and the printout says so; :func:`bandTable` gives them too, and :func:`plotIrf` draws them by default (``plot_type="irf"`` draws the responses); for results with bands, the bands that go with them are in *irf.cirf_bands*. For fits with posterior draws, *irf.cirf* is the median of each draw's running sums, not the running sum of the medians in *irf.irf*. Default = 0. Not available for :func:`tvpSvFit` results.
    :type cumulative: scalar
 
    :param n_boot: Optional keyword, :func:`varFit` results: number of bootstrap replicates for the bands. Default = 2000 for Cholesky responses of a VAR with a constant and no trend or *xreg*; ``0`` returns point responses only. Other :func:`varFit` results (no constant, a trend, *xreg*, generalized or long-run identification) get point responses and a printed note; *n_boot* above 0 for them stops with a message. See Remarks.
    :type n_boot: scalar
 
-   :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with narrative restrictions and the rotation sampler choice. Not available for :func:`tvpSvFit` results.
+   :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with narrative restrictions and the rotation sampler choice. Not available for :func:`vecmFit` or :func:`tvpSvFit` results.
    :type ctl: struct
 
    *ctl* must be a ``svarControl`` structure or ``{}`` (omitted).
@@ -107,20 +110,6 @@ Format
 
    :param compare_to: Optional keyword, :func:`tvpSvFit` results only: a second fit date. For each kept draw the response at *compare_to* is subtracted from the response at *fit_date*, and *irf.irf* and *irf.bands* summarize those differences. An empty string, or a string array holding one, stops with a message.
    :type compare_to: scalar or string
-
-   :param shock_size: Optional keyword, :func:`tvpSvFit` results only: the size of each shock. An empty string stops with a message.
-
-       .. list-table::
-           :widths: auto
-
-           * - "one_sd"
-             - One standard deviation at *fit_date* (default).
-           * - "unit_own_impact"
-             - Each shock moves its own variable by exactly 1 on impact.
-           * - "average"
-             - The contemporaneous relations at *fit_date*, with each shock's standard deviation set to that draw's geometric mean over all fit dates (exp of the average of h/2). The shock has the same size at every date.
-
-   :type shock_size: string
 
    :return irf: An instance of an :class:`irfResult` structure containing:
 
@@ -156,7 +145,7 @@ Cholesky responses from a VAR, with bootstrap bands
             ~ irf.bands[2].upper[gdp_row, 3];
 
     // Normalize each own-variable impact to 1
-    irf_unit = irfCompute(fit, 12, normalization="unit_own_impact");
+    irf_unit = irfCompute(fit, 12, shock_size="unit_own_impact");
 
 The printout starts with the model, the number of bootstrap replicates, the
 shock description and the bands, followed by one table per shock. Row *h*
@@ -283,6 +272,54 @@ Long-run identification
     // Block 0 of the responses is the structural impact matrix
     print irf.irf[1:2, .];
 
+Responses of the levels from a VECM
++++++++++++++++++++++++++++++++++++
+
+::
+
+    new;
+    library timeseries;
+
+    // Canadian employment, productivity, real wage and unemployment, 1980Q1-2000Q4
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/canada.csv");
+    y = loadd(fname);
+
+    struct vecmResult vr;
+    vr = vecmFit(y, 1, p=2, det_case=3, quiet=1);
+
+    struct irfResult ir;
+    ir = irfCompute(vr, 8);
+
+The first block of the printout:
+
+::
+
+    Impulse responses: Cholesky (recursive) identification
+    ================================================================================
+    Model             VECM, rank 1
+    Shock size        one standard deviation
+    Horizons          0 to 8
+
+    Responses to e shock (point estimates)
+    h              e       prod         rw          U
+    -------------------------------------------------
+    0         0.3743     0.0020    -0.0726    -0.2000
+    1         0.6302     0.0282    -0.1691    -0.3758
+    2         0.7987     0.0467    -0.1676    -0.4712
+    3         0.9058     0.0228    -0.0876    -0.5209
+    4         0.9623    -0.0243     0.0390    -0.5358
+    5         0.9797    -0.0858     0.1956    -0.5238
+    6         0.9679    -0.1557     0.3681    -0.4929
+    7         0.9354    -0.2291     0.5456    -0.4494
+    8         0.8890    -0.3023     0.7198    -0.3984
+
+The response of unemployment (U) to an employment shock two quarters later:
+
+::
+
+    h = 2;
+    print ir.irf[h*4 + 4, 1];       // -0.4712
+
 Remarks
 -------
 
@@ -308,7 +345,7 @@ bands (Kilian 1998), computed as in Kilian and Lutkepohl (2017, chapter 12):
    coefficients are bias-corrected the same way and its responses computed
    with its own residual covariance. A replicate whose least-squares VAR
    has a root on or outside the unit circle is left uncorrected;
-   *irf.n_explosive_draws* counts these. If a replicate's correction scaled
+   *irf.n_unstable_draws* counts these. If a replicate's correction scaled
    back to 1% still leaves such a root, the last correction is kept and a
    printed line, also kept in *irf.bands_message*, gives their number.
 3. The bands are pointwise percentiles (Type 7) of the replicate responses
@@ -346,10 +383,28 @@ multiplies one-standard-deviation responses by
 :math:`\sqrt{(T-p)/(T-p-K)}` for the same model. Unit-own-impact responses
 and forecast error variance shares are unchanged by this scalar choice.
 
-**Accepted VAR results.** A :func:`vecmToVar` result is refused; use
-:func:`vecmIrf`. A *varResult* built by hand must supply *sigma* for
+**Accepted VAR results.** A :func:`vecmToVar` result is refused; pass the
+:func:`vecmFit` result itself. A *varResult* built by hand must supply *sigma* for
 Cholesky or generalized responses, together with its companion matrix and
 model dimensions; *sigma_ml* alone is insufficient.
+
+**VECM results.** The fitted VECM is written as a VAR in levels, and the
+responses are the moving-average matrices of that VAR multiplied by the
+impact matrix of the shocks. They are responses of the levels of the series,
+not of their differences; in a cointegrated system they need not die out,
+because a shock can move the levels permanently. Cholesky responses use the
+Cholesky factor of *vr.sigma_u*, so they depend on the order of the columns
+of *y*. Generalized responses move the other residuals as they are
+correlated with the shocked one (Pesaran and Shin 1998); they do not depend
+on the order, and the response to the first shock equals the Cholesky one.
+The responses are point estimates without bands, so a *level* other than
+the default, *n_draws*, *n_boot*, *restrictions* and *ctl* stop with a
+message, and *seed* and *max_tries* are not used. *irf.fit_type* is
+``"VECM, rank r"`` with the fitted rank. ``cumulative=1`` puts the sums of
+the responses from horizon 0 to *h* in *irf.cirf*. The
+responses are already responses of the levels, so use it only when the
+running sum has a meaning for your series, for example when a series is a
+growth rate and you want the response of its level.
 
 **Layout of the responses.** *irf.irf* has (*h* + 1) · *m* rows and
 *m* columns. Rows *h* · *m* + 1 to (*h* + 1) · *m* hold horizon *h*;
@@ -429,8 +484,8 @@ shocks differ in size; ``"average"`` or ``"unit_own_impact"`` keep the shock
 size the same, so a difference reflects the transmission. Bands at tail
 levels such as 0.90 need more effective draws than the 68% band for the same
 precision. On a :func:`tvpSvFit` result, an identification other than
-Cholesky, *restrictions*, *cumulative* = 1, *n_draws*, *normalization*,
-*ctl* and *n_boot* stop with a message; *seed* and *max_tries* are not
+Cholesky, *restrictions*, *cumulative* = 1, *n_draws*, *ctl* and *n_boot*
+stop with a message; *seed* and *max_tries* are not
 used.
 
 References
@@ -455,4 +510,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`signRestrictions`, :func:`tvpSvFit`, :func:`fevdCompute`, :func:`hdCompute`, :func:`plotIrf`, :func:`bandTable`, :func:`svarControlCreate`
+.. seealso:: Functions :func:`signRestrictions`, :func:`vecmFit`, :func:`tvpSvFit`, :func:`fevdCompute`, :func:`hdCompute`, :func:`plotIrf`, :func:`bandTable`, :func:`svarControlCreate`

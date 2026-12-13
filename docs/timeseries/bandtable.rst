@@ -32,8 +32,8 @@ Format
        :func:`bvarRollingOrigin` results give its number.
    :type variable: string or scalar
 
-   :param shock: Optional keyword for responses, the shock by name or number.
-       With :func:`irfCompute` and :func:`fevdCompute` results, leave out both
+   :param shock: Optional keyword for responses, the shock by name or number;
+       names match ignoring case, and an exact match comes first. With :func:`irfCompute` and :func:`fevdCompute` results, leave out both
        *variable* and *shock* to get every pair.
    :type shock: string or scalar
 
@@ -107,6 +107,10 @@ estimate or point forecast. The ``mean`` column is absent where the result
 stores no mean, for example the forecasts of :func:`arimaForecast`,
 :func:`varForecast` and :func:`tvpSvForecast`. The ``origin`` of a
 :func:`bvarRollingOrigin` table is the first date, or row, that was forecast.
+
+For an :func:`irfCompute` result computed with ``cumulative=1`` the table
+holds the cumulative responses (*irf.cirf*) and their bands
+(*irf.cirf_bands*), as :func:`plotIrf` and the printout show them.
 
 In the table of every pair, the ``shock`` and ``response`` columns are numbers;
 the names are in ``irf.shock_names`` and ``irf.var_names``. Under sign
