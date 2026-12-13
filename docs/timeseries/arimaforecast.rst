@@ -98,9 +98,24 @@ than the ML variance *result.sigma2*. They condition on the fitted parameters,
 selected model and supplied future regressors. They account for future
 innovations and filtered-state uncertainty, not parameter, model-selection or
 future-regressor uncertainty.
-Invalid inputs and forecast calculations that produce a nonfinite value,
-other than the missing limits of a negative *lambda* described above, end the
-program with a message; no partial forecast is returned.
+
+With seasonal differencing, some forecast dates may depend on an initial
+seasonal level that the observations cannot determine. For example, with
+``sd=1``, ``period=7`` and observations only on weekdays, the weekend
+forecasts are unknown. The weekday forecasts remain available, including
+the Monday after a missing weekend. This also applies to saved models.
+
+For each such date, the point forecast, standard error and both limits at
+every requested level are missing. The dates stay in place. If the horizon
+includes any such date, *fc.warning_message* explains the gap. The warning
+prints once unless you set ``on_error="return"``. The forecast keeps
+*fc.status* 0 for a converged fit or 2 for a fit that did not converge.
+:func:`plotForecast` leaves gaps in the line and omits the bands when
+the widest interval has a missing limit.
+
+Other nonfinite results and invalid inputs cause a refusal. The default is
+to stop with a message. Use ``on_error="return"`` to inspect *fc.status*
+and *fc.status_message* instead.
 
 Model
 -----

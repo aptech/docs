@@ -509,7 +509,15 @@ way: with ``ctl.on_error = "return"`` a negative order, an unknown
 ``ctl.method`` or an *xreg* with the wrong number of rows returns status 7, an
 *xreg* with a missing value status 6, a series too short for the model
 status 1, and a log or Box-Cox transformation of data that are not positive
-status 8. Only a *ctl* that is not an :class:`arimaControl` structure, or a
+status 8.
+
+With seasonal differencing, a fit can succeed even if the observations
+leave some initial seasonal levels unknown. For example, with ``sd=1``
+and ``period=4``, a series without fourth-quarter observations can still
+provide forecasts for the other quarters. :func:`arimaForecast` returns
+missing values for the fourth quarters and records a warning.
+
+Only a *ctl* that is not an :class:`arimaControl` structure, or a
 ``ctl.on_error`` other than ``"stop"`` or ``"return"``, always ends the
 program, because *ctl* is what carries ``on_error``.
 

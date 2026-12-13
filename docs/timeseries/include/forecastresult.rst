@@ -53,7 +53,9 @@
        *fc.status* is 2. Empty when *fc.status* is 0.
 
    * - fc.warning_message
-     - String, empty or the warning of :func:`etsForecast` that *fc.se* and
-       the limits in *fc.bands* are missing, with the cause. Set under both
-       ``on_error`` values; printed only under ``on_error="stop"``. It does
-       not change *fc.status*. Empty from the other forecast procedures.
+     - String. :func:`arimaForecast` explains missing forecasts, standard
+       errors and limits when the history leaves a seasonal level unknown.
+       :func:`etsForecast` explains missing standard errors and limits.
+       The warning is stored under either ``on_error`` setting and printed
+       only under ``on_error="stop"``. It leaves *fc.status* unchanged.
+       Empty when there is no such warning.
