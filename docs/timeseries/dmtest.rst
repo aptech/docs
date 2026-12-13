@@ -88,6 +88,9 @@ For the other variants, if the variance is zero (a constant differential; for ``
 one whose spread is only rounding error) the result is neutral: statistic 0, two-sided
 p-value 1.
 
+The two inputs must be free of missing values (a NaN counts as one) and infinite values;
+such a value stops :func:`dmTest` with a message naming the input and the row.
+
 Model
 -----
 

@@ -11,7 +11,7 @@ Format
 .. function:: pt = pitTest(sorted_draws, actual)
               pt = pitTest(sorted_draws, actual, n_bins=20)
 
-   :param sorted_draws: sorted forecast draws. Each column is the sorted draws for one observation.
+   :param sorted_draws: sorted forecast draws. Each column is the draws for one observation, in ascending order; an unsorted column stops with a message naming it.
    :type sorted_draws: (n_draws)xN matrix
 
    :param actual: realized values.
@@ -60,6 +60,12 @@ three tests.
 The three tests assume one-step-ahead forecasts: for forecasts more than one
 step ahead the PIT values of overlapping forecasts are serially correlated even
 when the forecast is correct, so the tests reject too often.
+
+The draws and outcomes must be free of missing values (a NaN counts as one)
+and infinite values; such a value stops :func:`pitTest` with a message naming
+the input and the row. The
+Berkowitz test needs at least 10 dates: with fewer, its four fields are
+missing values and the printed report says the test is unavailable.
 
 Model
 -----

@@ -77,8 +77,10 @@ spread it is the absolute error.
 ``crpsScore`` returns one number, the average. For a score of each date, or for
 forecasts given as draws, use :func:`crpsEnsemble`.
 
-A missing mean, standard error or actual makes the result missing. Drop those
-dates before the call.
+The three inputs must be free of missing values (a NaN counts as one) and
+infinite values, and a standard error must not be negative; such a value stops
+``crpsScore`` with a message naming the input and the row. Drop those dates before
+the call.
 
 Model
 -----

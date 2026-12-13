@@ -79,7 +79,10 @@ interquartile range and *S* the number of draws; if the interquartile range is
 which depends strongly on the bandwidth.
 
 ``"gaussian"`` assumes the forecast is normal and uses the variance of the
-draws with divisor *S* - 1. Draws with no spread give an infinite score.
+draws with divisor *S* - 1.
+
+With either method, draws that are all equal have no density and give an infinite
+score, whatever the outcome.
 
 Missing values are not accepted; drop those forecasts before the call. To test
 whether two sets of forecasts differ, pass the two vectors of scores to

@@ -108,15 +108,19 @@ care.
 The lags count rows, so *h* - 1 matches the overlap when successive rows are one
 period apart, as with ``step=1`` in :func:`forecastEval`.
 
-**Missing values.** A date is dropped if either the actual or the forecast is
-missing, and the lags then count the remaining rows. Missing values at the start
-or end of the sample, such as outcomes not yet observed, leave the remaining
-dates consecutive.
+**Missing values.** At *h* = 1 a date is dropped if either the actual or the
+forecast is missing. At *h* > 1 missing values at the start or end of the
+sample, such as outcomes not yet observed, are left out; a missing value between
+observed dates stops ``mzTest`` with a message naming the input and the row,
+because dropping it would join two dates that are not consecutive. The lags count
+the rows used. A NaN counts as a missing value, and an infinite value stops with a
+message naming the input and the row.
 
 **When there is no result.** The regression needs at least three dates and a
-forecast that is not constant. If the inputs do not meet this, ``mzTest`` stops
-with an error; if they stop meeting it only after dates with missing values are
-dropped, every field except *n_obs* is missing. At *h* > 1, *f_stat* and *p_value*
+forecast that is not constant. ``mzTest`` stops with an error if the inputs have
+fewer than three rows, or if the forecast is constant over the dates used. If
+fewer than three dates are left once missing values are out, every field except
+*n_obs* is missing. At *h* > 1, *f_stat* and *p_value*
 are also missing, and the report says why, when the Newey-West covariance is
 singular (for example when all forecasts but one are equal).
 

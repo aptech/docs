@@ -68,6 +68,14 @@ error of the adjusted mean. At longer horizons it uses Bartlett weights
 through lag *h* - 1. The report prints the horizon and lag count. Positive statistics
 favor the unrestricted model in this one-sided test.
 
+The four inputs must be free of missing values (a NaN counts as one) and
+infinite values; such a value stops :func:`cwTest` with a message naming the
+input and the row. When the adjusted
+difference :math:`\tilde{d}_t` is zero at every date (identical models), the
+result is neutral: statistic 0, two-sided p-value 1. When it is the same nonzero
+value at every date, up to rounding error, its variance is zero and the test is
+not defined: :func:`cwTest` stops with a message.
+
 
 References
 ----------
