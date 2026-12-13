@@ -114,6 +114,7 @@ Also improved
 #. :func:`linsolve` solves systems with a complex *A*.
 #. Web data functions such as :func:`fred_load` keep your API key out of printed output and error messages.
 #. More reliable structures, structure arrays and indexed assignment, library builds with :func:`lib`, package installs with ``gpkg``, and start-up.
+#. ``threadfor`` now accepts an indexed expression inside an index, such as ``out[i, rs[j]] = x``, when the other index is the loop variable.
 #. Multiplying or dividing a large sparse matrix by a scalar is much faster.
 #. More reliable Command History, tab groups, and Run and Debug buttons, and lower memory use when drawing many surface or contour graphs.
 #. :func:`ftos` formats complex numbers, as its reference page shows.
