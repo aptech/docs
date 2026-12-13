@@ -78,7 +78,8 @@ Remarks
 
 If ``ctl.trend`` or ``ctl.season`` is ``-1``, the default for both,
 :func:`etsFit` hands the whole choice to :func:`autoEts` and returns the model
-it selects; a fixed value of the other one is not kept. Set ``ctl.trend`` and
+it selects, with the warning :func:`autoEts` gives when *y* is too short to
+compare models; a fixed value of the other one is not kept. Set ``ctl.trend`` and
 ``ctl.season`` to fixed values for a fixed ETS(error, trend, season)
 specification. ``ctl.error = -1``, its default, then means an additive error.
 

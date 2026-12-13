@@ -78,6 +78,14 @@ observations, with ``result.aicc`` = +INF. With 2 observations
 ``result.sigma2_bc`` is also missing, and :func:`etsForecast` gives no
 interval. With ``ctl.error = 1`` a series this short is refused.
 
+Such a result comes with a warning, for example ``autoEts: Warning: y has 3
+observations, too few to compare models (AICc needs at least 5). Returned
+simple exponential smoothing, ETS(ANN), without a comparison.`` It is kept in
+``result.warning_message`` and printed, even with ``quiet=1``, unless
+``ctl.on_error = "return"``. The warning does not change ``result.status``.
+With ``ctl.error = 0`` a single observation, or 2 to 4 equal ones, gives
+the same result and warning.
+
 **Second search.** After it has fitted every candidate, :func:`autoEts` takes
 the two models with the lowest AICc that it may choose and fits them again,
 from the same starting values and with a tolerance of 1e-12 (or ``ctl.tol`` if

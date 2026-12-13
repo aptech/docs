@@ -51,3 +51,9 @@
    * - fc.status_message
      - String, the reason no forecast was computed, or the warning when
        *fc.status* is 2. Empty when *fc.status* is 0.
+
+   * - fc.warning_message
+     - String, empty or the warning of :func:`etsForecast` that *fc.se* and
+       the limits in *fc.bands* are missing, with the cause. Set under both
+       ``on_error`` values; printed only under ``on_error="stop"``. It does
+       not change *fc.status*. Empty from the other forecast procedures.

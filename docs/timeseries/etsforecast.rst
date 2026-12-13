@@ -75,6 +75,12 @@ ETS(A,A,M) and ETS(A,Ad,M), have no analytic prediction interval: their
 They are also missing when the series has no more observations than
 ``result.n_params``.
 
+In both cases the point forecasts are returned with a warning that names the
+cause, for example ``etsForecast: Warning: ETS(ANM) has no analytic prediction
+interval, so fc.se and the limits in fc.bands are missing.`` It is kept in
+``fc.warning_message`` and printed, even with ``quiet=1``, unless
+``on_error="return"``. ``fc.status`` does not change.
+
 :func:`etsForecast` refuses an *h* that is not a whole number of at least 1, a
 *level* not strictly between 0 and 1, a result whose *status* is neither 0 nor
 2, a result that no fit filled, and a result edited so that it no longer

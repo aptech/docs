@@ -132,3 +132,9 @@
    * - result.status_message
      - String, the reason no model was fitted, or the warning when
        *result.status* is 2. Empty when *result.status* is 0.
+
+   * - result.warning_message
+     - String, empty or the warning that *y* has too few observations to
+       compare models (:func:`autoEts`, and :func:`etsFit` with no model
+       given). Set under both ``ctl.on_error`` values; printed only under
+       ``ctl.on_error = "stop"``. It does not change *result.status*.
