@@ -67,7 +67,8 @@ The number of lags is :math:`\lfloor 10 \log_{10} T \rfloor`, capped at
 :math:`T-1`, where *T* is the number of residuals used.
 
 **Ljung-Box:** ARIMA, ETS and GARCH figures report a Ljung-Box test in the title
-of the autocorrelation panel.
+of the autocorrelation panel. For ARIMA and ETS fits it is the test
+:func:`arimaDiagnostics` and :func:`etsDiagnostics` return.
 
 **GARCH:** The figure shows the standardized residuals.
 

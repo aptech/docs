@@ -30,8 +30,9 @@ Remarks
 -------
 
 The summary reports the selected ``ETS(error, trend, season)`` model label,
-log-likelihood, information criteria, smoothing parameters, and basic residual
-diagnostics.
+log-likelihood, information criteria, smoothing parameters, and the Ljung-Box and
+Jarque-Bera tests :func:`etsDiagnostics` returns. The number of Ljung-Box lags is
+in parentheses.
 
 Library
 -------
