@@ -110,6 +110,12 @@
    * - result.status_message
      - String, empty for a converged fit; otherwise the warning or refusal message.
 
+   * - result.warning_message
+     - String, empty or the warnings, one per line: fewer than 100
+       observations, the AR part of the mean not stationary, persistence
+       within 1e-6 of 1, *df* at its upper bound. Set under both
+       ``on_error`` values; printed only under ``on_error="stop"``.
+
    * - result.converged
      - Scalar, 1 if the fit converged, 0 otherwise.
 

@@ -30,6 +30,12 @@ Format
 
    :type level: scalar or vector
 
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the
+                    forecast is refused; ``"return"`` returns *fc* with
+                    *fc.status* and *fc.status_message* set and prints no
+                    warning or refusal message. Default = ``"stop"``.
+   :type on_error: string
+
    :return fc: An instance of a :class:`forecastResult` structure containing:
 
        .. include:: include/forecastresult.rst
@@ -336,10 +342,24 @@ from the propagated state covariance. The future-innovation component
 Original-unit intervals for transformed fits are obtained by transforming
 the endpoints, not by adding estimation-scale SE to the returned point.
 
-**Exogenous regressors:** If the model was fit with *xreg*, the *xreg*
-keyword is required for forecasting. An error is raised if it is omitted:
-``"Model was fit with M regressors. Provide hxM matrix of future values
-via xreg_future=X_future."``.
+**Exogenous regressors:** If the model was fit with *xreg*, the
+*xreg_future* keyword is required for forecasting. The forecast is refused if
+it is omitted:
+``arimaForecast: Model was fit with M regressors. Provide hxM matrix of future
+values via xreg_future=X_future.``
+
+**Refusals and status.** :func:`arimaForecast` refuses a result whose
+*status* is neither 0 nor 2 (``arimaForecast: the fit was refused (status 7),
+so there is no model to forecast from.``), a result that no fit filled, an *h*
+that is not a whole number of at least 1, a *level* outside (0, 1) and an
+*xreg_future* of the wrong size (status 7), and an *xreg_future* with a
+missing value (status 6). By default a refusal ends the program; with
+``on_error="return"`` it returns *fc* with *fc.status* and
+*fc.status_message* set. A fit with status 2, one whose optimizer did not
+converge, is forecast from its last estimates: *fc.status* is 2 and the
+warning ``arimaForecast: Warning: the fit did not converge, so these
+forecasts use its last estimates.`` is printed, except under
+``on_error="return"``, and kept in *fc.status_message*.
 
 **Comparison with BVAR forecasts:**
 ARIMA forecasts are univariate — they use only the history of the target variable

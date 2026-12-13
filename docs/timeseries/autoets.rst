@@ -15,7 +15,7 @@ Format
    :param y: one time series with no missing values.
    :type y: Nx1 vector, or a dataframe with a date column and one series
 
-   :param ctl: Optional input, an instance of an :class:`etsControl` structure. An instance is initialized by calling :func:`etsControlCreate` and the following members can be set:
+   :param ctl: Optional input, an instance of an :class:`etsControl` structure. Anything else, such as a number, stops the program with a message; give the seasonal period as ``period=``. An instance is initialized by calling :func:`etsControlCreate` and the following members can be set:
 
        .. include:: include/etscontrol.rst
 
@@ -75,7 +75,14 @@ models with at least *n_obs* - 1 parameters, where *n_obs* is the number of rows
 the two models with the lowest AICc that it may choose and fits them again,
 from the same starting values and with a tolerance of 1e-12 (or ``ctl.tol`` if
 that is smaller). It keeps the better fit of each. A looser ``ctl.tol`` does not apply to this second search.
-``ctl.max_iters`` limits each Nelder-Mead run in both. :func:`etsFit` searches
+``ctl.max_iters`` limits each Nelder-Mead run in both. A candidate that did
+not converge can still be chosen if it has the lowest AICc. Then
+:func:`autoEts` returns it with ``result.converged`` = 0 and
+``result.status`` = 2, and prints one warning that names the chosen model,
+for example ``autoEts: Warning: the optimizer did not converge for ETS(MNN)
+within ctl.max_iters; the estimates may be unreliable.`` The warning is kept
+in ``result.status_message`` and, with ``ctl.on_error = "return"``, is not
+printed. Candidates that are not chosen print nothing. :func:`etsFit` searches
 a named model once, so it can end with a higher AICc than :func:`autoEts` did
 for the same model.
 

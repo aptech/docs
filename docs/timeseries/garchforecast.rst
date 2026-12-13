@@ -35,7 +35,9 @@ Format
 
    :param on_error: Optional keyword, ``"stop"`` ends the program when the
                     forecast is refused; ``"return"`` returns *fc* with
-                    *status* and *status_message* set. Default = ``"stop"``.
+                    *status* and *status_message* set and prints no warning
+                    or refusal message (the table still prints unless
+                    *quiet* is 1). Default = ``"stop"``.
    :type on_error: string
 
    :return fc: A :class:`garchForecastResult` structure containing:
@@ -111,10 +113,10 @@ Two warnings are stored in *fc.warning_message*; neither changes
 - The AR part of the mean is not stationary (largest modulus of the AR
   inverse roots 1 or above). The mean forecasts may not settle at a long-run
   level, and *y_error_variance* grows without bound as *h* increases. Printed
-  even when *quiet* is 1.
+  even when *quiet* is 1, but not under ``on_error="return"``.
 - The persistence is within 1e-6 of 1. The variance forecasts then approach
   their long-run level very slowly and depend strongly on the estimates.
-  Printed unless *quiet* is 1.
+  Printed unless *quiet* is 1 or ``on_error`` is ``"return"``.
 
 A forecast from a fit that did not converge (status 2) is computed from its
 estimates, with *fc.status* = 2. With ``on_error="stop"`` a warning is

@@ -106,13 +106,15 @@
      - String, column name of the fitted series. Empty if it has none.
 
    * - result.status
-     - Scalar, 0 when a model was fitted (see *result.converged*). Any other
-       value means that no model was fitted; it can be seen only with
-       ``ctl.on_error = "return"``, because the default is to stop with the
-       message.
+     - Scalar, 0 when a model was fitted and the optimizer converged, 2 when
+       a model was fitted but the optimizer did not converge
+       (*result.converged* is 0). Any other value means that no model was
+       fitted; it can be seen only with ``ctl.on_error = "return"``, because
+       the default is to stop with the message.
 
        === ==============================================================
        1   *y* is too short for the model (:func:`etsFit`).
+       2   The optimizer did not converge; the estimates are returned.
        3   No model was found for the requested error type (:func:`autoEts`).
        4   *y* has a zero or negative value, and a named model has a
            multiplicative error or season (:func:`etsFit`) or the search
@@ -124,5 +126,5 @@
        === ==============================================================
 
    * - result.status_message
-     - String, the reason no model was fitted. Empty when *result.status* is
-       0.
+     - String, the reason no model was fitted, or the warning when
+       *result.status* is 2. Empty when *result.status* is 0.

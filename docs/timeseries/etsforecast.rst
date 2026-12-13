@@ -27,6 +27,12 @@ Format
    :param quiet: Optional keyword, reserved output-control argument. Default = 0.
    :type quiet: scalar
 
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the
+                    forecast is refused; ``"return"`` returns *fc* with
+                    *fc.status* and *fc.status_message* set and prints no
+                    warning or refusal message. Default = ``"stop"``.
+   :type on_error: string
+
    :return fc: An instance of a :class:`forecastResult` structure containing:
 
        .. include:: include/forecastresult.rst
@@ -68,10 +74,21 @@ ETS(A,A,M) and ETS(A,Ad,M), have no analytic prediction interval: their
 ``fc.se`` and the *lower* and *upper* of every band in ``fc.bands`` are missing.
 
 :func:`etsForecast` refuses an *h* that is not a whole number of at least 1, a
-*level* not strictly between 0 and 1, a result whose *status* is nonzero, a
-result that no fit filled, and a result edited so that it no longer describes a
-fitted model: a missing parameter or initial state, the wrong number of initial
-states, or a value such as ``alpha`` = 1.5.
+*level* not strictly between 0 and 1, a result whose *status* is neither 0 nor
+2, a result that no fit filled, and a result edited so that it no longer
+describes a fitted model: a missing parameter or initial state, the wrong
+number of initial states, or a value such as ``alpha`` = 1.5. A missing or
+non-finite value in the result (a parameter, an initial state or *y*) has
+status 6; a parameter outside its range, or another edit that leaves values
+no fitted model can have, has status 4; the other refusals have status 7.
+By default a refusal ends the program; with ``on_error="return"`` it returns
+*fc* with *fc.status* and *fc.status_message* set.
+
+A fit with status 2, one whose optimizer did not converge, is forecast from
+its last estimates: *fc.status* is 2 and the warning ``etsForecast: Warning:
+the fit did not converge, so these forecasts use its last estimates.`` is
+printed, except under ``on_error="return"``, and kept in
+*fc.status_message*.
 
 Library
 -------

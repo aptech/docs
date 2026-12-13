@@ -147,22 +147,33 @@ Refusals and Messages
      - Condition
      - Message
    * - 1
-     - Too few standardized residuals for *lags*
-     - ``garchDiagnostics: 200 standardized residuals; lags=199 needs at least
-       201.``
+     - Too few standardized residuals for *lags*: the ARCH-LM regression has
+       *n* - *lags* rows and *lags* + 1 coefficients, so it needs *n* of at
+       least 2 *lags* + 2. The default 12 lags needs 26; a shorter fit needs
+       a smaller *lags*.
+     - ``garchDiagnostics: 25 standardized residuals; lags=12 needs at least
+       26. Give lags=11 or fewer.``
    * - 6
      - A missing or non-finite standardized residual
      - ``garchDiagnostics: standardized residual n is missing or
        non-finite.``
    * - 7
-     - *lags* is not a positive integer, or the fit was refused
-     - ``garchDiagnostics: lags must be a positive integer.`` or
+     - *lags* is not a positive integer, the fit was refused, or the result
+       was not filled by :func:`garchFit`
+     - ``garchDiagnostics: lags must be a positive integer.``,
        ``garchDiagnostics: the fit was refused (status 1), so there are no
-       residuals to check.``
+       residuals to check.`` or ``garchDiagnostics: result holds no fitted
+       model; pass the garchResult that garchFit returned.``
    * - 9
-     - The squared residuals do not vary
+     - The squared residuals do not vary, the residuals never change sign
+       (the sign-bias regression is then singular), or the lagged squared
+       residuals are collinear. No statistic is returned, the ARCH-LM test
+       included
      - ``garchDiagnostics: the auxiliary regressions could not be computed (no
-       variation in the squared residuals).``
+       variation in the squared residuals).``, ``garchDiagnostics: the
+       standardized residuals never change sign, so the sign-bias regression
+       cannot be computed.`` or ``garchDiagnostics: the auxiliary
+       regressions could not be computed (their regressors are collinear).``
    * - 5, -1
      - Internal errors
      - ``garchDiagnostics: internal error in the numerical library.`` and

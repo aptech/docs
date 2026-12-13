@@ -154,5 +154,5 @@
        the default is to stop with the message.
 
    * - result.status_message
-     - String, the reason no model was fitted. Empty when *result.status* is
-       0 or 2.
+     - String, the reason no model was fitted, or the warning when
+       *result.status* is 2. Empty when *result.status* is 0.

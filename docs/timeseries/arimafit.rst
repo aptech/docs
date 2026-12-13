@@ -481,7 +481,10 @@ lambda.`` for the same series with ``d=0``. The chosen *lambda*
 does not depend on the units of *y*.
 
 If the optimizer stops without converging, the result is returned with
-``result.converged = 0`` and a warning is printed.
+``result.converged = 0`` and ``result.status = 2``, and the warning
+``arimaFit: Warning: optimizer did not converge. Results may be unreliable.``
+is printed and kept in ``result.status_message``. With
+``ctl.on_error = "return"`` the warning is not printed.
 
 By default a refusal ends the program. With ``ctl.on_error = "return"``,
 :func:`arimaFit` instead returns a result whose *status* is nonzero and whose
@@ -500,8 +503,14 @@ record the failure and continue:
     endif;
 
 A *status* of 0 means that the model was fitted, and 2 that it was fitted
-but the optimizer did not converge. Invalid arguments, such as a negative
-order or an *xreg* with the wrong number of rows, always end the program.
+but the optimizer did not converge. Invalid arguments are refused in the same
+way: with ``ctl.on_error = "return"`` a negative order, an unknown
+``ctl.method`` or an *xreg* with the wrong number of rows returns status 7, an
+*xreg* with a missing value status 6, a series too short for the model
+status 1, and a log or Box-Cox transformation of data that are not positive
+status 8. Only a *ctl* that is not an :class:`arimaControl` structure, or a
+``ctl.on_error`` other than ``"stop"`` or ``"return"``, always ends the
+program, because *ctl* is what carries ``on_error``.
 
 Troubleshooting
 ---------------

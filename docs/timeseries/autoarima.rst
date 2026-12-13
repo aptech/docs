@@ -205,7 +205,12 @@ over many series can record the failure and continue::
     endif;
 
 A *status* of 2 means that a model was returned but the optimizer did not
-converge.
+converge; the warning is then in *status_message* and, with
+``ctl.on_error = "return"``, is not printed. Invalid settings, such as a
+negative ``ctl.max_p`` or an unknown ``ctl.ic``, are refused in the same way
+(status 7). Only a *ctl* that is not an :class:`arimaControl` structure, or a
+``ctl.on_error`` other than ``"stop"`` or ``"return"``, always ends the
+program.
 
 Controls, Results and Reproducibility
 -------------------------------------

@@ -73,13 +73,17 @@
      - Scalar, output control. Set to 1 to suppress printed output. Default = 0.
 
    * - ctl.on_error
-     - String, what happens when no model can be fitted.
+     - String, what happens when no model can be fitted or an input is
+       refused.
 
        ============ =====================================================================
        ``"stop"``   Print the reason and end the program. (Default)
        ``"return"`` Return the result with *result.status* and
                     *result.status_message* set, so that a loop over many
-                    series can continue.
+                    series can continue. No warning or refusal message is
+                    printed, not even the warning for a fit that did not
+                    converge; the summary still prints unless
+                    *ctl.quiet* is 1.
        ============ =====================================================================
 
    * - ctl.max_iters

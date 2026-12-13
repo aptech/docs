@@ -122,7 +122,10 @@ Format
 
    :param on_error: Optional keyword, ``"stop"`` ends the program when the
                     fit is refused; ``"return"`` returns the result with
-                    *status* and *status_message* set. Default = ``"stop"``.
+                    *status* and *status_message* set and prints no warning
+                    or refusal message (the summary still prints unless
+                    *quiet* is 1); the warnings are kept in
+                    *result.warning_message*. Default = ``"stop"``.
    :type on_error: string
 
    :param ctl: Optional :class:`garchControl` structure. Create one with
@@ -336,6 +339,14 @@ Sample size
 :func:`garchFit` refuses a fit with fewer than 5 observations per estimated
 parameter (status 1). A fit on fewer than 100 observations is returned with a
 printed warning, even when *quiet* is 1; its status is not changed.
+
+Four warnings, for fewer than 100 observations, an AR part that is not
+stationary, persistence at 1 and *df* at its upper bound, are also kept, one
+per line, in *result.warning_message*. The two warnings that come with
+status 2, for a fit that did not converge and for omega at its lower bound,
+are kept in *result.status_message*. With ``on_error="return"`` none of these
+messages is printed on its own; read them there. The summary printed when
+*quiet* is 0 still shows its own warning lines.
 
 Examples
 --------

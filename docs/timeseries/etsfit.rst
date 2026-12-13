@@ -15,7 +15,7 @@ Format
    :param y: one time series with no missing values.
    :type y: Nx1 vector, or a dataframe with a date column and one series
 
-   :param ctl: Optional input, an instance of an :class:`etsControl` structure. An instance is initialized by calling :func:`etsControlCreate` and the following members can be set:
+   :param ctl: Optional input, an instance of an :class:`etsControl` structure. Anything else, such as a number, stops the program with a message; give the seasonal period as ``period=``. An instance is initialized by calling :func:`etsControlCreate` and the following members can be set:
 
        .. include:: include/etscontrol.rst
 
@@ -126,6 +126,13 @@ models and values the residuals end at the size of rounding error instead of
 2.3. Then ``result.sigma2`` is tiny but positive and the log-likelihood is
 large but finite.
 
+If the optimizer stops at ``ctl.max_iters`` before it converges,
+:func:`etsFit` returns the fit with ``result.converged`` = 0 and
+``result.status`` = 2, prints a warning such as ``etsFit: Warning: the
+optimizer did not converge for ETS(AAN) within ctl.max_iters; the estimates
+may be unreliable.`` and keeps it in ``result.status_message``. With
+``ctl.on_error = "return"`` the warning is not printed.
+
 By default a refusal ends the program. With ``ctl.on_error = "return"``,
 :func:`etsFit` instead returns a result whose *status* is nonzero (1 for a
 short series, 4 for data that are not positive, 6 for a missing value, 7 for a
@@ -143,7 +150,7 @@ continue:
     ctl.quiet = 1;
 
     result = etsFit(y, ctl);
-    if result.status /= 0;
+    if result.status /= 0 and result.status /= 2;
         print result.status_message;
     endif;
 

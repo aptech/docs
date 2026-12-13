@@ -33,3 +33,19 @@
 
    * - fc.level
      - Vector, requested central masses in ascending order, one for each element of *fc.bands*. The headline interval, the one printed, is *fc.bands[1]*.
+
+   * - fc.status
+     - Scalar, set by :func:`arimaForecast` and :func:`etsForecast`. 0 when
+       the forecasts were computed; 2 when they were computed from a fit
+       that did not converge (with a warning); any other value means that no
+       forecast was computed, which can be seen only with
+       ``on_error="return"``. A fit that was refused gives 7. The other
+       codes: 1 (ARIMA) a result edited so that it holds too few
+       observations, 4 a result edited so that it is no longer a fitted ETS
+       model or, for ARIMA, invalid forecast regressors, 6 a missing or
+       non-finite value, 7 an invalid input or setting, 10 an inverse Box-Cox
+       transformation that is not finite, 11 a forecast that is not finite.
+
+   * - fc.status_message
+     - String, the reason no forecast was computed, or the warning when
+       *fc.status* is 2. Empty when *fc.status* is 0.
