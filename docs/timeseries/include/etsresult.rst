@@ -33,9 +33,9 @@
    * - result.sigma2_bc
      - Scalar, innovation variance allowing for the estimated parameters,
        SSE / (*result.n_obs* - *result.n_params*). A missing value when
-       *result.n_obs* is not larger than *result.n_params*. :func:`etsResults` prints it as
-       Sigma^2 (df-adj.), and :func:`etsForecast` uses it for the prediction
-       intervals.
+       *result.n_obs* is not larger than *result.n_params*. :func:`etsFit`, :func:`autoEts`
+       and :func:`etsResults` print it as Sigma^2 (df-adj.), and
+       :func:`etsForecast` uses it for the prediction intervals.
 
    * - result.log_likelihood
      - Scalar, maximized log-likelihood with the innovation variance
