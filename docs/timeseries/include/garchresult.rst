@@ -127,6 +127,8 @@
 
    * - result.iterations, result.function_evaluations
      - Scalars, iterations and likelihood evaluations of the selected optimizer run.
+       A record of how the search for the estimates went, not checked
+       quantities: the numbers can change with the version or the computer.
 
    * - result.projected_gradient_norm, result.requested_tolerance
      - Scalars, the projected-gradient norm reached and the tolerance requested

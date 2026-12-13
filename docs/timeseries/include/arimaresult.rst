@@ -86,9 +86,13 @@
 
    * - result.iterations
      - Scalar, optimizer iterations of the returned fit.
+       A record of how the search for the estimates went, not a checked
+       quantity: the number can change with the version or the computer.
 
    * - result.function_evaluations
      - Scalar, likelihood evaluations of the returned fit.
+       A record of how the search for the estimates went, not a checked
+       quantity: the number can change with the version or the computer.
 
    * - result.coefficients_at_limit
      - Scalar, number of AR and MA coefficients held at the estimation limit.

@@ -290,8 +290,9 @@ from the diffuse Kalman likelihood are represented by GAUSS missing values.
 Each remaining residual is the one-step forecast error :math:`v_t` divided by
 :math:`\sqrt{F_t}`, where :math:`F_t` is the variance of that error in units
 of *result.sigma2*. :math:`F_t` is above 1 in the first rows after the filter
-starts and approaches 1 afterwards. In those first rows *result.residuals*
-therefore differs from *y - result.fitted*, which is :math:`v_t` itself. The
+starts and after a missing value, and approaches 1 afterwards. In those rows
+*result.residuals* therefore differs from *y - result.fitted*, which is
+:math:`v_t` itself. The
 mean square of the residuals equals *result.sigma2*.
 :func:`arimaDiagnostics`, the two tests of the printed summary and
 :func:`plotResiduals` use *result.residuals*.
