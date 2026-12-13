@@ -25,47 +25,54 @@ Format
 Examples
 --------
 
-From a VAR
-++++++++++
+From a VAR, with bootstrap bands
+++++++++++++++++++++++++++++++++
 
 ::
 
     new;
     library timeseries;
 
-    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_quarterly.csv");
-    y = loadd(fname, "gdp_growth + cpi_inflation + fed_funds");
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv");
+    data = loadd(fname, "date + gdp_growth + inflation + fed_funds");
+    y = selif(data, between(data[., "date"], "1960", "2020", "left"));
 
     fit = varFit(y, p=4, quiet=1);
+
+    // Responses with 68% and 90% bootstrap bands (2,000 replicates)
     irf = irfCompute(fit, 12, quiet=1);
 
+    // Variance shares, with bands from the same replicates
     fevd = fevdCompute(irf);
+
+    // Share of GDP growth's 8-quarter forecast error variance due to each
+    // shock, then the 90% band
+    print fevd.fevd[7 * 3 + 1, .];
+    print fevd.bands[2].lower[7 * 3 + 1, .];
+    print fevd.bands[2].upper[7 * 3 + 1, .];
 
     // An ML fit gives the same variance shares
     fit_ml = varFit(y, p=4, resid_cov="ml", quiet=1);
-    irf_ml = irfCompute(fit_ml, 12, quiet=1);
+    irf_ml = irfCompute(fit_ml, 12, n_boot=0, quiet=1);
     fevd_ml = fevdCompute(irf_ml, quiet=1);
-
-    // Share of GDP growth's 8-quarter forecast error variance due to each shock
-    print fevd.fevd[7 * 3 + 1, .];
 
 With posterior bands
 ++++++++++++++++++++
 
 ::
 
-    fit = bvarFit(y, p=4, quiet=1);
+    bfit = bvarFit(y, p=4, quiet=1);
 
     signs = signRestrictions(
-        { "fed_funds"     "monetary" "0:4" "+",
-                               "cpi_inflation" "monetary" "0:4" "-" }
+        { "fed_funds" "monetary" "0:4" "+",
+          "inflation" "monetary" "0:4" "-" }
     );
-    irf = irfCompute(fit, 20, restrictions=signs, quiet=1);
+    birf = irfCompute(bfit, 20, restrictions=signs, quiet=1);
 
-    fevd = fevdCompute(irf);
+    bfevd = fevdCompute(birf);
 
     // 68% band for the monetary shock's share of GDP growth at 8 quarters
-    tbl = bandTable(fevd, "gdp_growth", shock="monetary");
+    tbl = bandTable(bfevd, "gdp_growth", shock="monetary");
     print tbl[8, "lower_68" "median" "upper_68"];
 
 Remarks
@@ -93,6 +100,29 @@ Each row of shares sums to 1.
 (*b* + 1) · *m* hold the (*b* + 1)-step shares, so the first block is the
 one-step decomposition.
 
+**Bootstrap bands for VAR results.** When :func:`irfCompute` adds
+bootstrap bands to the Cholesky responses of a :func:`varFit` result (see
+its Remarks), the same replicates give bands for the variance shares: each
+replicate's shares are computed with the formula above from that
+replicate's responses, and *fevd.bands* holds their pointwise percentiles
+(Type 7) at the central masses in *fevd.level*. To change the levels, the
+number of replicates or the seed, set *level*, *n_boot* or *seed* in the
+:func:`irfCompute` call. *fevd.fevd* stays the shares of the least-squares
+responses, so a band need not be centered on it, and the band edges at one
+step need not sum to 1. *fevd.n_draws* is the number of replicates and
+*fevd.bands_message* repeats *irf.bands_message*. Responses without
+bootstrap bands (``n_boot=0``, or a VAR result for which :func:`irfCompute`
+computes none) give point shares only.
+
+A percentile band of a share always lies between 0 and 1. Its lower edge
+is exactly 0 only when more than the tail fraction (1 - *level*)/2 of the
+replicates have a share of exactly 0, as for the shares that the Cholesky
+ordering fixes at the first step; the same holds, up to rounding, for an
+upper edge of 1.
+Otherwise the band of a share near 0 or 1 stops short of that limit, so
+the bands suit shares clearly inside (0, 1) better than shares near 0 or
+1 (Kilian and Lutkepohl 2017, section 12.5).
+
 **Posterior results.** For posterior responses the shares are computed for
 each draw and then summarized; *fevd.fevd* is the pointwise median and
 *fevd.bands* the pointwise bands. Medians of shares need not sum exactly to
@@ -112,6 +142,8 @@ responses computed with ``shock_size="unit_own_impact"`` are rejected.
 References
 ----------
 
+- Kilian, L. (1998). Small-sample confidence intervals for impulse response functions. *Review of Economics and Statistics*, 80(2), 218-230.
+- Kilian, L., and Lutkepohl, H. (2017). *Structural Vector Autoregressive Analysis*. Cambridge University Press. Chapters 4 and 12.
 - Lutkepohl, H. (2005). *New Introduction to Multiple Time Series Analysis*. Springer. Section 2.3.3.
 
 Library

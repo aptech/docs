@@ -20,7 +20,7 @@
      - :func:`bvarFit` results with Cholesky identification: responses at the posterior mean of the coefficients and covariance matrix. Empty otherwise.
 
    * - irf.fevd, irf.fevd_bands, irf.fevd_point
-     - Posterior forecast error variance shares computed draw by draw, read by :func:`fevdCompute`. Empty when the result has none.
+     - Forecast error variance shares read by :func:`fevdCompute`: posterior shares computed draw by draw with their credible bands, or, for :func:`varFit` results with bootstrap bands and one-standard-deviation shocks, bootstrap bands of the shares in *irf.fevd_bands* (*irf.fevd* is then empty; :func:`fevdCompute` computes the point shares from *irf.irf*). Empty when the result has none.
 
    * - irf.h
      - Scalar, last horizon (responses include horizon 0).

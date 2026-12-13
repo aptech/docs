@@ -353,6 +353,9 @@ bands (Kilian 1998), computed as in Kilian and Lutkepohl (2017, chapter 12):
    original code takes its percentiles by another rule, so its band edges
    can differ slightly from these on the same replicates.
 
+With one-standard-deviation shocks the same replicates also give bands for
+the forecast error variance shares, which :func:`fevdCompute` returns.
+
 *irf.irf* remains the least-squares point response, so a band need not be
 centered on it. Data with a constant are demeaned before the bootstrap,
 which leaves the estimates unchanged and makes the bands independent of
