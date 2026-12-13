@@ -43,7 +43,7 @@ Format
           * - pp.z_alpha_p_value
             - Scalar, asymptotic p-value for Z(alpha).
           * - pp.z_alpha_crit
-            - 3x1 vector, finite-sample Z(alpha) critical values at 1%, 5%, and 10%.
+            - 3x1 vector, large-sample Z(alpha) critical values at 1%, 5%, and 10%. They do not change with the sample size.
           * - pp.n_obs
             - Scalar, regression and residual observations: *n_total* - 1.
           * - pp.n_total
@@ -113,12 +113,24 @@ Here *m* = *n_obs* = *n_total* - 1 is the residual count. The bandwidth rules ar
 The default rule has a minimum bandwidth of one. The bandwidth controls
 residual autocovariances, not the number of lagged differences.
 
-Both p-values use asymptotic MacKinnon (1994) approximations. Z(t) critical
-values use MacKinnon (2010). Z(alpha) uses a separate MacKinnon finite-sample
-critical-value response surface. Both critical-value surfaces are
-evaluated at *n_obs*, for one series and the chosen deterministic terms.
-P-values are asymptotic even though critical values depend on sample size;
-they can give different decisions near a cutoff.
+Both p-values are large-sample approximations from MacKinnon (1994), for one
+series and the chosen deterministic terms. They do not depend on the number of
+observations.
+
+The two sets of critical values come from different tables:
+
+- Z(t): the finite-sample critical values of MacKinnon (2010), evaluated at
+  *n_obs*. The p-value is large-sample, so the two can give different decisions
+  near a cutoff.
+- Z(alpha): the values at which the MacKinnon (1994) p-value equals 1%, 5% and
+  10%. They are large-sample values and do not change with the sample size. The
+  p-value and the critical values always give the same decision.
+
+When the changes in a unit-root series are independent and normal, the Z(alpha)
+test with a constant rejects less often than its level in short samples. With 50
+regression observations a 5% test rejects about 4% of the time with a constant
+and 3% with a constant and trend; from about 100 observations the rate is close
+to 5%.
 
 At least six input observations are required, or seven for ``trend="ct"``.
 Invalid trend or bandwidth keywords, missing or nonfinite values, constant
