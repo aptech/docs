@@ -564,7 +564,7 @@ with *r_max* the largest *ar*, give the model with ``ar=r`` the rows
 
     print sprintf("%-6s %8s %12s %12s %12s", "", "Obs.", "Log lik.", "AIC", "BIC");
     print sprintf("%-6s %8d %12.4f %12.4f %12.4f", "AR(0)" $| "AR(1)" $| "AR(2)",
-        f0.effective_nobs | f1.effective_nobs | f2.effective_nobs,
+        f0.n_obs | f1.n_obs | f2.n_obs,
         f0.loglik | f1.loglik | f2.loglik, f0.aic | f1.aic | f2.aic, f0.bic | f1.bic | f2.bic);
 
 ::

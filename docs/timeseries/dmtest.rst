@@ -31,7 +31,7 @@ Format
    :param quiet: Optional keyword, 1 to suppress printing. Default = 0.
    :type quiet: scalar
 
-   :return t: An instance of an :class:`fcTestResult` structure containing *statistic*, *p_value* (two-sided), *p_value_one_sided* (upper tail) and *n*.
+   :return t: An instance of an :class:`fcTestResult` structure containing *statistic*, *p_value* (two-sided), *p_value_one_sided* (upper tail) and *n_obs*.
    :rtype t: struct
 
 Examples

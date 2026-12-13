@@ -2,15 +2,15 @@
    :widths: auto
 
    * - hd.hd
-     - (m·t_eff) x m matrix of shock contributions, unchanged by the scalar df/ML covariance choice for a VAR fit. Rows (j-1)·t_eff+1 to j·t_eff hold the contribution of shock j; column i is variable i.
+     - (m·n_obs) x m matrix of shock contributions, unchanged by the scalar df/ML covariance choice for a VAR fit. Rows (j-1)·n_obs+1 to j·n_obs hold the contribution of shock j; column i is variable i.
 
    * - hd.shocks
-     - t_eff x m matrix, structural shocks, starting with the first usable innovation at data row p + 1. For a VAR fit their scale follows *fit.sigma*.
+     - n_obs x m matrix, structural shocks, starting with the first usable innovation at data row p + 1. For a VAR fit their scale follows *fit.sigma*.
 
    * - hd.initial
-     - t_eff x m matrix, path with no shocks: initial lag values plus the constant, trend and xreg terms propagated through the fitted VAR.
+     - n_obs x m matrix, path with no shocks: initial lag values plus the constant, trend and xreg terms propagated through the fitted VAR.
 
-   * - hd.t_eff
+   * - hd.n_obs
      - Scalar, number of observations decomposed (T - p).
 
    * - hd.m

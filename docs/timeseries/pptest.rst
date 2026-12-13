@@ -20,7 +20,7 @@ Format
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.
    :type quiet: scalar
 
-   :param lags: Optional keyword, Bartlett bandwidth: ``{}`` (the automatic rule), ``"short"``, ``"long"``, or a finite nonnegative integer smaller than *n* - 1. The two names are accepted in any letter case; any other string, ``"auto"`` and the empty string included, is an error. Default = ``{}``. See Remarks for the formulas.
+   :param lags: Optional keyword, Bartlett bandwidth: ``{}`` (the automatic rule), ``"short"``, ``"long"``, or a finite nonnegative integer smaller than *n_total* - 1. The two names are accepted in any letter case; any other string, ``"auto"`` and the empty string included, is an error. Default = ``{}``. See Remarks for the formulas.
    :type lags: string or scalar
 
    :return pp: An instance of a :class:`ppResult` structure containing:
@@ -40,13 +40,13 @@ Format
             - 3x1 vector, finite-sample Z(t) critical values at 1%, 5%, and 10%.
           * - pp.z_alpha
             - Scalar, Phillips-Perron Z(alpha), also called Z(rho), statistic.
-          * - pp.z_alpha_pvalue
+          * - pp.z_alpha_p_value
             - Scalar, asymptotic p-value for Z(alpha).
           * - pp.z_alpha_crit
             - 3x1 vector, finite-sample Z(alpha) critical values at 1%, 5%, and 10%.
-          * - pp.nobs
-            - Scalar, regression and residual observations: *n* - 1.
-          * - pp.n
+          * - pp.n_obs
+            - Scalar, regression and residual observations: *n_total* - 1.
+          * - pp.n_total
             - Scalar, number of input observations after removing an optional date column.
           * - pp.test_name
             - String, ``"Phillips-Perron"``.
@@ -96,14 +96,14 @@ give stronger evidence against it. Printed decisions use the Z(t) p-value.
 Z(alpha) has its own reference distribution; use its corresponding
 p-value and critical values.
 
-The level regression uses *nobs* = *n* - 1 observations and the chosen
+The level regression uses *n_obs* = *n_total* - 1 observations and the chosen
 deterministic terms. It has no lagged differences. Instead, the statistics
 use the serial-correlation correction in Hamilton (1994, Section 17.6).
 If *u* denotes its residuals, the long-run variance uses Bartlett weights
-:math:`1-j/(L+1)` and residual products divided by *nobs*, with no
+:math:`1-j/(L+1)` and residual products divided by *n_obs*, with no
 degrees-of-freedom adjustment to those products.
 
-Here *m* = *nobs* = *n* - 1 is the residual count. The bandwidth rules are
+Here *m* = *n_obs* = *n_total* - 1 is the residual count. The bandwidth rules are
 
 - ``{}`` (the default): :math:`\max(1,\lfloor4(m/100)^{2/9}\rfloor)`.
 - ``"short"``: :math:`\lfloor4(m/100)^{1/4}\rfloor`.
@@ -116,7 +116,7 @@ residual autocovariances, not the number of lagged differences.
 Both p-values use asymptotic MacKinnon (1994) approximations. Z(t) critical
 values use MacKinnon (2010). Z(alpha) uses a separate MacKinnon finite-sample
 critical-value response surface. Both critical-value surfaces are
-evaluated at *nobs*, for one series and the chosen deterministic terms.
+evaluated at *n_obs*, for one series and the chosen deterministic terms.
 P-values are asymptotic even though critical values depend on sample size;
 they can give different decisions near a cutoff.
 

@@ -682,9 +682,9 @@ With one target the rows are just the start dates or horizons.
      - (Th) x M accuracy by horizon and model.
    * - ratio
      - (Th) x M RMSE relative to the benchmark.
-   * - dm_stat, dm_pvalue
+   * - dm_stat, dm_p_value
      - (Th) x M Diebold-Mariano statistic and two-sided p-value against the benchmark (missing for the benchmark itself).
-   * - mean_error, mean_error_pvalue
+   * - mean_error, mean_error_p_value
      - (Th) x M average of actual minus forecast and the two-sided p-value of zero mean error.
    * - coverage
      - (Th) x (ML) share of outcomes inside the band; level *l* uses columns (l-1)M+1 to lM (missing: no band).
@@ -698,7 +698,7 @@ With one target the rows are just the start dates or horizons.
      - (Th) x M mean score on the common sample (empty when not requested).
    * - period_bounds, period_labels
      - Qx2 first and last date forecast in each sub-period, and Qx1 labels (empty without *periods*).
-   * - period_n_used, period_rmse, period_ratio, period_dm_pvalue, period_mean_error, period_mean_error_pvalue
+   * - period_n_used, period_rmse, period_ratio, period_dm_p_value, period_mean_error, period_mean_error_p_value
      - The same tables on each sub-period, stacked by period, then target, then horizon: row ((q-1)T+(t-1))h+k.
 
 References

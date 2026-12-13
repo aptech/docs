@@ -60,7 +60,7 @@ Contributions to GDP growth
     print hd.shocks[1, .];
 
     // Contribution of the funds rate shock (shock 3) to GDP growth (column 1)
-    t = hd.t_eff;
+    t = hd.n_obs;
     ffr_to_gdp = hd.hd[2 * t + 1:3 * t, 1];
 
 The contributions add up to the data
@@ -118,8 +118,8 @@ where :math:`\Theta_h` are the Cholesky responses and
 :math:`\Sigma = P P'`. *hd.max_abs_gap* reports the largest difference
 between the data and the sum of the parts.
 
-**Layout.** *hd.hd* stacks the shocks: rows (*j* - 1) · *t_eff* + 1 to
-*j* · *t_eff* hold the contribution of shock *j*, one column per variable.
+**Layout.** *hd.hd* stacks the shocks: rows (*j* - 1) · *n_obs* + 1 to
+*j* · *n_obs* hold the contribution of shock *j*, one column per variable.
 
 **BVAR fits.** The decomposition is evaluated at the posterior mean of the
 coefficients and covariance matrix, so it adds up exactly. With

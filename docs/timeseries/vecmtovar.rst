@@ -91,7 +91,7 @@ levels, the data and the information criteria of the VECM are carried over.
 ``dates`` and ``freq`` also carry over unchanged. An undated fit keeps them
 empty. Dates do not change the seasonal rule: data row 1 is season 1.
 No standard errors are computed for the levels coefficients: ``se``,
-``tstat``, ``pval`` and ``vcov`` are empty.
+``t_stat``, ``p_value`` and ``vcov`` are empty.
 
 ``var_result.xreg`` has as many rows as the data: the first *p* rows are
 missing values, because those rows are not used in the fit, followed by

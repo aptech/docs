@@ -45,10 +45,10 @@ Format
             - 3x1 vector, finite-sample cointegration critical values at 1%, 5%, and 10%.
           * - eg.lags
             - Scalar, selected or exact number of lagged residual differences.
-          * - eg.n
+          * - eg.n_total
             - Scalar, number of input observations after removing optional date columns.
-          * - eg.nobs
-            - Scalar, final residual ADF observations: *n* - *lags* - 1.
+          * - eg.n_obs
+            - Scalar, final residual ADF observations: *n_total* - *lags* - 1.
           * - eg.trend
             - String, canonical lowercase static-regression trend: ``"c"`` or ``"ct"``.
           * - eg.coefficients
@@ -103,6 +103,7 @@ differences are stationary. The null is no cointegration. Rejection
 supports a stationary long-run combination of the supplied series.
 The printed 5% decision uses the cointegration p-value.
 
+Let *n* = *n_total*, the number of input rows.
 First, OLS fits *y* on *x* and the requested deterministic terms. For
 ``"ct"``, the linear trend is *t* = 1 to *n*. Next, an ADF regression
 tests the fitted residuals, with no constant or trend in that second
@@ -125,10 +126,10 @@ use *m* = *n* - *kmax* - 1 observations. AIC is
 :math:`m\ln(\mathrm{SSR}/m)+2(k+1)` and BIC is
 :math:`m\ln(\mathrm{SSR}/m)+\ln(m)(k+1)` for the residual regression.
 Exact ties choose the smaller lag. The selected regression is refit on
-all *nobs* = *n* - *k* - 1 usable residual observations.
+all *n_obs* = *n_total* - *k* - 1 usable residual observations.
 
 Critical values use MacKinnon (2010) finite-sample cointegration response
-surfaces evaluated at final *nobs*. P-values use the asymptotic MacKinnon
+surfaces evaluated at final *n_obs*. P-values use the asymptotic MacKinnon
 (1994) cointegration approximation. Both use the static regression's
 deterministic terms and *N* = *K* + 1 stochastic series (2 to 6).
 These are cointegration calibrations, not the ordinary single-series

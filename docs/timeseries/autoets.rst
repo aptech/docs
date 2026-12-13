@@ -68,7 +68,7 @@ forms only when *period* is 2 to 24 and *y* has at least two full seasons.
 
 The search also leaves out models that cannot be fitted to *y*: models with a
 multiplicative error or season when *y* has a zero or negative value, and
-models with at least *n* - 1 parameters. The minimum length that
+models with at least *n_obs* - 1 parameters, where *n_obs* is the number of rows of *y*. The minimum length that
 :func:`etsFit` requires of a fixed model does not apply here.
 
 **Second search.** After it has fitted every candidate, :func:`autoEts` takes

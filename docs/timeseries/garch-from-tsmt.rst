@@ -142,7 +142,7 @@ GARCH coefficients.
    * - ``gOut.retcode``
      - ``result.status`` and ``result.status_message``
    * - ``gOut.numObs``
-     - ``result.n``; ``result.effective_nobs`` is the number in the likelihood
+     - ``result.n_total``; ``result.n_obs`` is the number in the likelihood
 
 ``result.parameter_table`` is a dataframe with one row per parameter:
 estimate, both standard errors, robust p-value and limits.

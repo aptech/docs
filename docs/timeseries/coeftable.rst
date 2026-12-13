@@ -98,9 +98,9 @@ ARIMA coefficients
 Remarks
 -------
 
-The values are the fields of the fit: ``b``, ``se``, ``tstat`` and ``pval`` for
+The values are the fields of the fit: ``b``, ``se``, ``t_stat`` and ``p_value`` for
 a VAR; ``b_median``, ``b_sd`` and ``b_bands`` for a BVAR; ``coefs``, ``se``,
-``tstat``, ``pval`` and ``coef_bands`` for ARIMA; ``alpha``, ``beta``,
+``t_stat``, ``p_value`` and ``coef_bands`` for ARIMA; ``alpha``, ``beta``,
 ``gamma``, ``phi``, ``init_level``, ``init_trend`` and ``init_season`` for ETS
 (``sigma2`` and ``aicc`` stay in the fit and its printed summary). A VAR
 returned by :func:`vecmToVar` is refused; use :func:`vecmResults`.

@@ -8,7 +8,7 @@
    * - dg.arch_lm_df
      - Scalar, degrees of freedom of the ARCH-LM test (= *lags*).
 
-   * - dg.arch_lm_pval
+   * - dg.arch_lm_p_value
      - Scalar, upper-tail chi-squared p-value of the ARCH-LM test.
 
    * - dg.sign_bias_coefficient
@@ -21,10 +21,10 @@
    * - dg.sign_bias_df
      - Scalar, residual degrees of freedom of the sign-bias regression.
 
-   * - dg.sign_bias_pval
+   * - dg.sign_bias_p_value
      - Scalar, two-sided *t* p-value of the sign-bias test.
 
-   * - dg.effective_nobs
+   * - dg.n_obs
      - Scalar, number of observations in the ARCH-LM regression (the
        standardized residuals minus *lags*).
 

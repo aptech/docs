@@ -38,7 +38,7 @@ Format
             - Scalar, degrees of freedom, *lags* - *n_params*.
           * - lb.n_obs
             - Kx1 vector, observations used in each series.
-          * - lb.stat
+          * - lb.statistic
             - Kx1 vector, Ljung-Box *Q* of each series.
           * - lb.p_value
             - Kx1 vector, p-value of each series.

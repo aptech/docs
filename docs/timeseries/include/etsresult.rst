@@ -26,19 +26,19 @@
      - px1 vector, initial seasonal states. Empty matrix if non-seasonal.
 
    * - result.sigma2
-     - Scalar, maximum-likelihood innovation variance, SSE / *n*. With a
+     - Scalar, maximum-likelihood innovation variance, SSE / *result.n_obs*. With a
        multiplicative error the errors are relative, so it is not in the
        units of the data.
 
    * - result.sigma2_bc
      - Scalar, innovation variance allowing for the estimated parameters,
-       SSE / (*n* - *result.n_params*). :func:`etsResults` prints it as
+       SSE / (*result.n_obs* - *result.n_params*). :func:`etsResults` prints it as
        Sigma^2 (df-adj.), and :func:`etsForecast` uses it for the prediction
        intervals.
 
    * - result.log_likelihood
      - Scalar, maximized log-likelihood with the innovation variance
-       concentrated out, :math:`-\tfrac{n}{2}\ln \mathrm{SSE} - \sum_t \ln|\hat{y}_t|`.
+       concentrated out, :math:`-\tfrac{n}{2}\ln \mathrm{SSE} - \sum_t \ln|\hat{y}_t|`, where *n* = *result.n_obs*.
        SSE is the sum of the squared residuals (relative errors for a
        multiplicative-error model), and the sum over the one-step fitted
        values :math:`\hat{y}_t` appears only for multiplicative error. It
@@ -88,8 +88,8 @@
    * - result.period
      - Scalar, seasonal period used during fitting.
 
-   * - result.n
-     - Scalar, number of observations in the input series.
+   * - result.n_obs
+     - Scalar, number of observations used in fitting. etsFit refuses missing values, so this is the length of the input series.
 
    * - result.y
      - Nx1 vector, original series stored for use by :func:`etsForecast`.

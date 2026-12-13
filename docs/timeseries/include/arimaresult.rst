@@ -26,10 +26,10 @@
        (the Hessian of the log-likelihood at the estimates, computed
        numerically).
 
-   * - result.tstat
+   * - result.t_stat
      - Kx1 vector, t-statistics.
 
-   * - result.pval
+   * - result.p_value
      - Kx1 vector, two-sided p-values.
 
    * - result.coef_bands

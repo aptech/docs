@@ -100,8 +100,8 @@ Step 4: Diagnostics
 ::
 
     diag = etsDiagnostics(result);
-    print diag.lb_stat diag.lb_pval;
-    print diag.jb_stat diag.jb_pval;
+    print diag.lb_stat diag.lb_p_value;
+    print diag.jb_stat diag.jb_p_value;
 
 Use the Ljung-Box statistic to check remaining autocorrelation and Jarque-Bera
 to check residual normality.

@@ -37,8 +37,8 @@ Examples
     // PIT calibration check
     pt = pitTest(sorted_draws, actual);
 
-    print "KS test: stat=" pt.ks_stat "p=" pt.ks_pval;
-    print "Berkowitz: stat=" pt.berk_stat "p=" pt.berk_pval;
+    print "KS test: stat=" pt.ks_stat "p=" pt.ks_p_value;
+    print "Berkowitz: stat=" pt.berk_stat "p=" pt.berk_p_value;
 
     // PIT histogram (should be uniform if calibrated)
     counts = pitHistogram(pt.pit_values);

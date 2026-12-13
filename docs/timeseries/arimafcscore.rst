@@ -28,14 +28,14 @@ Format
    :type period: positive integer scalar
 
    :return sc: A :class:`scoreResult` structure with *rmse*, *mase*, *smape*
-               and *n*, the number of periods scored.
+               and *n_obs*, the number of periods scored.
    :rtype sc: struct
 
 Method
 ------
 
 A period is scored when both its actual value and its forecast are present;
-*sc.n* counts these periods. With :math:`e_t = y_t - \hat y_t` over those
+*sc.n_obs* counts these periods, *n* in the formulas. With :math:`e_t = y_t - \hat y_t` over those
 periods and :math:`x_1, \ldots, x_T` the training series *result.y*,
 
 .. math::
@@ -54,7 +54,7 @@ with *s* the value of *period*. A period with
 absolute error smaller than that of repeating the value *s* periods earlier,
 measured inside the training sample. MASE is missing when the training series
 has a missing value, or when it never changes at lag *s* and the forecast
-errors are not all zero. If no period can be scored, *n* is 0 and the three
+errors are not all zero. If no period can be scored, *n_obs* is 0 and the three
 scores are missing.
 
 The scores are always printed.

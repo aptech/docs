@@ -25,7 +25,7 @@ Format
    :param quiet: Optional keyword, set to 1 to suppress printing. Default = 0.
    :type quiet: scalar
 
-   :return sc: A :class:`scoreResult` with fields *rmse*, *mase*, *smape* and *n*. The printed report gives *n*, the number of dates with both an actual and a forecast.
+   :return sc: A :class:`scoreResult` with fields *rmse*, *mase*, *smape* and *n_obs*. The printed report gives *n_obs*, the number of dates with both an actual and a forecast.
    :rtype sc: struct
 
 Examples
@@ -100,7 +100,7 @@ the density example. Both return losses, so lower values are better.
 Model
 -----
 
-All three scores use the dates with both an actual and a forecast. If none remain, *n* is zero and all three scores are missing. The MASE denominator uses the entire training series. In the point-score formulas, *T* counts those holdout dates.
+All three scores use the dates with both an actual and a forecast. If none remain, *n_obs* is zero and all three scores are missing. The MASE denominator uses the entire training series. In the point-score formulas, *T* counts those holdout dates.
 
 **Point scores:**
 

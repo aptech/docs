@@ -140,7 +140,7 @@ and the other critical values are still returned.
 **Observations.** ``Obs`` is the number of rows used in estimation, the rows
 of *y* minus *p*; the total number of rows follows in parentheses.
 
-**p-values.** ``jt.trace_pval`` and ``jt.max_eigen_pval`` hold the asymptotic
+**p-values.** ``jt.trace_p_value`` and ``jt.max_eigen_p_value`` hold the asymptotic
 p-values of the trace and maximum eigenvalue statistics, in the same order as
 the statistics. They are computed from the authors' tables of 221 quantiles of
 each limiting distribution by the local approximation of MacKinnon (1996) and

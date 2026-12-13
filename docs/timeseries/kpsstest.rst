@@ -20,7 +20,7 @@ Format
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.
    :type quiet: scalar
 
-   :param lags: Optional keyword, Bartlett bandwidth: ``{}`` (the automatic, data-driven rule), ``"short"``, ``"long"``, or a finite nonnegative integer smaller than *n*. The two names are accepted in any letter case; any other string, ``"auto"`` and the empty string included, is an error. Default = ``{}``. See Remarks for the formulas.
+   :param lags: Optional keyword, Bartlett bandwidth: ``{}`` (the automatic, data-driven rule), ``"short"``, ``"long"``, or a finite nonnegative integer smaller than *n_total*. The two names are accepted in any letter case; any other string, ``"auto"`` and the empty string included, is an error. Default = ``{}``. See Remarks for the formulas.
    :type lags: string or scalar
 
    :return kp: An instance of a :class:`kpssResult` structure containing:
@@ -38,9 +38,9 @@ Format
             - String, canonical lowercase ``"c"`` or ``"ct"``.
           * - kp.crit_values
             - 3x1 vector, asymptotic critical values at 1%, 5%, and 10%.
-          * - kp.nobs
-            - Scalar, observations used for detrending and residuals; equals *n*.
-          * - kp.n
+          * - kp.n_obs
+            - Scalar, observations used for detrending and residuals; equals *n_total*.
+          * - kp.n_total
             - Scalar, number of input observations after removing an optional date column.
           * - kp.test_name
             - String, ``"KPSS"``.
@@ -88,7 +88,7 @@ trend for ``"ct"``. Larger statistics support rejection. This is the
 opposite null to :func:`adfTest`, :func:`ppTest`, and :func:`dfglsTest`.
 Breaks or level shifts can also lead to rejection.
 
-All *n* input observations are used, so *nobs* equals *n*. Let *e* be the
+All *n* input observations are used, so *n_obs* equals *n_total*. Let *e* be the
 residuals after removing a mean or an OLS constant and linear trend, and
 let :math:`S_t=\sum_{i=1}^t e_i`. The statistic is
 

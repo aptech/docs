@@ -45,7 +45,7 @@
      - Scalar, AIC = -2 *loglik* + 2k, with k the number of estimated parameters.
 
    * - result.bic
-     - Scalar, BIC = -2 *loglik* + k ln(n), with n = *result.effective_nobs*.
+     - Scalar, BIC = -2 *loglik* + k ln(n), with n = *result.n_obs*.
 
    * - result.volatility
      - Nx1 vector, conditional standard deviation :math:`\sigma_t`. Missing in the first *ar* rows.
@@ -150,11 +150,11 @@
    * - result.presample_residual, result.presample_state
      - Scalars, the values of these settings in the fit.
 
-   * - result.n
+   * - result.n_total
      - Scalar, number of rows of *y*.
 
-   * - result.effective_nobs
-     - Scalar, number of observations in the likelihood: *n* - *ar*.
+   * - result.n_obs
+     - Scalar, number of observations in the likelihood: *n_total* - *ar*.
 
    * - result.y
      - Nx1 vector, the series that was fitted.

@@ -143,7 +143,7 @@ Format
           * - wf.baseline_rmse_by_variable
             - Mx1 vector, the same for the least-squares VAR; empty without a holdout or a baseline.
 
-          * - wf.holdout_score.n, wf.baseline_score.n
+          * - wf.holdout_score.n_obs, wf.baseline_score.n_obs
             - Number of forecast dates scored for the BVAR and least-squares VAR, respectively. An unavailable score has a count of zero.
 
           * - wf.holdout_coverage

@@ -28,7 +28,7 @@ Examples
     result = autoEts(y);
 
     dres = etsDiagnostics(result);
-    print dres.lb_stat dres.lb_pval;
+    print dres.lb_stat dres.lb_p_value;
 
 Remarks
 -------

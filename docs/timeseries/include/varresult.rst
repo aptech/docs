@@ -32,10 +32,10 @@ impulse-response, historical-decomposition and scenario functions.
    * - result.se
      - Kxm matrix, square roots of the diagonal of *result.vcov*, arranged equation by equation.
 
-   * - result.tstat
+   * - result.t_stat
      - Kxm matrix, t-statistics.
 
-   * - result.pval
+   * - result.p_value
      - Kxm matrix, two-sided Student t p-values with T - p - K degrees of freedom.
 
    * - result.resid_cov

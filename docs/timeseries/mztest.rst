@@ -36,10 +36,10 @@ Format
       * - mz.f_stat
         - Scalar, F statistic of the joint test that the intercept is 0 and the slope is 1.
       * - mz.p_value
-        - Scalar, upper tail probability of the F distribution with 2 and *n* - 2 degrees of freedom.
+        - Scalar, upper tail probability of the F distribution with 2 and *n_obs* - 2 degrees of freedom.
       * - mz.r_squared
         - Scalar, R-squared of the regression.
-      * - mz.n
+      * - mz.n_obs
         - Scalar, number of dates with both an actual and a forecast.
 
 Examples
@@ -116,7 +116,7 @@ dates consecutive.
 **When there is no result.** The regression needs at least three dates and a
 forecast that is not constant. If the inputs do not meet this, ``mzTest`` stops
 with an error; if they stop meeting it only after dates with missing values are
-dropped, every field except *n* is missing. At *h* > 1, *f_stat* and *p_value*
+dropped, every field except *n_obs* is missing. At *h* > 1, *f_stat* and *p_value*
 are also missing, and the report says why, when the Newey-West covariance is
 singular (for example when all forecasts but one are equal).
 
@@ -127,7 +127,7 @@ Model
 
    y_t = a + b f_t + e_t, \qquad H_0: a = 0,\; b = 1
 
-With :math:`\delta = (a, b-1)'` the estimates and :math:`V` their covariance,
+With :math:`\delta = (a, b-1)'` the estimates, :math:`V` their covariance and *n* = *n_obs*,
 
 .. math::
 

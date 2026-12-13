@@ -44,9 +44,9 @@ Format
             - String, canonical lowercase ``"n"``, ``"c"``, or ``"ct"``.
           * - adf.crit_values
             - 3x1 vector, finite-sample critical values at 1%, 5%, and 10%, in that order.
-          * - adf.nobs
-            - Scalar, final regression observations: *n* - *lags* - 1.
-          * - adf.n
+          * - adf.n_obs
+            - Scalar, final regression observations: *n_total* - *lags* - 1.
+          * - adf.n_total
             - Scalar, number of input observations after removing an optional date column.
           * - adf.test_name
             - String, ``"Augmented Dickey-Fuller"``.
@@ -115,7 +115,7 @@ The selected regression is then refit using all *n* - *k* - 1 usable
 observations. Giving ``lags=k`` fits that final sample directly.
 
 P-values use the asymptotic MacKinnon (1994) approximation. Critical values
-use MacKinnon (2010) finite-sample response surfaces at the final *nobs*,
+use MacKinnon (2010) finite-sample response surfaces at the final *n_obs*,
 with one series and the requested deterministic terms. An asymptotic
 p-value and a finite-sample critical value can give different decisions
 near a cutoff.

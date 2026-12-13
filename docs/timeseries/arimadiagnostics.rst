@@ -20,13 +20,13 @@ Format
 
           * - dres.lb_stat
             - Scalar, Ljung-Box Q statistic for residual autocorrelation.
-          * - dres.lb_pval
+          * - dres.lb_p_value
             - Scalar, Ljung-Box p-value from a chi-square distribution on *lb_lags* - *k* degrees of freedom, where *k* is the sum of the ordinary and seasonal AR and MA orders.
           * - dres.lb_lags
             - Scalar, number of lags selected for the Ljung-Box test.
           * - dres.jb_stat
             - Scalar, Jarque-Bera statistic for residual normality.
-          * - dres.jb_pval
+          * - dres.jb_p_value
             - Scalar, Jarque-Bera p-value from a chi-square distribution on 2 degrees of freedom.
           * - dres.acf
             - Column vector, residual autocorrelations at lags 1 through min(20, *n* - 1), where *n* is the number of nonmissing residuals. Lag zero is not included.
@@ -45,8 +45,8 @@ Examples
     result = arimaFit(nile_flow, p=1, d=1, q=1, quiet=1);
 
     dres = arimaDiagnostics(result);
-    print dres.lb_stat dres.lb_pval dres.lb_lags;
-    print dres.jb_stat dres.jb_pval;
+    print dres.lb_stat dres.lb_p_value dres.lb_lags;
+    print dres.jb_stat dres.jb_p_value;
 
     // Pair each residual autocorrelation with its lag
     residual_lags = seqa(1, 1, rows(dres.acf));
@@ -96,7 +96,7 @@ missing; *dres.lb_lags* still contains the selected lag count.
 The p-value uses a chi-square distribution on 2 degrees of freedom. Both
 outputs are missing with fewer than 4 residuals. With at least 4 residuals
 and a second central moment below :math:`10^{-15}`, the function returns
-*jb_stat* = 0 and *jb_pval* = 1.
+*jb_stat* = 0 and *jb_p_value* = 1.
 
 **Residual ACF.** The returned autocorrelations use the same mean-adjusted
 residuals as the Ljung-Box statistic:

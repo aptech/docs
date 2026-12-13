@@ -150,8 +150,8 @@ exogenous regressors, the optional constant and the optional trend).
 cross-products by T - p - K, and ``"ml"`` divides by T - p. *sigma_ml*
 always divides by T - p. Cholesky, generalized and long-run impulse
 responses, forecast standard errors and bands, conditional forecasts and
-scenarios, historical-decomposition shocks, and coefficient *se*, *tstat*,
-*pval* and *vcov* follow the chosen covariance. Log-likelihood and information
+scenarios, historical-decomposition shocks, and coefficient *se*, *t_stat*,
+*p_value* and *vcov* follow the chosen covariance. Log-likelihood and information
 criteria always use the ML covariance. The coefficient p-values use the
 Student t distribution with T - p - K degrees of freedom.
 

@@ -42,10 +42,10 @@ Format
             - 3x1 vector, critical values at 1%, 5%, and 10%. See Remarks for the different constant and trend calibrations.
           * - dfg.lags
             - Scalar, selected or exact number of lagged differences.
-          * - dfg.n
+          * - dfg.n_total
             - Scalar, number of input levels after removing an optional date column.
-          * - dfg.nobs
-            - Scalar, final ADF observations: *n* - *lags* - 1.
+          * - dfg.n_obs
+            - Scalar, final ADF observations: *n_total* - *lags* - 1.
           * - dfg.trend
             - String, canonical lowercase GLS deterministic terms: ``"c"`` or ``"ct"``.
           * - dfg.ic
@@ -99,13 +99,14 @@ hypothesis is a unit root. For both specifications, the printed 5% decision
 rejects only when the statistic is below the reported 5% critical value.
 The constant-case asymptotic p-value does not control that decision.
 
+Let *n* = *n_total*, the number of input levels.
 GLS detrending uses :math:`\alpha=1+\bar c/n`, where :math:`\bar c=-7`
 for ``"c"`` and :math:`\bar c=-13.5` for ``"ct"``. Deterministic terms
 are a constant or a constant and *t* = 1 to *n*. The first transformed row
 is unchanged; each later row subtracts *alpha* times the preceding row.
 The fitted deterministic terms are removed from the original levels.
 The final ADF regression on these GLS-detrended levels has no constant or
-trend and uses *k* lagged differences, with *nobs* = *n* - *k* - 1.
+trend and uses *k* lagged differences, with *n_obs* = *n_total* - *k* - 1.
 
 With no exact lag supplied, the default is the Ng-Perron (2001) modified
 AIC (MAIC). The default search ceiling is
@@ -144,13 +145,13 @@ no-constant distribution, as the original authors prescribe. This is
 asymptotically correct. In small samples the test rejects somewhat more
 often than the nominal level. Critical values use the MacKinnon (2010)
 finite-sample adjustment for that Dickey-Fuller distribution at final
-*nobs*; the p-value uses the asymptotic MacKinnon (1994) approximation.
+*n_obs*; the p-value uses the asymptotic MacKinnon (1994) approximation.
 These do not provide a separate finite-sample DF-GLS calibration, and the
 asymptotic p-value can disagree with the critical-value decision near a
 cutoff.
 
 For ``"ct"``, critical values use Elliott, Rothenberg and Stock (1996),
-Table 1C, at the input length *n*, not *nobs*. The table is
+Table 1C, at the input length *n_total*, not *n_obs*. The table is
 
 .. list-table::
    :widths: auto
@@ -177,8 +178,8 @@ Table 1C, at the input length *n*, not *nobs*. The table is
      - -2.89
      - -2.57
 
-For *n* <= 50 use the 50 row. Interpolate linearly in *n* between 50 and
-100 and between 100 and 200. For *n* > 200 use the infinite-sample row.
+For *n_total* <= 50 use the 50 row. Interpolate linearly in *n_total* between 50 and
+100 and between 100 and 200. For *n_total* > 200 use the infinite-sample row.
 This interpolation is a library convention, not a fitted finite-sample
 response surface; the change from 200 to 201 is deliberate. No p-value
 is available for ``"ct"``: *p_value* is GAUSS missing and printed output
