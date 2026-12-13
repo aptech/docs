@@ -222,10 +222,10 @@ model.
     Holdout: 20 quarters from one origin; RMSE (lower is better) and band coverage
     Variable      BVAR RMSE  OLS VAR RMSE  68% coverage  90% coverage
     -----------------------------------------------------------------
-    gdp_growth        1.520         1.536         1.000         1.000
-    inflation         1.274         1.353         0.950         1.000
-    unemployment      0.670         0.742         1.000         1.000
-    fed_funds         1.019         1.307         1.000         1.000
+    gdp_growth        1.540         1.536         1.000         1.000
+    inflation         1.269         1.353         0.950         1.000
+    unemployment      0.678         0.742         1.000         1.000
+    fed_funds         1.100         1.307         1.000         1.000
 
     BVAR forecast, 8 quarters ahead
     ================================================================================
@@ -234,33 +234,34 @@ model.
 
     Period  gdp_growth  Lower 68%  Upper 68%  inflation  Lower 68%  Upper 68%
     -------------------------------------------------------------------------
-    2020Q1       2.772     -0.111      5.746      2.126      0.252      3.979
-    2020Q2       2.681     -0.386      5.627      2.239      0.008      4.482
-    2020Q3       2.486     -0.476      5.600      2.353     -0.182      4.757
-    2020Q4       2.483     -0.625      5.486      2.337     -0.292      4.873
-    2021Q1       2.400     -0.792      5.617      2.383     -0.435      5.099
-    2021Q2       2.403     -0.755      5.634      2.434     -0.456      5.238
-    2021Q3       2.569     -0.668      5.764      2.508     -0.483      5.319
-    2021Q4       2.503     -0.732      5.585      2.513     -0.467      5.409
+    2020Q1       2.824     -0.026      5.711      2.082      0.225      3.904
+    2020Q2       2.628     -0.345      5.568      2.217     -0.066      4.481
+    2020Q3       2.567     -0.571      5.671      2.325     -0.171      4.779
+    2020Q4       2.503     -0.623      5.699      2.336     -0.264      4.914
+    2021Q1       2.583     -0.579      5.728      2.422     -0.296      5.040
+    2021Q2       2.483     -0.727      5.693      2.477     -0.412      5.295
+    2021Q3       2.576     -0.559      5.683      2.456     -0.458      5.327
+    2021Q4       2.565     -0.587      5.685      2.473     -0.463      5.440
 
     Period  unemployment  Lower 68%  Upper 68%  fed_funds  Lower 68%  Upper 68%
     ---------------------------------------------------------------------------
-    2020Q1         3.616      3.398      3.847      1.667      0.855      2.473
-    2020Q2         3.654      3.244      4.075      1.864      0.638      3.093
-    2020Q3         3.715      3.116      4.321      1.964      0.372      3.564
-    2020Q4         3.787      3.022      4.522      2.045      0.119      3.976
-    2021Q1         3.864      2.961      4.720      2.099     -0.121      4.339
-    2021Q2         3.940      2.910      4.905      2.216     -0.351      4.731
-    2021Q3         4.005      2.897      5.099      2.282     -0.481      4.982
-    2021Q4         4.070      2.915      5.253      2.327     -0.653      5.292
+    2020Q1         3.622      3.394      3.850      1.649      0.828      2.493
+    2020Q2         3.670      3.254      4.061      1.849      0.587      3.069
+    2020Q3         3.728      3.136      4.287      1.952      0.351      3.580
+    2020Q4         3.803      3.064      4.497      2.052      0.183      3.974
+    2021Q1         3.859      3.000      4.708      2.170     -0.083      4.385
+    2021Q2         3.931      2.936      4.888      2.236     -0.252      4.715
+    2021Q3         3.980      2.903      5.039      2.338     -0.424      5.074
+    2021Q4         4.054      2.913      5.193      2.457     -0.487      5.364
 
     Forecasts from the full-sample refit.
     More: bvarReport(wf) for the full report, plotForecast(wf), bvarExport(wf, dir).
 
 BIC chose two lags and the search chose a tightness of 0.2581, both on the
 training sample 1960Q1-2014Q4. On the five held-out years the BVAR's errors
-were smaller than the least-squares VAR's for all four series. That is one
-start date and 20 overlapping forecasts: a sanity check, not a ranking. Every
+were smaller than the least-squares VAR's for three series. For GDP growth,
+the BVAR's RMSE was slightly higher (1.540 versus 1.536). The comparison
+covers one start date and 20 overlapping forecasts. Every
 held-out value of GDP growth, unemployment and the funds rate fell inside the
 68% band, so for those five years the bands were wider than they needed to
 be. To compare models over many start dates, use :func:`forecastEval`.
@@ -319,10 +320,10 @@ forecast for the variables you name.
 
     Forecast (median and 90% band), all horizons for selected variables
     Period     inflation                        fed_funds
-    2020Q1     2.4169  [ -0.6329,   5.4786]     1.7780  [  0.4563,   3.0929]
-    2020Q2     2.3539  [ -1.2540,   6.0066]     2.0236  [  0.0038,   3.9926]
-    2020Q3     2.5834  [ -1.3411,   6.5813]     2.1904  [ -0.3785,   4.7217]
-    2020Q4     2.6674  [ -1.5928,   6.9032]     2.2764  [ -0.7610,   5.1753]
+    2020Q1     2.4534  [ -0.4626,   5.4203]     1.7907  [  0.4606,   3.1098]
+    2020Q2     2.3853  [ -1.3028,   5.8924]     2.0340  [  0.0232,   3.9943]
+    2020Q3     2.5672  [ -1.3341,   6.4841]     2.2105  [ -0.3039,   4.7682]
+    2020Q4     2.7044  [ -1.5160,   6.9463]     2.3337  [ -0.6484,   5.3728]
 
     Point: predictive median of 5,000 simulated paths.
     Band: 90% equal-tailed quantiles of the same paths. Full-sample refit.

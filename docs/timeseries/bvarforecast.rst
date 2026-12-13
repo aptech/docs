@@ -25,7 +25,7 @@ Format
    :param n_draws: Optional keyword, number of posterior draws to simulate from: the first *n_draws* draws stored in *result*, at most *result.n_kept*. Default = all stored draws.
    :type n_draws: scalar
 
-   :param seed: Optional keyword, seed of the forecast simulation. Default = 42.
+   :param seed: Optional keyword, seed of the forecast simulation, an integer from 0 to 9007199254740991. Default = 42.
    :type seed: scalar
 
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.
@@ -138,7 +138,14 @@ Remarks
 **Posterior predictive distribution:**
 For each posterior draw :math:`(B^{(i)}, \Sigma^{(i)})`, the function simulates
 an h-step forecast path by iterating the VAR forward with innovations drawn
-from :math:`N(0, \Sigma^{(i)})`. The reported *fc.median* is the median of
+from :math:`N(0, \Sigma^{(i)})`.
+
+The fit and the forecast use separate random streams, even with the same
+seed. Repeating the calls with the same settings reproduces the paths.
+Forecasts from releases that shared a stream can differ, including their
+medians, interval endpoints and scores.
+
+The reported *fc.median* is the median of
 the resulting predictive distribution and *fc.mean* its mean. Each band in
 *fc.bands* holds the quantiles at ``(1-level)/2`` and ``(1+level)/2`` of the
 same simulated paths, so the bands nest.

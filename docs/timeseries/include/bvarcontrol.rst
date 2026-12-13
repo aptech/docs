@@ -54,7 +54,7 @@
      - Positive scalar, prior standard deviation of the coefficients on exogenous regressors (*xreg*), relative to the equation's error standard deviation under ``"minnesota"``. Under ``"minnesota_fixed"``, it multiplies the AR residual standard deviation used to scale the prior, or the square root of a supplied variance. Default = 1.
 
    * - ctl.sigma_prior_df
-     - Scalar, degrees of freedom of the inverse-Wishart prior on the error covariance. Under ``"minnesota"``, the default ``{}`` resolves to M+2 and an explicit value must exceed M+1. The resolved value is stored in *result.sigma_prior_df*. Under ``"minnesota_fixed"``, leave this empty.
+     - Scalar, degrees of freedom of the inverse-Wishart prior on the error covariance. Under ``"minnesota"``, the default ``{}`` resolves to M+2 and an explicit value must exceed M+1 and be at most 100000. The resolved value is stored in *result.sigma_prior_df*. Under ``"minnesota_fixed"``, leave this empty.
 
    * - ctl.residual_variances
      - String, how the residual scales that set the prior's units are found.
@@ -74,7 +74,7 @@
      - Scalar, number of posterior draws. Default = 5000.
 
    * - ctl.seed
-     - Scalar, random number seed. Default = 42.
+     - Scalar, random number seed, an integer from 0 to 9007199254740991. Default = 42.
 
    * - ctl.level
      - Scalar or ascending vector, central masses of the coefficient bands *result.b_bands*. Default = 0.68.

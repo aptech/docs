@@ -77,13 +77,13 @@ Format
    :param cross_shrinkage: Optional keyword for ``"minnesota_fixed"``. Positive multiplier on the prior standard deviation of other variables' lags, after adjusting for their units. Default = 0.5.
    :type cross_shrinkage: scalar
 
-   :param sigma_prior_df: Optional keyword for ``"minnesota"``, degrees of freedom of the inverse-Wishart prior on the error covariance. Default = ``{}``, which resolves to M+2. An explicit value must exceed M+1.
+   :param sigma_prior_df: Optional keyword for ``"minnesota"``, degrees of freedom of the inverse-Wishart prior on the error covariance. Default = ``{}``, which resolves to M+2. An explicit value must exceed M+1 and be at most 100000.
    :type sigma_prior_df: scalar
 
    :param n_draws: Optional keyword, number of posterior draws. Default = 5000.
    :type n_draws: scalar
 
-   :param seed: Optional keyword, random number seed. Default = 42.
+   :param seed: Optional keyword, random number seed, an integer from 0 to 9007199254740991. Default = 42.
    :type seed: scalar
 
    :param level: Optional keyword, central mass of the coefficient bands *fit.b_bands*: one value, or an ascending vector for several bands, each strictly between 0 and 1. Overrides *ctl.level* for this call. Default = 0.68, the exact 16% and 84% posterior quantiles.

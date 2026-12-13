@@ -66,7 +66,7 @@ Format
    :param lag1_prior_mean: Optional keyword, numeric prior mean of each variable's own first-lag coefficient: one value for all variables or one per variable, each in [0,1]. Use 1 for persistent levels and rates, 0 for growth rates. Default = 1. The search holds these means fixed.
    :type lag1_prior_mean: scalar or Mx1 vector
 
-   :param sigma_prior_df: Optional keyword, prior degrees of freedom of the residual covariance. Default = ``{}``, which resolves to *m* + 2. An explicit value must exceed *m* + 1.
+   :param sigma_prior_df: Optional keyword, prior degrees of freedom of the residual covariance. Default = ``{}``, which resolves to *m* + 2. An explicit value must exceed *m* + 1 and be at most 100000.
    :type sigma_prior_df: scalar
 
    :param intercept_vc: Optional keyword, prior variance of the constants. Default = 1e7.
