@@ -22,14 +22,16 @@
        formula, else ``"x1"``, ``"x2"``, ...
 
    * - result.omega
-     - Scalar, constant of the variance equation.
+     - Scalar, constant of the variance equation (log variance for EGARCH).
 
    * - result.alpha
-     - qx1 vector, ARCH coefficients.
+     - qx1 vector, ARCH coefficients. In EGARCH, the coefficient on the
+       centered absolute standardized shock.
 
    * - result.gamma
      - Scalar, GJR leverage coefficient. Empty for GARCH. May be negative,
-       with *alpha* + *gamma* >= 0.
+       with *alpha* + *gamma* >= 0 for GJR. For EGARCH, the coefficient on
+       the signed standardized shock.
 
    * - result.beta
      - px1 vector, GARCH coefficients.
@@ -74,7 +76,8 @@
 
    * - result.standard_error_status
      - String, ``"available"``, ``"persistence_boundary"``,
-       ``"df_upper_bound"``, ``"nonregular"``, ``"failed"``, ``"skipped"``, ``"skipped: fit did not converge"`` or
+       ``"df_upper_bound"``, ``"egarch_corner_approximate"``,
+       ``"nonregular"``, ``"failed"``, ``"skipped"``, ``"skipped: fit did not converge"`` or
        ``"skipped: no fit"``. The standard errors section of :func:`garchFit` explains each one.
 
    * - result.inference_message
@@ -97,6 +100,7 @@
 
    * - result.persistence
      - Scalar, *alpha* + *beta* summed over lags, plus *gamma* / 2 for GJR.
+       For EGARCH the persistence is the absolute value of *beta*.
 
    * - result.persistence_classification
      - String, ``"admissible"`` (below 1), ``"boundary"`` (within 1e-6 of 1) or
@@ -113,7 +117,8 @@
    * - result.warning_message
      - String, empty or the warnings, one per line: fewer than 100
        observations, the AR part of the mean not stationary, persistence
-       within 1e-6 of 1, *df* at its upper bound. Set under both
+       within 1e-6 of 1, *df* at its upper bound or a verified EGARCH
+       corner. Set under both
        ``on_error`` values; printed only under ``on_error="stop"``.
 
    * - result.converged
@@ -138,13 +143,19 @@
        coordinates (transformations of *omega*, the persistence, the shares of
        the ARCH and GARCH terms, the mean coefficients and *df*), not in the
        parameters as printed. It measures convergence; do not compare it with a
-       gradient in the printed parameters.
+       gradient in the printed parameters. At an EGARCH corner the norm
+       is recorded before the separate corner check.
 
    * - result.optimizer_path, result.termination_reason, result.raw_task
      - Strings and a scalar that record how the optimizer finished.
 
    * - result.warning_state
-     - String, ``"none"`` or an optimizer warning label.
+     - String, ``"none"`` or a warning label. For EGARCH,
+       ``"egarch_corner"`` marks a verified local maximum where a residual
+       crosses zero. With a constant mean, several equal returns can
+       share this corner. The warning gives their value and count.
+       ``"egarch_initial_variance_sensitive"`` marks a status 2 fit whose
+       variance forecast is sensitive to the starting variance.
 
    * - result.model, result.dist, result.mean_model
      - Strings, the fitted model, error distribution and mean.

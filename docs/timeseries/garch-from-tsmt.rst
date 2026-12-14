@@ -47,8 +47,8 @@ Procedures
    * - (none)
      - :func:`garchForecast`, :func:`garchDiagnostics`, :func:`garchResults`
 
-GARCH-in-mean, IGARCH, the skewed *t* distribution, GED errors and EGARCH
-are planned for a later 27.x release.
+GARCH-in-mean, IGARCH, the skewed *t* distribution, and GED errors
+are unavailable. Use ``garchFit(y, model="egarch")`` for EGARCH(1,1).
 
 Order arguments
 ---------------
@@ -63,7 +63,7 @@ The second argument is now always the GARCH order. A matrix there, as in the
 TSMT 4.1 call ``garchFit(y, x, p, q)``, is refused with a message that says
 to give the regressors as ``xreg=``.
 
-GJR in GAUSS 27 is fitted with ``garch=1, arch=1``.
+GJR and EGARCH are fitted with ``garch=1, arch=1``.
 
 Control structure
 -----------------

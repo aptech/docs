@@ -49,4 +49,5 @@
 
    * - fc.warning_message
      - String, empty or the warnings, one per line (AR part not stationary;
-       persistence within 1e-6 of 1). Warnings do not change *status*.
+       persistence within 1e-6 of 1 or a verified EGARCH corner).
+       Warnings do not change *status*.

@@ -3,7 +3,7 @@ garchFit
 
 Purpose
 -------
-Fit a GARCH(p,q) or GJR-GARCH(1,1) model of the conditional variance, with
+Fit a GARCH(p,q), GJR-GARCH(1,1) or EGARCH(1,1) model of the conditional variance, with
 normal or Student's *t* errors. The mean can be a constant, zero, or a
 regression on AR terms and other variables. Use :func:`garchForecast` to
 forecast the variance and the mean from the fit.
@@ -15,6 +15,7 @@ Format
               result = garchFit(y, garch=1, arch=1)
               result = garchFit(y, p, q)
               result = garchFit(y, model="gjr")
+              result = garchFit(y, model="egarch")
               result = garchFit(y, ar=1, xreg=X)
               result = garchFit(df, formula, ar=1)
               result = garchFit(y, ctl=ctl)
@@ -58,8 +59,9 @@ Format
    :param q: Optional, the ARCH order by position. Default = 1.
    :type q: positive integer scalar
 
-   :param model: Optional keyword, ``"garch"`` or ``"gjr"``. GJR adds a term
-                 for negative residuals; it is fitted with
+   :param model: Optional keyword, ``"garch"``, ``"gjr"`` or ``"egarch"``. GJR adds
+                 a term for negative residuals. EGARCH models the log
+                 variance. Both GJR and EGARCH require
                  ``garch=1, arch=1``. Default = ``"garch"``.
    :type model: string
 
@@ -97,11 +99,12 @@ Format
    :param presample_state: Optional keyword, pre-sample variance for
                            ``"fixed_presample_state"``, and the first
                            max(*garch*, *arch*) variances for
-                           ``"explicit_backcast_value"``. Must be positive.
-                           Default = 1.
+                           ``"explicit_backcast_value"``. For EGARCH give a finite
+                           log variance. For other models give a positive
+                           variance. Default = 1.
    :type presample_state: scalar
 
-   :param leverage_order: Optional keyword, 0 for GARCH and 1 for GJR. The
+   :param leverage_order: Optional keyword, 0 for GARCH and 1 for GJR or EGARCH. The
                           default, -1, follows *model*; any other value is
                           refused.
    :type leverage_order: scalar
@@ -150,6 +153,21 @@ GARCH models the variance of returns, or of another series whose level does
 not trend. For a trending series in levels the fit can stop at the persistence
 limit (persistence 1), below the best fit, with a warning.
 
+.. caution::
+
+   Check runs of zero returns before fitting EGARCH. A missing price
+   carried forward can look like an unchanged price. If missing returns
+   were filled with zeros, the fitted mean can be biased toward zero
+   even when the fit converges without a warning.
+
+   In a simulation with 2,000 observations, runs of zeros replaced
+   about 10% of daily returns. Among 1,194 series with a smooth EGARCH
+   fit and usable standard errors, nominal 95% robust intervals for
+   the mean of the recorded returns covered that mean in 81% of cases.
+   GJR-GARCH intervals covered it in 97% of the same cases. These rates
+   depend on how the zeros were generated. Check the original prices
+   and dates before interpreting the estimates.
+
 The mean equation is
 
 .. math::
@@ -187,6 +205,19 @@ GJR-GARCH(1,1) adds a term for negative residuals:
 of either sign, and the persistence :math:`\alpha + \gamma/2 + \beta` below
 1.
 
+EGARCH(1,1) models the log variance :math:`L_t = \log \sigma_t^2`.
+Let :math:`z_t = \varepsilon_t / \sigma_t` be the standardized shock.
+
+.. math::
+
+   L_{t+1} = \omega + \beta L_t + \alpha (|z_t| - E|z|) + \gamma z_t .
+
+The expected absolute shock uses the fitted distribution, including the
+estimated degrees of freedom for Student's *t*. A negative *gamma* means
+that a negative shock raises the next variance more than a positive shock
+of the same size. All four coefficients can have either sign. The fit
+keeps the persistence :math:`|\beta|` below one.
+
 The printed model name gives the GARCH order, the leverage order and the
 ARCH order: GARCH(1,0,1) is a GARCH(1,1) and GJR-GARCH(1,1,1) the GJR model.
 
@@ -220,23 +251,32 @@ over the rows the likelihood uses.
    proportional to :math:`0.94^j`. It is computed once, before the fit, and
    stays fixed. For GJR the pre-sample negative part is half of it.
 
+For EGARCH the default starts at pre-sample log variance :math:`\log v`
+and sets both shock terms to zero. Thus the first log variance is
+:math:`\omega + \beta \log v`. The exponential backcast uses the log
+of the weighted average in place of :math:`\log v`. With
+``"sample_variance"``, the first log variance is :math:`\log v` itself.
+
 Other rules:
 
 ``"unconditional_variance"``
    Every pre-sample variance and squared residual equals the unconditional
    variance :math:`\omega / (1 - \text{persistence})` at the current
-   parameters (GJR negative part half of it).
+   parameters (GJR negative part half of it). For EGARCH use the rule below.
+
+``"unconditional_log_variance"``
+   EGARCH only. The first log variance is :math:`\omega/(1-\beta)`.
 
 ``"explicit_backcast_value"``
    The first max(*garch*, *arch*) conditional variances are set to
    *presample_state*, and the recursion starts after them, as
-   ``"sample_variance"`` does with *v*. Requires a positive
-   *presample_state*.
+   ``"sample_variance"`` does with *v*. Give the first log variance for
+   EGARCH and a positive variance for GARCH or GJR.
 
 ``"fixed_presample_state"``
    The pre-sample residual is *presample_residual* and the pre-sample
    variance is *presample_state*. Requires a finite *presample_residual*
-   and a positive *presample_state*.
+   and a finite log variance for EGARCH or a positive variance for GARCH or GJR.
 
 The rules give slightly different estimates on the same data, because the
 first few variances differ. On the 1,974 daily DM/£ returns of the first
@@ -286,8 +326,16 @@ available. No covariance has a small-sample correction.
        as a warning, even when *quiet* is 1. If the covariance checks fail
        with *df* held fixed, the status is ``"failed"`` or ``"nonregular"``
        instead, and the fit is kept.
+   * - ``"egarch_corner_approximate"``
+     - GAUSS verified a local maximum at a corner. Standard
+       errors, p-values and confidence intervals are approximate.
+       Interpret statistical significance with caution. See
+       `A zero residual in EGARCH`_.
    * - ``"nonregular"``
-     - The fit is at or very near a bound: :math:`\omega`, an
+     - At an EGARCH corner, GAUSS withholds standard errors if the
+       two sides fail the covariance or agreement checks.
+       Zero values of the signed EGARCH coefficients are interior points.
+       For GARCH and GJR the fit can be at or very near a bound: :math:`\omega`, an
        :math:`\alpha_i` or a :math:`\beta_j` at 0, :math:`\alpha + \gamma`
        at 0 for GJR (or :math:`\gamma_i` at 0 at a lag without an
        :math:`\alpha_i`), the *t* degrees of freedom at 2.05 (or at 500 together
@@ -333,6 +381,46 @@ error, p-value or limits, and a warning is printed (``"df_upper_bound"``).
 At 500 together with other bounds, inference is ``"nonregular"`` and the
 message names the first other bound. At 2.05 it names the lower *df* bound.
 
+A zero residual in EGARCH
+-------------------------
+
+EGARCH uses the absolute size of the standardized residual. As a mean
+coefficient changes, one residual can cross zero and the likelihood can
+change slope abruptly. At this corner the usual gradient test can fail
+even at a local maximum.
+
+GAUSS refines the fit while holding that residual at zero. It checks
+the slope and curvature along this constraint and verifies that moving
+off it lowers the likelihood in both directions. It also checks
+sensitivity to the starting variance and requires that no parameter
+bound is active.
+
+With a constant mean, several identical returns can equal the fitted
+mean. Their residuals cross zero together, so GAUSS checks both sides
+of the same corner. The warning gives the repeated value and its count.
+This check applies only to exactly equal returns. With an autoregressive
+mean or regressors, GAUSS can verify only a single zero residual.
+
+If the fitted mean is zero, check the original prices and trading dates,
+including the first price after each run of zeros. Filling missing
+returns with zeros can pull the fitted mean to zero even when the fit
+converges. Keep genuine zero returns. If you find a processing error,
+correct the data and repeat the fit with the same settings.
+
+For a verified local maximum, *result.status* is 0,
+*result.warning_state* is ``"egarch_corner"`` and
+*result.warning_message* explains the corner. The reported optimizer
+gradient is from before the corner check. It need not be small.
+
+When standard errors are requested, GAUSS calculates them separately
+from each side of zero. Both covariance calculations must pass the
+numerical checks. For each coefficient and each method the two standard
+errors must differ by at most 1% of the smaller value. GAUSS reports the
+positive-residual side with *result.standard_error_status* set to
+``"egarch_corner_approximate"``. Agreement checks sensitivity to the
+choice of side. It does not guarantee the stated confidence level.
+If the checks fail, GAUSS keeps the fit and reports no standard errors.
+
 Sample size
 -----------
 
@@ -340,11 +428,10 @@ Sample size
 parameter (status 1). A fit on fewer than 100 observations is returned with a
 printed warning, even when *quiet* is 1; its status is not changed.
 
-Four warnings, for fewer than 100 observations, an AR part that is not
-stationary, persistence at 1 and *df* at its upper bound, are also kept, one
-per line, in *result.warning_message*. The two warnings that come with
-status 2, for a fit that did not converge and for omega at its lower bound,
-are kept in *result.status_message*. With ``on_error="return"`` none of these
+GAUSS stores warnings about small samples, a nonstationary AR mean,
+persistence at 1, *df* at its upper bound and verified EGARCH corners
+in *result.warning_message*, one per line. GAUSS stores the reason for
+status 2 in *result.status_message*. With ``on_error="return"`` none of these
 messages is printed on its own; read them there. The summary printed when
 *quiet* is 0 still shows its own warning lines.
 
@@ -441,6 +528,22 @@ returns have fat tails. Under *t* errors the fitted persistence is 1 to within
 estimates are the highest likelihood the fit finds in the stationary
 region, at its edge. The *df* p-value tests *df* = 0, which is outside the
 allowed range, so it is not a standard test (see `Remarks`_).
+
+EGARCH
+++++++
+
+Using the same DM/£ returns, fit a log variance model and forecast the
+variance for the next ten days.
+
+::
+
+    struct garchResult fit_e;
+    struct garchForecastResult fc_e;
+    fit_e = garchFit(dm, model="egarch");
+    fc_e = garchForecast(fit_e, 10);
+
+The estimate of *gamma1* is -0.03847. The one-day variance forecast is
+0.16767. With ``dist="t"``, use a horizon of one day.
 
 GJR-GARCH
 +++++++++
@@ -590,8 +693,7 @@ All three likelihoods cover the same 801 months. AIC prefers AR(2) and BIC
 prefers AR(1).
 
 ``model="gjr_garch"`` is accepted for ``"gjr"`` and ``dist="student_t"`` for
-``"t"``. EGARCH, skewed *t*, GED, GARCH-in-mean and IGARCH are planned for a
-later release; ``model="egarch"`` is refused with a message that says so.
+``"t"``. Skewed *t*, GED, GARCH-in-mean and IGARCH are unavailable.
 
 Runs of Unchanged Values
 ------------------------
@@ -672,6 +774,16 @@ By default a refusal ends the program with its message. With
        at the end depends on why the optimizer stopped. The message shown is
        from a run with ``dist="t"``, ``ctl.max_iters = 1`` and
        ``ctl.tol = 1e-14``.
+       For EGARCH, status 2 can also mean that a run that failed the
+       convergence checks reached a materially higher likelihood than
+       the best run that passed. If small changes to the first variance
+       grow along the fitted path and materially change the next variance
+       forecast, *result.warning_state* is
+       ``"egarch_initial_variance_sensitive"``. The message says
+       “Small changes to the initial variance change the forecast.
+       Try a longer series or a simpler volatility model. This fit has
+       no standard errors.” Other optimizer failures keep their usual
+       messages.
        Status 2 is also returned when the log-likelihood has no maximum
        because of runs of zero residuals (see `Runs of Unchanged Values`_);
        *result.warning_state* is then ``"omega_floor_no_maximum"``.
@@ -713,8 +825,7 @@ By default a refusal ends the program with its message. With
      - A model or setting not offered
      - ``garchFit: GJR fitting supports garch=1, arch=1, leverage_order=1.``,
        ``garchFit: model="garch" requires leverage_order=0.``,
-       ``garchFit: model="egarch" is planned for a later release. Use
-       model="garch" or model="gjr".``
+       ``garchFit: EGARCH supports garch=1, arch=1, leverage_order=1.``
    * - 18
      - *y* is constant, or with ``mean_model="zero_mean"`` every value has
        the same absolute value
@@ -723,7 +834,9 @@ By default a refusal ends the program with its message. With
        absolute value; there is no volatility to model.``
    * - 19
      - A mean term cannot be estimated: constant, zero in every row, or a
-       linear combination of the terms before it
+       linear combination of the terms before it. EGARCH also checks for
+       regressors whose level dwarfs their variation or which nearly duplicate
+       other mean terms. Center the regressors or remove a redundant term.
      - ``garchFit: regressor x1 is constant, so it duplicates the constant
        mean. Remove it or use mean_model="zero_mean".``,
        ``garchFit: regressor x1 is zero in every row the fit uses. Remove

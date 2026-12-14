@@ -4,7 +4,7 @@ garchForecast
 Purpose
 -------
 Forecast the conditional variance, the volatility and the mean of a fitted
-GARCH or GJR-GARCH model for the periods after the last observation.
+GARCH, GJR-GARCH or EGARCH model for the periods after the last observation.
 
 Format
 ------
@@ -72,6 +72,15 @@ forecast, because normal and *t* errors are symmetric, so the factor is
 :math:`\alpha + \gamma/2 + \beta`. Higher orders follow the same rule term
 by term.
 
+For normal EGARCH the variance forecast is the conditional mean of
+:math:`\exp(L_{T+j})`. It averages over future standardized shocks.
+Exponentiating the forecast of the log variance would generally give a
+smaller value. *fc.volatility* is the square root of *fc.variance*.
+
+Student's *t* EGARCH supports only the one-step forecast. At longer
+horizons the expected variance can be infinite, even when persistence
+is below one. Set ``h=1`` for this model.
+
 The mean forecast is :math:`\mu` plus the AR terms plus
 :math:`x_{T+j}'\delta`, with earlier forecasts in place of the values of *y*
 after T.
@@ -107,7 +116,7 @@ T+1, T+2, ...
 Warnings
 --------
 
-Two warnings are stored in *fc.warning_message*; neither changes
+GAUSS stores these warnings in *fc.warning_message* without changing
 *fc.status*:
 
 - The AR part of the mean is not stationary (largest modulus of the AR
@@ -117,6 +126,13 @@ Two warnings are stored in *fc.warning_message*; neither changes
 - The persistence is within 1e-6 of 1. The variance forecasts then approach
   their long-run level very slowly and depend strongly on the estimates.
   Printed unless *quiet* is 1 or ``on_error`` is ``"return"``.
+
+- An EGARCH fit reached a verified local maximum at a sharp corner of
+  the likelihood. The warning says whether the fitted coefficients have
+  approximate standard errors or none. If several returns equal the
+  fitted constant mean, it gives their value and count. The warning
+  leaves the forecast values unchanged.
+  Printed even when *quiet* is 1 unless ``on_error="return"``.
 
 A forecast from a fit that did not converge (status 2) is computed from its
 estimates, with *fc.status* = 2. With ``on_error="stop"`` a warning is
@@ -260,8 +276,6 @@ Remarks
 The forecasts use the estimates as if they were the true parameters; they do
 not include the uncertainty of the estimates.
 
-EGARCH, and so EGARCH forecasts, are planned for a later release.
-
 Refusals and Messages
 ---------------------
 
@@ -310,7 +324,9 @@ By default a refusal ends the program with its message. With
        the fit; fit the model again.``
    * - 11
      - The parameters are outside the range forecasts need (for example after
-       editing the result), or a forecast overflows. A fitted *gamma* may be
+       editing the result), or a forecast overflows. EGARCH requires a
+       finite initial log variance and absolute *beta* below one.
+       For GJR a fitted *gamma* may be
        negative: forecasts need *alpha* >= 0 and *alpha* + *gamma* >= 0 at
        each lag, with *alpha* = 0 at a lag that has only *gamma*.
      - ``garchForecast: the fitted parameters or start-up values are outside
@@ -320,9 +336,12 @@ By default a refusal ends the program with its message. With
        of freedom above 2, and the start-up values finite.`` An overflow names
        the output, for example ``garchForecast: the variance forecast
        overflows (is not finite) within the h periods: ...``
-   * - 17, 21
-     - A model not offered
-     - ``garchForecast: EGARCH forecasts are planned for a later release.``
+   * - 17
+     - Unsupported orders or start-up rule
+     - ``garchForecast: use unconditional_log_variance for EGARCH.``
+   * - 21
+     - More than one period with Student's *t* EGARCH
+     - ``garchForecast: Student-t EGARCH supports h=1 only. Expected variance can be infinite at longer horizons.``
    * - 5, 12, -1
      - Internal errors
      - ``garchForecast: internal error in the numerical library.`` and

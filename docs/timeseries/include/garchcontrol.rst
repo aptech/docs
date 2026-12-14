@@ -8,7 +8,7 @@
      - Scalar, ARCH order: the number of lagged squared residuals (*alpha* terms). Default = 1.
 
    * - ctl.model
-     - String, ``"garch"`` or ``"gjr"``. Default = ``"garch"``.
+     - String, ``"garch"``, ``"gjr"`` or ``"egarch"``. Default = ``"garch"``.
 
    * - ctl.dist
      - String, error distribution: ``"normal"`` or ``"t"``. Default = ``"normal"``.
@@ -23,7 +23,7 @@
      - NxK matrix, regressors in the mean. Default = none (empty).
 
    * - ctl.leverage_order
-     - Scalar, -1 to follow *ctl.model* (0 for GARCH, 1 for GJR). Default = -1.
+     - Scalar, -1 to follow *ctl.model* (0 for GARCH, 1 for GJR or EGARCH). Default = -1.
 
    * - ctl.init_policy
      - String, start-up rule. Default = ``"default"``, which is
@@ -35,7 +35,7 @@
    * - ctl.presample_state
      - Scalar, pre-sample variance for ``"fixed_presample_state"``, and the
        first max(*garch*, *arch*) variances for ``"explicit_backcast_value"``.
-       Default = 1.
+       For EGARCH supply a log variance. Default = 1.
 
    * - ctl.max_iters
      - Scalar, iteration limit of the optimizer's main run from each

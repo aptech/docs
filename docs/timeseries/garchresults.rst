@@ -3,7 +3,7 @@ garchResults
 
 Purpose
 -------
-Print the summary of a fitted GARCH or GJR-GARCH model again.
+Print the summary of a fitted GARCH, GJR-GARCH or EGARCH model again.
 
 Format
 ------
@@ -72,7 +72,7 @@ The summary is the one :func:`garchFit` prints when *quiet* is 0. Its lines:
      - Contents
    * - Model
      - The model with its GARCH, leverage and ARCH orders: GARCH(1,0,1) is a
-       GARCH(1,1), GJR-GARCH(1,1,1) the GJR model.
+       GARCH(1,1), GJR-GARCH(1,1,1) the GJR model and EGARCH(1,1,1) the log variance model.
    * - Mean model, Mean terms
      - ``constant_mean`` or ``zero_mean``; with AR terms or regressors, how
        many of each.
@@ -98,7 +98,7 @@ The summary is the one :func:`garchFit` prints when *quiet* is 0. Its lines:
      - How the optimizer finished, the work it did, and the gradient norm
        it reached against the tolerance requested (*ctl.tol*).
    * - Persistence
-     - *alpha* + *beta* (plus *gamma*/2 for GJR), ``admissible`` below 1 or
+     - *alpha* + *beta* (plus *gamma*/2 for GJR), or absolute *beta* for EGARCH, ``admissible`` below 1 or
        ``boundary`` within 1e-6 of 1.
 
 A fit that did not converge (status 2) ends with a warning that the
