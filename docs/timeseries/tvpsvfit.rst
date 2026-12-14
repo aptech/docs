@@ -108,6 +108,15 @@ different things, so values from the two settings are not comparable.
 :func:`tvpSvForecast` redraws explosive future coefficient paths only for a
 fit with *stable* = 1 (Cogley, Morozov and Sargent 2005).
 
+**Exact zeros without a constant.** With *const* = 0 the fit stops when, at a
+fit date, the first variable and all lags of every variable are exactly zero.
+For one series this is *p* + 1 zeros in a row, which can happen in a series
+such as policy rate changes. The model then fits that date perfectly, so its
+volatility cannot be estimated. Use *const* = 1 (the default), or set
+the keywords *exact_volatility_correction* = 0 and a *volatility_offset* small
+next to the squared data: 0.001 suits data in percent and is too large for
+growth rates in decimals.
+
 **kappa_acceptance** gives the Metropolis acceptance rates of the scale
 steps used by ``prior="estimated"``. Under the default fixed prior no scale
 is sampled and every rate is missing.
