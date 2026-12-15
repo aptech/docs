@@ -27,7 +27,7 @@ filter, spectral analysis, unit roots, cointegration, and regime switching.
      - Fit ARIMA to Nile river data. Compare auto-selected vs fixed order.
    * - 5
      - Maximum likelihood estimation
-     - :func:`arimaFit` (``ctl.method="ml"``)
+     - :func:`arimaFit` (``method="ml"``)
      - Compare CSS vs ML estimation on AirPassengers. Examine log-likelihood surface.
    * - 11
      - Vector autoregressions

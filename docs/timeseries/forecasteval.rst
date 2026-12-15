@@ -511,7 +511,7 @@ and constant, a VAR's trend and residual covariance choice, a BVAR's
 prior settings, and a VECM's rank, deterministic case and seasonal frequency
 are kept, and the model is refitted on its own
 variables at every start date. These are not re-chosen at each start date.
-Models with user regressors in *xreg* or ``ctl.xreg`` are not supported yet.
+Models with user regressors (*xreg*) are not supported yet.
 
 **Avoiding look-ahead.** Each refit uses observations only up to its start
 date. Automatic ARIMA and ETS searches and the BIC lag choice run on that

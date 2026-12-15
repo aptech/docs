@@ -10,6 +10,7 @@ Format
 
 .. function:: result = autoArima(y)
               result = autoArima(y, period)
+              result = autoArima(y, 12, max_p=3, max_q=3, ic="bic")
               result = autoArima(y, period=12, ctl=ctl)
               result = autoArima(y, xreg=X, xreg_names=names)
 
@@ -33,8 +34,9 @@ Format
    :type xreg_names: Mx1 string array
 
    :param ctl: Optional :class:`arimaControl` structure containing search and
-               estimation settings. Create one with
-               :func:`arimaControlCreate`.
+               estimation settings. A keyword given in the same call overrides
+               the member of the same name, and *ctl* itself is not changed.
+               Create one with :func:`arimaControlCreate`.
 
        .. include:: include/arimacontrol.rst
 
@@ -51,6 +53,45 @@ Format
    :param quiet: Optional output control. Set to 1 to suppress the summary.
                  If omitted, *ctl.quiet* is used.
    :type quiet: scalar
+
+   :param max_p: Optional keyword, largest AR order searched. Default = 5.
+   :type max_p: nonnegative integer scalar
+
+   :param max_q: Optional keyword, largest MA order searched. Default = 5.
+   :type max_q: nonnegative integer scalar
+
+   :param max_d: Optional keyword, largest regular differencing order. Default = 2.
+   :type max_d: nonnegative integer scalar
+
+   :param max_sp: Optional keyword, largest seasonal AR order searched. Default = 2.
+   :type max_sp: nonnegative integer scalar
+
+   :param max_sq: Optional keyword, largest seasonal MA order searched. Default = 2.
+   :type max_sq: nonnegative integer scalar
+
+   :param max_sd: Optional keyword, largest seasonal differencing order. Default = 1.
+   :type max_sd: nonnegative integer scalar
+
+   :param max_order: Optional keyword, largest total order p + q + sp + sq. The stepwise search tries nothing larger after its fixed starting models, which can themselves be larger (see Model Search); with ``stepwise=0`` no model exceeds it. Default = 5.
+   :type max_order: nonnegative integer scalar
+
+   :param ic: Optional keyword, the criterion that ranks the models: ``"aicc"``, ``"aic"`` or ``"bic"``. Default = ``"aicc"``.
+   :type ic: string
+
+   :param stepwise: Optional keyword, 1 for the stepwise search, 0 to compare every model within the limits (slower). Default = 1.
+   :type stepwise: scalar
+
+   :param method: Optional keyword, ``"css-ml"`` (conditional sum of squares for starting values, then maximum likelihood) or ``"ml"``. Default = ``"css-ml"``.
+   :type method: string
+
+   :param max_iters: Optional keyword, maximum optimizer iterations. Default = 1000.
+   :type max_iters: scalar
+
+   :param tol: Optional keyword, convergence tolerance. Default = 1e-8.
+   :type tol: scalar
+
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the fit is refused; ``"return"`` returns the result with *result.status* and *result.status_message* set and prints no message. Default = ``"stop"``.
+   :type on_error: string
 
    :return result: An :class:`arimaResult` structure containing:
 
@@ -79,26 +120,30 @@ The search uses these stages:
    by STL, and the strength is :math:`\max(0, 1 - \mathrm{Var}(R) /
    \mathrm{Var}(S + R))` for seasonal part :math:`S` and remainder
    :math:`R`. A seasonal difference is taken when the strength exceeds
-   0.64, up to ``ctl.max_sd`` times.
+   0.64, up to *max_sd* times.
 2. KPSS tests at the 5% level select the regular differencing order
    :math:`d`: the series (after any seasonal differencing) is differenced
-   until the test no longer rejects stationarity, up to ``ctl.max_d`` times.
-3. Candidate AR and MA orders are searched within the bounds in *ctl*. A
+   until the test no longer rejects stationarity, up to *max_d* times.
+3. Candidate AR and MA orders are searched within their limits. A
    mean or drift is considered only when the model has at most one
    difference in total.
-4. The model minimizing ``ctl.ic`` is returned. AICc is the default.
+4. The model minimizing *ic* is returned. AICc is the default.
 
 The default stepwise search is faster than exhaustive enumeration, but it can
-miss the model with the best ``ctl.ic``: it moves from model to neighboring
+miss the model with the best *ic*: it moves from model to neighboring
 model while the criterion improves and stops when no neighbor improves it.
-On the packaged synthetic series ``airline_passengers.csv`` with period 12 it
+On the packaged synthetic series ``airline_passengers_sim.csv`` with period 12 it
 stops at (1,0,0)(1,1,0)[12] with drift, AICc 997.87, although
-(1,0,1)(2,1,0)[12] with drift has AICc 989.91. Set ``ctl.stepwise = 0`` to
-evaluate every candidate within the order limits ``ctl.max_p``, ``ctl.max_q``,
-``ctl.max_sp``, ``ctl.max_sq`` and ``ctl.max_order``; that search finds 989.91
+(1,0,1)(2,1,0)[12] with drift has AICc 989.91. Use ``stepwise=0`` to
+evaluate every candidate within the order limits *max_p*, *max_q*,
+*max_sp*, *max_sq* and *max_order*; that search finds 989.91
 on this series.
-The stepwise search also skips candidates with :math:`p+q+P+Q` above
-``ctl.max_order``.
+The stepwise search starts from a few fixed models, the largest with
+:math:`p=q=2` and :math:`P=Q=1` (each at most its own limit; :math:`p=q=1`
+and :math:`P=Q=0` with fewer than 30 observations, or fewer than three full
+periods in a seasonal search), whatever *max_order* is, and after that skips candidates with :math:`p+q+P+Q` above
+*max_order*. So the selected model can exceed a small *max_order*; use
+``stepwise=0`` for a strict limit.
 
 On longer series (more than 150 observations) and in seasonal searches, the
 candidates are usually ranked by a faster approximate score (a conditional
@@ -183,7 +228,7 @@ is nothing to estimate.`` for ``exp(0.1*seqa(1, 1, 40))``. The choice of
 also stops when a *lambda* makes the series a straight line that the
 selected differencing keeps, for example ``autoArima: with lambda 0 the series
 is a straight line, so the automatic lambda choice is undefined; give a fixed
-lambda.`` for the same series with ``ctl.max_d = 0``.
+lambda.`` for the same series with ``max_d=0``.
 
 **Short series.** At least 3 observations are required.
 
@@ -191,32 +236,28 @@ lambda.`` for the same series with ``ctl.max_d = 0``.
 search with a message that names the column and its type.
 
 By default these conditions end the program with the message. With
-``ctl.on_error = "return"``, :func:`autoArima` instead returns a result whose
+``on_error="return"``, :func:`autoArima` instead returns a result whose
 *status* is nonzero and whose *status_message* holds the same text, so a loop
 over many series can record the failure and continue::
 
-    ctl = arimaControlCreate();
-    ctl.on_error = "return";
-    ctl.quiet = 1;
-
-    result = autoArima(y, ctl=ctl);
+    result = autoArima(y, quiet=1, on_error="return");
     if result.status /= 0 and result.status /= 2;
         print result.status_message;
     endif;
 
 A *status* of 2 means that a model was returned but the optimizer did not
 converge; the warning is then in *status_message* and, with
-``ctl.on_error = "return"``, is not printed. Invalid settings, such as a
-negative ``ctl.max_p`` or an unknown ``ctl.ic``, are refused in the same way
-(status 7). Only a *ctl* that is not an :class:`arimaControl` structure, or a
-``ctl.on_error`` other than ``"stop"`` or ``"return"``, always ends the
+``on_error="return"``, is not printed. Invalid settings, such as a
+negative *max_p* or an unknown *ic*, are refused in the same way
+(status 7). A *ctl* that is not an :class:`arimaControl` structure, or an
+*on_error* other than ``"stop"`` or ``"return"``, always ends the
 program.
 
 Controls, Results and Reproducibility
 -------------------------------------
 
-Explicit *lambda* and *quiet* keywords override their *ctl* members; omitted
-keywords inherit the control values. Automatic selection requires
+A keyword that is given overrides the *ctl* member of the same name; omitted
+keywords use the control values. Automatic selection requires
 ``ctl.include="auto"``. The default search uses AICc, stepwise search,
 maximum p/q of 5, d of 2, seasonal P/Q of 2, seasonal D of 1, and
 ``max_order=5``. The default method is CSS-ML, transformation is off,
@@ -244,7 +285,7 @@ historical AirPassengers dataset is ``airpassengers.csv``, column ``value``.
     new;
     library timeseries;
 
-    y = loadd(getGAUSSHome("pkgs/timeseries/examples/data/airline_passengers.csv"),
+    y = loadd(getGAUSSHome("pkgs/timeseries/examples/data/airline_passengers_sim.csv"),
         "passengers");
 
     // Search seasonal models with period 12.
@@ -263,11 +304,7 @@ Use BIC or Exhaustive Search
 
 ::
 
-    ctl = arimaControlCreate();
-    ctl.ic = "bic";
-    ctl.stepwise = 0;
-
-    result = autoArima(y, period=12, ctl=ctl);
+    result = autoArima(y, 12, ic="bic", stepwise=0);
 
 Automatic ARIMAX
 ++++++++++++++++
@@ -292,7 +329,7 @@ Automatic selection determines the appropriate mean or drift for each
 candidate. Consequently, *ctl.include* must remain ``"auto"`` for this
 function. The constant is labeled ``"Mean"`` in *result.coefficient_names* when the
 selected model has no differencing and ``"Drift"`` when it has any, ordinary
-or seasonal. The estimation methods accepted by *ctl.method* are ``"css-ml"``
+or seasonal. The estimation methods accepted by *method* are ``"css-ml"``
 and ``"ml"``; matching is case-insensitive.
 
 Standard errors are computed for the returned model from the observed

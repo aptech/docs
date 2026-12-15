@@ -17,10 +17,8 @@ Quick Example
     fname = getGAUSSHome("pkgs/timeseries/examples/data/usaccdeaths.csv");
     y = loadd(fname);
 
-    ctl = etsControlCreate();
-    ctl.period = 12;
-
-    result = autoEts(y, ctl);
+    // Monthly data: period 12.
+    result = autoEts(y, 12);
     fc = etsForecast(result, 24);
 
 Step 1: Fit A Non-Seasonal ETS Model
@@ -55,10 +53,8 @@ For monthly or quarterly data, specify the seasonal period:
     fname = getGAUSSHome("pkgs/timeseries/examples/data/usaccdeaths.csv");
     y = loadd(fname);
 
-    ctl = etsControlCreate();
-    ctl.period = 12;
-
-    result = autoEts(y, ctl);
+    // Monthly data: period 12.
+    result = autoEts(y, 12);
     print "Selected model:" result.model;
 
 The model label is ``ETS(error, trend, season)`` without commas. For example,
@@ -72,13 +68,15 @@ Use :func:`etsFit` when you want to choose the model components yourself:
 
 ::
 
-    ctl = etsControlCreate();
-    ctl.error = 0;     // 0=additive, 1=multiplicative
-    ctl.trend = 2;     // 0=none, 1=additive, 2=damped
-    ctl.season = 0;    // 0=none, 1=additive, 2=multiplicative
-    ctl.period = 1;
+    // Additive error, damped additive trend, no season.
+    fixed_result = etsFit(y, model="AAdN");
 
-    fixed_result = etsFit(y, ctl);
+Write ``Z`` for a part the search should choose. The parts you give are kept:
+
+::
+
+    // No season; choose the error and the trend.
+    result = etsFit(y, model="ZZN");
 
 Step 3: Forecast
 ----------------

@@ -10,7 +10,7 @@ Format
 
 .. function:: test = vecmAlphaTest(vr, var_idx, quiet=0)
 
-   :param vr: an instance of a :class:`vecmResult` structure returned by :func:`vecmFit` or :func:`vecmAuto`, fit without user regressors in ``ctl.xreg`` and with rank at most M-1.
+   :param vr: an instance of a :class:`vecmResult` structure returned by :func:`vecmFit` or :func:`vecmAuto`, fit without user regressors (*xreg*) and with rank at most M-1.
    :type vr: struct
 
    :param var_idx: nonempty row or column vector of distinct whole-number indices in 1 to M, in the order of the series columns of *y*. A scalar tests one series. Empty, duplicate, fractional and out-of-range entries are refused. For *k* indices, require ``k <= M-r``.
@@ -115,7 +115,7 @@ seasonal columns are included in both the unrestricted and restricted
 estimation. Their coefficients are unrestricted; the hypothesis still
 applies only to the selected rows of the adjustment matrix.
 
-Fits with user regressors in ``ctl.xreg`` are not supported, including fits
+Fits with user regressors (*xreg*) are not supported, including fits
 that also contain seasonal dummies.
 
 References

@@ -113,16 +113,17 @@
      - Scalar, 0 when a model was fitted and the optimizer converged, 2 when
        a model was fitted but the optimizer did not converge
        (*result.converged* is 0). Any other value means that no model was
-       fitted; it can be seen only with ``ctl.on_error = "return"``, because
+       fitted; it can be seen only with ``on_error="return"``, because
        the default is to stop with the message.
 
        === ==============================================================
-       1   *y* is too short for the model (:func:`etsFit`).
+       1   *y* is too short for the model, or for every model that keeps
+           the parts given.
        2   The optimizer did not converge; the estimates are returned.
-       3   No model was found for the requested error type (:func:`autoEts`).
-       4   *y* has a zero or negative value, and a named model has a
-           multiplicative error or season (:func:`etsFit`) or the search
-           is limited to ``ctl.error`` = 1.
+       3   The search has no model with the parts given, such as
+           ``model="AZM"``.
+       4   *y* has a zero or negative value, and *model* gives a
+           multiplicative error or season.
        5   Internal error.
        6   *y* has a missing or infinite value.
        7   *y* has more than one series or is a string or category
@@ -135,6 +136,5 @@
 
    * - result.warning_message
      - String, empty or the warning that *y* has too few observations to
-       compare models (:func:`autoEts`, and :func:`etsFit` with no model
-       given). Set under both ``ctl.on_error`` values; printed only under
-       ``ctl.on_error = "stop"``. It does not change *result.status*.
+       compare models. Set under both *on_error* values; printed only under
+       ``on_error="stop"``. It does not change *result.status*.

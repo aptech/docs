@@ -20,7 +20,7 @@
      - Scalar, maximum seasonal differencing order. Default = 1.
 
    * - ctl.max_order
-     - Scalar, maximum total candidate order (p+q+P+Q). Default = 5.
+     - Scalar, maximum total candidate order (p+q+P+Q). The fixed starting models of the stepwise search can exceed it. Default = 5.
 
    * - ctl.ic
      - String, information criterion for :func:`autoArima`.
@@ -87,10 +87,10 @@
        ============ =====================================================================
 
    * - ctl.max_iters
-     - Scalar, maximum optimizer iterations. Default = 1000.
+     - Scalar, maximum optimizer iterations, a whole number of at least 1. Default = 1000.
 
    * - ctl.tol
-     - Scalar, convergence tolerance. Default = 1e-8.
+     - Scalar, convergence tolerance, a number above 0. Default = 1e-8.
 
    * - ctl.lambda
      - Scalar, Box-Cox transformation setting. ``-999`` disables the

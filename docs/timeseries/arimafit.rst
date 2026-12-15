@@ -14,6 +14,7 @@ Format
               result = arimaFit(y, p, d, q)
               result = arimaFit(y, p, d, q, sp, sd, sq, period)
               result = arimaFit(y, p=1, d=1, q=1)
+              result = arimaFit(y, 1, 1, 1, include="drift", method="ml")
               result = arimaFit(y, xreg=X, ctl=ctl)
 
    :param y: time series data. In a dataframe, the series must be a number
@@ -54,7 +55,9 @@ Format
                       generated as ``"X1"``, ``"X2"``, and so on.
    :type xreg_names: Mx1 string array
 
-   :param ctl: Optional :class:`arimaControl` structure. Create one with
+   :param ctl: Optional :class:`arimaControl` structure. A keyword given in
+               the same call overrides the member of the same name, and *ctl*
+               itself is not changed. Create one with
                :func:`arimaControlCreate`. Search-related members are ignored
                because :func:`arimaFit` always fits the supplied orders.
 
@@ -73,6 +76,21 @@ Format
    :param quiet: Optional output control. Set to 1 to suppress the summary.
                  If omitted, *ctl.quiet* is used.
    :type quiet: scalar
+
+   :param method: Optional keyword, ``"css-ml"`` (conditional sum of squares for starting values, then maximum likelihood) or ``"ml"``. Default = ``"css-ml"``.
+   :type method: string
+
+   :param include: Optional keyword, the constant: ``"auto"`` (a mean when there is no differencing), ``"mean"``, ``"drift"`` or ``"none"``. Default = ``"auto"``.
+   :type include: string
+
+   :param max_iters: Optional keyword, maximum optimizer iterations. Default = 1000.
+   :type max_iters: scalar
+
+   :param tol: Optional keyword, convergence tolerance. Default = 1e-8.
+   :type tol: scalar
+
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the fit is refused; ``"return"`` returns the result with *result.status* and *result.status_message* set and prints no message. Default = ``"stop"``.
+   :type on_error: string
 
    :return result: An :class:`arimaResult` structure containing:
 
@@ -111,19 +129,18 @@ including the former ``-1`` auto-selection sentinel, are rejected. Call
 Controls and Returned Settings
 ------------------------------
 
-Explicit *lambda* and *quiet* keywords override the corresponding *ctl*
-members. Omitting either keyword uses its control value. *ctl.method* and
-*ctl.include* govern estimation; fixed orders come from the call, and search
-bounds in *ctl* do not change those orders.
+A keyword that is given overrides the *ctl* member of the same name; an
+omitted keyword uses the control value. The orders come from the call, and
+search bounds in *ctl* do not change them.
 
 In a model without differencing, the constant is a **mean**: the level the
 series varies around, not the intercept of the AR equation. In a model with
 any differencing, ordinary or seasonal, the constant is a **drift**: the
 slope per observation of a linear trend in the series. The coefficient table
 labels it ``"Mean"`` or ``"Drift"`` accordingly. With
-``ctl.include="auto"``, fixed fits include a mean when there is no ordinary
-or seasonal differencing and no constant otherwise. Set
-``ctl.include="drift"`` to add a drift to a differenced model. Keep the
+``include="auto"``, the default, fixed fits include a mean when there is no ordinary
+or seasonal differencing and no constant otherwise. Use
+``include="drift"`` to add a drift to a differenced model. Keep the
 complete result for forecasting rather than rebuilding its stored intercept
 from the printed coefficient table.
 
@@ -189,7 +206,7 @@ Algorithm
 
 The default ``"css-ml"`` method obtains starting values by conditional sum of
 squares and refines them by maximizing the Gaussian state-space likelihood with
-a Kalman filter. Set ``ctl.method = "ml"`` for direct maximum-likelihood
+a Kalman filter. Use ``method="ml"`` for direct maximum-likelihood
 estimation. Method names are case-insensitive; the accepted values are
 ``"css-ml"`` and ``"ml"``.
 
@@ -238,7 +255,7 @@ synthetic series. The historical dataset is separately packaged as
     new;
     library timeseries;
 
-    y = loadd(getGAUSSHome("pkgs/timeseries/examples/data/airline_passengers.csv"),
+    y = loadd(getGAUSSHome("pkgs/timeseries/examples/data/airline_passengers_sim.csv"),
         "passengers");
 
     result = arimaFit(y, 0, 1, 1, 0, 1, 1, 12);
@@ -275,9 +292,9 @@ conditional forecasts.
 Remarks
 -------
 
-With the default ``ctl.include = "auto"``, a mean is included only when both
+With the default ``include="auto"``, a mean is included only when both
 ``d=0`` and ``sd=0``. Any differencing suppresses the deterministic term by
-default. Set *ctl.include* to ``"mean"``, ``"drift"``, or ``"none"`` to
+default. Set *include* to ``"mean"``, ``"drift"``, or ``"none"`` to
 override that fixed-model choice. ``"mean"`` and ``"drift"`` both include
 the constant; it is labeled ``"Mean"`` when the model has no differencing
 and ``"Drift"`` when it has any, ordinary or seasonal. A model that takes two
@@ -411,11 +428,11 @@ Refusals and Messages
    * - Another fixed *lambda* that the series does not allow
      - ``arimaFit: the requested Box-Cox transformation is invalid for this
        series.``
-   * - ``ctl.include`` set to ``"mean"`` or ``"drift"`` in a model with two
+   * - *include* set to ``"mean"`` or ``"drift"`` in a model with two
        or more differences
      - ``arimaFit: a constant cannot be estimated when the model takes two or
-       more differences (ordinary plus seasonal; d=2, D=0). Set ctl.include =
-       "none" or "auto".``
+       more differences (ordinary plus seasonal; d=2, D=0). Use
+       include="none" or "auto".``
    * - A column of *xreg* whose coefficient cannot be estimated: on the rows
        where *y* is observed it is zero, is removed by the model's
        differencing, or repeats the constant or earlier columns
@@ -485,28 +502,24 @@ If the optimizer stops without converging, the result is returned with
 ``result.converged = 0`` and ``result.status = 2``, and the warning
 ``arimaFit: Warning: optimizer did not converge. Results may be unreliable.``
 is printed and kept in ``result.status_message``. With
-``ctl.on_error = "return"`` the warning is not printed.
+``on_error="return"`` the warning is not printed.
 
-By default a refusal ends the program. With ``ctl.on_error = "return"``,
+By default a refusal ends the program. With ``on_error="return"``,
 :func:`arimaFit` instead returns a result whose *status* is nonzero and whose
 *status_message* holds the message, so that a loop over many series can
 record the failure and continue:
 
 ::
 
-    ctl = arimaControlCreate();
-    ctl.on_error = "return";
-    ctl.quiet = 1;
-
-    result = arimaFit(y, 1, 1, 1, ctl=ctl);
+    result = arimaFit(y, 1, 1, 1, quiet=1, on_error="return");
     if result.status /= 0 and result.status /= 2;
         print result.status_message;
     endif;
 
 A *status* of 0 means that the model was fitted, and 2 that it was fitted
 but the optimizer did not converge. Invalid arguments are refused in the same
-way: with ``ctl.on_error = "return"`` a negative order, an unknown
-``ctl.method`` or an *xreg* with the wrong number of rows returns status 7, an
+way: with ``on_error="return"`` a negative order, an unknown
+*method* or an *xreg* with the wrong number of rows returns status 7, an
 *xreg* with a missing value status 6, a series too short for the model
 status 1, and a log or Box-Cox transformation of data that are not positive
 status 8.
@@ -517,15 +530,14 @@ and ``period=4``, a series without fourth-quarter observations can still
 provide forecasts for the other quarters. :func:`arimaForecast` returns
 missing values for the fourth quarters and records a warning.
 
-Only a *ctl* that is not an :class:`arimaControl` structure, or a
-``ctl.on_error`` other than ``"stop"`` or ``"return"``, always ends the
-program, because *ctl* is what carries ``on_error``.
+A *ctl* that is not an :class:`arimaControl` structure, or an
+*on_error* other than ``"stop"`` or ``"return"``, always ends the program.
 
 Troubleshooting
 ---------------
 
-If the optimizer does not converge, increase *ctl.max_iters*, try
-``ctl.method = "ml"``, or fit a more parsimonious order. Near-unit-root AR or MA
+If the optimizer does not converge, increase *max_iters*, try
+``method="ml"``, or fit a more parsimonious order. Near-unit-root AR or MA
 coefficients often indicate over-differencing or an unnecessarily complex
 specification.
 

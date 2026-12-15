@@ -26,17 +26,19 @@ Examples
 
     ctl = etsControlCreate();
     ctl.period = 12;
-    ctl.error = 0;      // additive error
-    ctl.trend = 2;      // damped trend
-    ctl.season = 1;     // additive seasonality
+    ctl.model = "AAdA";     // additive error, damped trend, additive season
+    ctl.max_iters = 5000;
+
+    y = loadd(getGAUSSHome("pkgs/timeseries/examples/data/usaccdeaths.csv"));
+    result = etsFit(y, ctl=ctl);
 
 Remarks
 -------
 
--1, the default, in either ``ctl.trend`` or ``ctl.season`` hands the whole
-choice of model to :func:`autoEts`. For a fixed model set both to a value of 0
-or more. Use :func:`etsFit` with this structure for a fixed model, or call
-:func:`autoEts` directly for automatic model selection.
+Each member except *optimizer_scale_policy* is also a keyword of
+:func:`etsFit` and :func:`autoEts`, so most programs do not need this
+structure. It is useful when many calls share the same settings. A keyword
+given together with *ctl* overrides the member for that call.
 
 Library
 -------

@@ -3,29 +3,55 @@ etsFit
 
 Purpose
 -------
-Fit an ETS model to a univariate time series.
+Fit an ETS (exponential smoothing) model to a univariate time series. The parts of the model that are not given are chosen by AICc.
 
 Format
 ------
 
 .. function:: result = etsFit(y)
-              result = etsFit(y, ctl)
-              result = etsFit(y, period=12)
+              result = etsFit(y, 12)
+              result = etsFit(y, 12, model="ZZM")
+              result = etsFit(y, model="AAdN")
+              result = etsFit(y, ctl=ctl)
 
    :param y: one time series with no missing values.
    :type y: Nx1 vector, or a dataframe with a date column and one series
 
-   :param ctl: Optional input, an instance of an :class:`etsControl` structure. Anything else, such as a number, stops the program with a message; give the seasonal period as ``period=``. An instance is initialized by calling :func:`etsControlCreate` and the following members can be set:
+   :param period: Optional input, the seasonal period, such as 12 for monthly data or 4 for quarterly data. Default = 1, no season. A model with a season needs a period from 2 to 24.
+   :type period: scalar
+
+   :param model: Optional keyword, the error, the trend and the season of the model, in that order. Default = ``"ZZZ"``.
+
+       ======== =================================================================
+       Error    ``A`` additive, ``M`` multiplicative.
+       Trend    ``N`` none, ``A`` additive, ``Ad`` damped additive.
+       Season   ``N`` none, ``A`` additive, ``M`` multiplicative.
+       ======== =================================================================
+
+       A ``Z`` in any place lets the search choose that part. The parts that
+       are given are kept: ``"AAdN"`` fits exactly that model, and ``"ZZN"``
+       chooses among the models with no season. Upper and lower case are the
+       same.
+
+   :type model: string
+
+   :param ctl: Optional keyword, an instance of an :class:`etsControl` structure, for settings used in many calls. A keyword given in the same call overrides the member of the same name, and *ctl* itself is not changed. An instance is initialized by calling :func:`etsControlCreate` and the following members can be set:
 
        .. include:: include/etscontrol.rst
 
    :type ctl: struct
 
-   :param period: Optional keyword, seasonal period. Overrides ``ctl.period`` when supplied.
-   :type period: scalar
-
-   :param quiet: Optional keyword, set to 1 to suppress printed output. Overrides ``ctl.quiet``.
+   :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.
    :type quiet: scalar
+
+   :param max_iters: Optional keyword, maximum iterations of each optimizer run. Default = 2000.
+   :type max_iters: scalar
+
+   :param tol: Optional keyword, relative convergence tolerance. Default = 1e-8.
+   :type tol: scalar
+
+   :param on_error: Optional keyword, ``"stop"`` ends the program when the fit is refused; ``"return"`` returns the result with *result.status* and *result.status_message* set and prints no message. Default = ``"stop"``.
+   :type on_error: string
 
    :return result: An instance of an :class:`etsResult` structure containing:
 
@@ -36,26 +62,8 @@ Format
 Examples
 --------
 
-Fixed ETS Specification
-+++++++++++++++++++++++
-
-::
-
-    new;
-    library timeseries;
-
-    fname = getGAUSSHome("pkgs/timeseries/examples/data/nile.csv");
-    y = loadd(fname);
-
-    ctl = etsControlCreate();
-    ctl.error = 0;
-    ctl.trend = 1;
-    ctl.season = 0;
-
-    result = etsFit(y, ctl);
-
-Seasonal ETS
-++++++++++++
+Let the search choose
++++++++++++++++++++++
 
 ::
 
@@ -65,23 +73,47 @@ Seasonal ETS
     fname = getGAUSSHome("pkgs/timeseries/examples/data/usaccdeaths.csv");
     y = loadd(fname);
 
-    ctl = etsControlCreate();
-    ctl.period = 12;
-    ctl.error = 0;
-    ctl.trend = 2;
-    ctl.season = 1;
+    // Monthly data: period 12. The model is chosen by AICc.
+    result = etsFit(y, 12);
 
-    result = etsFit(y, ctl);
+    // Choose only among the models with no season.
+    result = etsFit(y, 12, model="ZZN");
+
+Fit a named model
++++++++++++++++++
+
+::
+
+    new;
+    library timeseries;
+
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/nile.csv");
+    y = loadd(fname);
+
+    // Additive error, additive trend, no season.
+    result = etsFit(y, model="AAN");
+
+Fit a named seasonal model
+++++++++++++++++++++++++++
+
+::
+
+    new;
+    library timeseries;
+
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/usaccdeaths.csv");
+    y = loadd(fname);
+
+    // Additive error, damped additive trend, additive season.
+    result = etsFit(y, 12, model="AAdA");
 
 Remarks
 -------
 
-If ``ctl.trend`` or ``ctl.season`` is ``-1``, the default for both,
-:func:`etsFit` hands the whole choice to :func:`autoEts` and returns the model
-it selects, with the warning :func:`autoEts` gives when *y* is too short to
-compare models; a fixed value of the other one is not kept. Set ``ctl.trend`` and
-``ctl.season`` to fixed values for a fixed ETS(error, trend, season)
-specification. ``ctl.error = -1``, its default, then means an additive error.
+With a ``Z`` in *model*, as in the default ``"ZZZ"``, :func:`etsFit` searches
+the models that keep the parts given and returns the one with the lowest AICc.
+The search is described in :func:`autoEts`, which is the same procedure. With
+all three parts given, :func:`etsFit` fits that model and nothing else.
 
 Use ``etsResults`` to reprint the formatted summary, :func:`etsForecast` to
 generate forecasts, and ``etsDiagnostics`` to run residual checks.
@@ -100,12 +132,12 @@ more for a season. A shorter series is refused with a message that names the
 minimum, for example ``etsFit: ETS(ANA) needs at least 19 observations for
 period 12 (14 parameters + 5); y has 18.``
 
-These two checks apply to a fixed specification. When ``ctl.trend`` or
-``ctl.season`` is ``-1``, :func:`autoEts` makes the choice instead.
+These two checks apply to a named model. For a search see :func:`autoEts`.
 
-**Other refusals.** Fixed and automatic fits refuse a missing or infinite value
-in *y*, a *y* with more than one series, and a setting outside its allowed
-values. A fixed seasonal model also needs ``ctl.period`` from 2 to 24.
+**Other refusals.** Every fit refuses a missing or infinite value in *y*, a *y*
+with more than one series, a *model* that is not one of the strings above, and
+a setting outside its allowed values. A model with a season also needs a
+*period* from 2 to 24.
 
 **A search can stop short.** The likelihood of an ETS model can have several
 peaks and flat stretches, and :func:`etsFit` searches from a few standard
@@ -127,33 +159,30 @@ models and values the residuals end at the size of rounding error instead of
 2.3. Then ``result.sigma2`` is tiny but positive and the log-likelihood is
 large but finite.
 
-If the optimizer stops at ``ctl.max_iters`` before it converges,
+If the optimizer stops at *max_iters* before it converges,
 :func:`etsFit` returns the fit with ``result.converged`` = 0 and
 ``result.status`` = 2, prints a warning such as ``etsFit: Warning: the
-optimizer did not converge for ETS(AAN) within ctl.max_iters; the estimates
+optimizer did not converge for ETS(AAN) within max_iters; the estimates
 may be unreliable.`` and keeps it in ``result.status_message``. With
-``ctl.on_error = "return"`` the warning is not printed.
+``on_error="return"`` the warning is not printed.
 
-By default a refusal ends the program. With ``ctl.on_error = "return"``,
+By default a refusal ends the program. With ``on_error="return"``,
 :func:`etsFit` instead returns a result whose *status* is nonzero (1 for a
-short series, 4 for data that are not positive, 6 for a missing value, 7 for a
+short series, 3 for a *model* the search leaves out, such as ``"AZM"``, 4 for data that are not positive, 6 for a missing value, 7 for a
 setting outside its allowed values or a *y* with more than one series or a
 string or category column) and whose *status_message* holds the message, so that a loop over many series can record the failure and
 continue:
 
 ::
 
-    ctl = etsControlCreate();
-    ctl.error = 1;
-    ctl.trend = 0;
-    ctl.season = 0;
-    ctl.on_error = "return";
-    ctl.quiet = 1;
-
-    result = etsFit(y, ctl);
+    result = etsFit(y, model="MNN", quiet=1, on_error="return");
     if result.status /= 0 and result.status /= 2;
         print result.status_message;
     endif;
+
+These errors end the program even with ``on_error="return"``: an *on_error* other
+than ``"stop"`` or ``"return"``, a *ctl* that is not an :class:`etsControl`
+structure, and a structure given as the second argument, which is the period.
 
 Library
 -------

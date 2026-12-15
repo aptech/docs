@@ -11,6 +11,7 @@ Format
 .. function:: vr = vecmFit(y, r)
               vr = vecmFit(y, r, p=1, det_case=3, season=0, quiet=0, ctl={}, freq="")
               vr = vecmFit(y, r, ctl=ctl)
+              vr = vecmFit(y, r, p=2, xreg=x)
               vr = vecmFit(y, r, p=2, on_error="return")
 
    :param y: the series in levels, not differences. If a dataframe, one date-typed column is removed before estimation and the remaining column names label the output; two or more date-typed columns are refused. The input-row dates are stored in ``vr.dates`` and the resolved frequency in ``vr.freq``. There is no ``dates=`` keyword.
@@ -31,7 +32,7 @@ Format
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0. Must be a scalar 0 or 1; the same rule applies to *ctl.quiet*.
    :type quiet: scalar
 
-   :param ctl: Optional keyword, an instance of a :class:`vecmControl` structure, needed only to add your own regressors. When *ctl* is passed, ``p``, ``det_case`` and ``quiet`` are read from it and the keywords of the same name are ignored. ``season`` is not a member of the structure; pass it as a keyword together with *ctl*, as in ``vecmFit(y, r, ctl=ctl, season=4)``. An instance is initialized by calling :func:`vecmControlCreate` and the following members can be set:
+   :param ctl: Optional keyword, an instance of a :class:`vecmControl` structure, for settings used in many calls. A keyword given in the same call overrides the member of the same name, and *ctl* itself is not changed. ``season`` is not a member of the structure; pass it as a keyword, as in ``vecmFit(y, r, ctl=ctl, season=4)``. An instance is initialized by calling :func:`vecmControlCreate` and the following members can be set:
 
        .. include:: include/vecmcontrol.rst
 
@@ -46,6 +47,9 @@ Format
                     refusal message. Overrides *ctl.on_error*. Default =
                     ``"stop"``.
    :type on_error: string
+
+   :param xreg: Optional keyword, your own regressors, such as dummy variables: one column each, with T rows (the rows of *y*) or T-p rows (the rows used in estimation). They enter every equation outside the cointegrating relations. Overrides *ctl.xreg*. Default = {} (none).
+   :type xreg: matrix
 
    :param freq: Optional keyword, calendar frequency: ``"annual"``, ``"quarterly"`` (or ``"q"``), ``"monthly"``, ``"weekly"`` or ``"daily"``. Default = ``""``, inferred from a date column. Irregular spacing or fewer than three dates requires an explicit frequency. A nonempty frequency without a date column is refused. This keyword also applies when *ctl* is supplied.
    :type freq: string
@@ -226,7 +230,7 @@ case 2 and the trend coefficient of case 4 are the last row of ``vr.beta``.
 **Seasonal dummies and your own regressors.** The seasonal dummies are
 centered: a column equals :math:`1 - 1/s` in its own season and :math:`-1/s`
 otherwise, with *s* = *season*. Data row *i* is in season
-:math:`((i-1) \bmod s) + 1`. Columns of ``ctl.xreg`` enter every equation
+:math:`((i-1) \bmod s) + 1`. Columns of *xreg* enter every equation
 unrestricted. ``vr.phi_exo`` holds the coefficients, your regressors first,
 then the seasonal dummies.
 
@@ -235,7 +239,7 @@ A fit with seasonal dummies or your own regressors can be passed to
 :func:`vecmForecast`; the forecast needs the future values of your regressors
 in its *xreg_future* keyword, and constructs the future seasonal columns
 itself. :func:`vecmBetaTest` and :func:`vecmAlphaTest` also accept seasonal
-dummies, but refuse user regressors in ``ctl.xreg``. :func:`vecmBootstrap`
+dummies, but refuse user regressors (*xreg*). :func:`vecmBootstrap`
 continues to refuse both seasonal dummies and user regressors.
 
 **Residual covariance.** ``vr.sigma_u`` is the maximum likelihood estimate

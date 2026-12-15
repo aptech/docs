@@ -75,7 +75,7 @@ A fitted model is a recipe. :func:`forecastEval` keeps its lag order and
 constant, a VAR's trend and residual covariance choice, and a BVAR's prior
 and prior settings, and re-estimates it at every start date on the data
 available then; its estimates are not used. Models with
-user regressors (*xreg* or ``ctl.xreg``) are not supported yet. A fit that
+user regressors (*xreg*) are not supported yet. A fit that
 was refused (its *status* is not 0, returned with ``on_error="return"``) holds
 no recipe and is refused, with the fit's message.
 
@@ -85,7 +85,7 @@ because it does not retain the rank, deterministic case and seasonal frequency.
 The VECM descriptor stores those settings, the lag order *p* in levels and the
 variable names. Its coefficients and residual covariance are re-estimated at
 every start date; its rank is held fixed and rank selection is not repeated.
-Fits with user regressors in ``ctl.xreg``, unfitted results and
+Fits with user regressors (*xreg*), unfitted results and
 ``point="posterior_mean"`` are refused.
 
 With ``rank=0``, the model has no error-correction term. Johansen (1995),

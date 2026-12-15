@@ -44,16 +44,18 @@ Add a step dummy that is 1 from 1990Q1 (data row 41) to every equation:
 Remarks
 -------
 
-When a control structure is passed to :func:`vecmFit`, the lag order, the
-deterministic terms and the print switch are read from it; set ``ctl.p``,
-``ctl.det_case`` and ``ctl.quiet`` instead of the keywords. ``season`` is
-not a member of the structure; pass it as a keyword together with *ctl*.
+Each member is also a keyword of :func:`vecmFit`, so most programs do not need
+this structure: the fit above is
+``vecmFit(y, 1, p=2, xreg=zeros(40, 1) | ones(44, 1))``. The structure is
+useful when many calls share the same settings. A keyword given together with
+*ctl* overrides the member for that call. ``season`` is not a member of the
+structure; pass it as a keyword together with *ctl*.
 
 A fit with regressors can be passed to :func:`irfCompute`,
-:func:`vecmDiagnostics` and :func:`vecmToVar`. :func:`vecmForecast` does not
-accept it, because a forecast would need future values of the regressors, and
-neither do :func:`vecmBetaTest`, :func:`vecmAlphaTest` and
-:func:`vecmBootstrap`.
+:func:`vecmDiagnostics`, :func:`vecmToVar` and :func:`vecmForecast`, which
+needs the future values of the regressors in *xreg_future*.
+:func:`vecmBetaTest`, :func:`vecmAlphaTest` and :func:`vecmBootstrap` refuse
+it.
 
 Library
 -------
