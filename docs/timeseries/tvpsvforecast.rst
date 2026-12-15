@@ -10,7 +10,7 @@ Format
 
 .. function:: dfc = tvpSvForecast(result, h, n_paths={}, seed={}, level={}, parameter_drift={}, quiet=0, ctl={})
 
-   :param result: A ``tvpSvResult`` from :func:`tvpSvFit`. A fit saved and loaded in a later session forecasts the same way: the kept draws are stored in it.
+   :param result: A ``tvpSvResult`` from :func:`tvpSvFit`. A fit saved and loaded in a later session forecasts the same way because it stores the kept draws. To refit and score forecasts from several start dates, pass the fit to :func:`forecastEval`.
    :type result: struct
 
    :param h: Number of forecast steps, at least 1.
@@ -85,8 +85,10 @@ has heavy tails and so do the shocks it scales; with *parameter_drift* = 0
 it is not returned either. Compare forecasts by their
 medians. CRPS and log scores computed from *dfc.draws* are sample scores:
 with parameter drift the CRPS of the predictive density is infinite, so
-compare models only on equal numbers of paths. To score medians with
-:func:`forecastEval`, pass them with *forecasts=*.
+compare models only on equal numbers of paths. Pass the :func:`tvpSvFit`
+result to :func:`forecastEval` to refit the model at each start date and
+score the predictive medians. For forecasts you have already made, supply
+the medians with *forecasts=*.
 
 *dfc.log_vol_mean* and *dfc.log_vol_median* summarize the simulated log
 variances (log of the structural shock variance) at each horizon.

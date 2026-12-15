@@ -3,7 +3,7 @@ forecastModel
 
 Purpose
 -------
-Names one model for :func:`forecastEval`: a fitted VAR, BVAR or VECM whose settings are refitted at every start date, or a model specification such as ``"AR(bic)"``.
+Names one model for :func:`forecastEval`: a fitted VAR, BVAR, VECM or TVP-VAR-SV to refit at every start date, or a model specification such as ``"AR(bic)"``.
 
 Format
 ------
@@ -12,8 +12,9 @@ Format
               md = forecastModel(model, name="Minnesota BVAR")
               md = forecastModel(bvar_fit, point="posterior_mean")
               md = forecastModel(vecm_fit, rank=0)
+              md = forecastModel(tvp_fit, name="TVP-VAR-SV")
 
-   :param model: a :func:`varFit`, :func:`bvarFit` or :func:`vecmFit` result, or a specification string accepted by :func:`forecastEval` (``"AR(bic)"``, ``"naive"``, ``"ARIMA(1,0,0)"``, ...).
+   :param model: a :func:`varFit`, :func:`bvarFit`, :func:`vecmFit` or :func:`tvpSvFit` result, or a specification string accepted by :func:`forecastEval` (``"AR(bic)"``, ``"naive"``, ``"ARIMA(1,0,0)"``, ...).
    :type model: struct or string
 
    :param name: Optional keyword, label used in the tables. Default = the specification, ``"VAR(p)"``, ``"BVAR(p)"`` (``"BVAR(p), posterior mean"`` with ``point="posterior_mean"``), ``"VECM(p), rank r"``, ``"VAR in differences (rank 0, p=p)"`` or ``"VAR in levels (rank M, p=p)"``. Here *p* is the levels lag order and *r* is the cointegration rank.
@@ -98,6 +99,12 @@ name is ``"VECM(p), rank r"``.
 
 Each model in a list needs a different *name*.
 
+**TVP-VAR-SV models.** The default name is ``"TVP-VAR-SV(p)"``, where *p*
+is the lag order. Evaluation uses the original fit settings to run a full
+chain at each start date and scores the predictive median. Chain time depends
+on *n_burn* + *n_draws*. Each forecast simulates
+``floor(n_draws / keep_every)`` paths, one per kept draw, before any are dropped.
+
 **Point forecast of a BVAR.** By default a BVAR's forecast at each start
 date is simulated: coefficients and shocks are drawn, and the mean of the
 draws is scored. With ``point="posterior_mean"`` the forecast is computed
@@ -118,7 +125,7 @@ forecastModel
    * - name
      - String, label in the tables.
    * - kind
-     - String, ``"spec"``, ``"var"``, ``"bvar"`` or ``"vecm"``.
+     - String, ``"spec"``, ``"var"``, ``"bvar"``, ``"vecm"`` or ``"tvpsv"``.
    * - spec
      - String, the specification ("" for a fitted model).
    * - var_names
@@ -139,6 +146,8 @@ forecastModel
      - String, ``"predictive"`` or ``"posterior_mean"``, the point forecast of a fitted BVAR.
    * - bvar_settings
      - :class:`bvarControl` structure, the controls of a fitted BVAR.
+   * - tvpsv_settings
+     - :class:`tvpSvControl` structure, the controls of a fitted TVP-VAR-SV.
 
 References
 ----------
@@ -154,7 +163,7 @@ Source
 ------
 forecast_eval.src
 
-.. seealso:: Functions :func:`forecastEval`, :func:`varFit`, :func:`bvarFit`, :func:`vecmFit`
+.. seealso:: Functions :func:`forecastEval`, :func:`varFit`, :func:`bvarFit`, :func:`vecmFit`, :func:`tvpSvFit`
 
 An explicit ``rank=M`` is accepted, just as ``rank={}`` retains a fitted full
 rank. This model is a VAR in levels and its default name says so. It should

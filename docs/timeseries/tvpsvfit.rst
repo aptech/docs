@@ -10,7 +10,7 @@ Format
 
 .. function:: result = tvpSvFit(y, p={}, quiet={}, ctl={}, n_draws={}, n_burn={}, seed={}, level={}, stable={})
 
-   :param y: Data with at least two model variables. A single date column is excluded from the model.
+   :param y: Data with one or more model variables. A single date column is excluded from the model.
    :type y: matrix or dataframe
 
    :param p: Required positive integer lag order. Pass ``p=``; this is not a field of the control.
@@ -19,7 +19,7 @@ Format
    :param quiet: Optional keyword, scalar 0 to print or 1 to suppress printing. Default = 0. Overrides *ctl.quiet*, which must also be 0 or 1.
    :type quiet: scalar
 
-   :param ctl: Optional keyword, a ``tvpSvControl`` from ``tvpSvControlCreate()`` or ``{}`` (omitted). Other values or structure types are refused. The control supplies settings such as *const* (0 or 1, default 1), *xreg*, thinning and prior scales. It has no lag-order field.
+   :param ctl: Optional keyword, a ``tvpSvControl`` from ``tvpSvControlCreate()`` or ``{}`` (omitted). Other values or structure types are refused. The control supplies settings such as *const* (0 or 1, default 1), *keep_every* and prior scales. It has no lag-order field.
    :type ctl: struct
 
    :param n_draws: Optional keyword, number of post-burn sweeps. Default = 20000; overrides *ctl.n_draws*. Every *keep_every*-th sweep (default 10) is kept.
@@ -65,6 +65,13 @@ Examples
 
 Remarks
 -------
+
+The result's *fit_settings* field is a ``tvpSvControl`` with the settings
+used for the fit, including keyword overrides. An automatic *training_sample*
+stays empty in *fit_settings* so it can be resolved again when refitting.
+:func:`forecastEval` uses these settings to run a full chain at every start
+date and makes a forecast. Chain time depends on *n_burn* + *n_draws*.
+Each forecast simulates ``floor(n_draws / keep_every)`` paths, one per kept draw, before any are dropped.
 
 The default ``prior="fixed"`` sets the drift scales to 0.01 for the
 intercepts (*k_q_const*), 0.01 for the lag coefficients (*k_q_lags*), 0.10

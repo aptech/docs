@@ -10,10 +10,10 @@ Format
 
 .. function:: fe = forecastEval(y, models = "", train_end = "", h = 0, benchmark = "", window = "expanding", step = 1, period = 1, forecasts = {}, model_names = "", target = "", origins = {}, level = {0.68, 0.90}, dm = "hln", periods = {}, seed = 42, scores = "", quiet = 0)
 
-   :param y: the data: one series, or a dataframe with named columns and an optional date column. Fitted VAR, BVAR and VECM models find their variables in *y* by name.
+   :param y: the data: one series, or a dataframe with named columns and an optional date column. Fitted VAR, BVAR, VECM and TVP-VAR-SV models find their variables in *y* by name.
    :type y: Nx1 vector or dataframe
 
-   :param models: the models to evaluate: a string array of model specifications, each refitted on every selected variable alone (see Remarks); a :func:`varFit`, :func:`bvarFit` or :func:`vecmFit` result; or several models made by :func:`forecastModel` and joined with ``|``.
+   :param models: the models to evaluate: a string array of model specifications, each refitted on every selected variable alone (see Remarks); a :func:`varFit`, :func:`bvarFit`, :func:`vecmFit` or :func:`tvpSvFit` result; or several models made by :func:`forecastModel` and joined with ``|``.
    :type models: string array or struct
 
    :param train_end: end of the first estimation sample. For dated data, a GAUSS date string read as a point in time: ``"1920"`` is 1920-01-01, ``"2019-12"`` is 2019-12-01, ``"2019-Q4"`` is 2019-10-01, ``"2019-12-31"``. The first fit uses every observation dated on or before it. For undated data, a row number.
@@ -58,13 +58,13 @@ Format
    :param periods: Optional keyword, sub-period reports: one row per period giving the first and last date forecast, for example ``{ "2010-Q1" "2014-Q4", "2015-Q1" "2019-Q4" }`` (row numbers for undated data). The RMSE and mean error tables are repeated for the dates forecast inside each period. With one model, the sub-period heading reads “Dates forecast …: RMSE”. With multiple models, the heading names the comparison benchmark.
    :type periods: Qx2 string array or matrix
 
-   :param seed: Optional keyword, random seed for BVAR draws; start date *i* uses *seed* + *i* - 1. Default = 42.
+   :param seed: Optional keyword, random seed for BVAR and TVP-VAR-SV draws. At start date *i*, the fit and forecast each use *seed* + *i* - 1. A TVP-VAR-SV model requires a nonnegative seed. Default = 42.
    :type seed: scalar
 
    :param scores: Optional keyword, density scores to compute at every start date and horizon: ``"crps"``, ``"logscore"``, or both as ``{ "crps", "logscore" }``. Both are losses: lower is better. See **Density scores** below. Default = ``""`` (none).
    :type scores: string or string array
 
-   :param quiet: Optional keyword, 1 to suppress printing. Default = 0.
+   :param quiet: Optional keyword, 1 to suppress progress, tables, and TVP-VAR-SV fit warnings about the fixed prior, stability and residual spread. Estimated-prior and dropped-path warnings still print. Default = 0.
    :type quiet: scalar
 
    :return fe: An instance of a :class:`forecastEvalResult` structure (see below).
@@ -513,6 +513,25 @@ are kept, and the model is refitted on its own
 variables at every start date. These are not re-chosen at each start date.
 Models with user regressors (*xreg*) are not supported yet.
 
+**Fitted TVP-VAR-SV models.** Pass a :func:`tvpSvFit` result directly or
+through :func:`forecastModel`. Time one :func:`tvpSvFit` call on about as
+many rows as the last start date uses. Multiply by the number of start
+dates for a rough estimate of the total time. With an expanding window,
+earlier fits usually take less time. A smaller *n_draws* carries over to
+every refit.
+
+Each start date runs a fresh chain with the original fit settings. The
+training sample starts at the beginning of that window, so it moves with
+a rolling window. Chain time depends on *n_burn* + *n_draws*. Each forecast
+simulates ``floor(n_draws / keep_every)`` paths, one per kept draw, before
+any are dropped. The draws are freed after each forecast.
+
+With ``const=0``, a start date fails and is excluded when, at a fit date
+in its window, the first variable and all lags of every variable are
+exactly zero (for one series: ``p+1`` zeros in a row), unless
+``volatility_offset`` is positive and ``exact_volatility_correction=0``.
+The other start dates still run.
+
 **Avoiding look-ahead.** Each refit uses observations only up to its start
 date. Automatic ARIMA and ETS searches and the BIC lag choice run on that
 training sample. A BVAR's prior residual variances are recomputed there from
@@ -531,10 +550,12 @@ it does not evaluate a strategy that repeats prior selection at every origin.
 dates: those where every model produced a forecast and the outcome exists.
 The *Obs* column reports how many.
 
-**What is scored.** Errors are actual minus forecast. RMSE, mean error and the
-Diebold-Mariano test use the point forecast that minimizes expected squared
-error: the mean of the predictive draws for a BVAR, the point forecast
-otherwise. MAE uses the predictive median.
+**What is scored.** Errors are actual minus forecast. For a BVAR, RMSE, mean
+error and the Diebold-Mariano test use the mean of the predictive draws, and
+MAE uses their median.
+
+For a TVP-VAR-SV model, every point score uses the predictive median.
+Every other model uses its point forecast for all point scores.
 
 A BVAR made by :func:`forecastModel` with ``point="posterior_mean"`` is
 instead forecast from its posterior-mean coefficients, iterated forward,
@@ -551,7 +572,7 @@ England's forecast evaluation (Abiry et al. 2026).
 With few forecast errors, this normal approximation can be poor.
 
 **Band coverage.** The share of outcomes inside each band; an outcome on a
-band edge counts as inside. BVAR bands are quantiles of the predictive
+band edge counts as inside. BVAR and TVP-VAR-SV bands are quantiles of the predictive
 draws; VAR, VECM, ARIMA and ETS bands are the models' own intervals (VAR and
 VECM intervals include future shocks only and leave out coefficient
 uncertainty). Naive, snaive, drift and mean forecasts
@@ -577,9 +598,10 @@ BVAR's forecast distribution, so an outcome far outside the simulated paths
 is scored as the model's density says. Naive, snaive, drift and mean
 forecasts, a BVAR with ``point="posterior_mean"``, *forecasts* models and
 ETS models with additive errors and multiplicative seasons have no forecast
-distribution and no scores; *model_densities* in the result says which
-models are scored. If an automatic ETS search picks such a model at a start
-date, that date's scores are missing. A missing score on any date of the
+distribution and no scores. If an automatic ETS search picks such an ETS
+model at a start date, that date's scores are missing. For TVP-VAR-SV,
+*scores* leaves the CRPS and log score missing. The *model_densities*
+field says which models are scored. A missing score on any date of the
 common sample leaves that model's mean missing. The mean scores cover the
 whole evaluation sample; *periods* does not split them.
 
@@ -587,7 +609,7 @@ The log score heavily penalizes an outcome in the far tail of a forecast
 distribution; one such date can decide its mean. Check *log_score* for the
 dates behind a large mean.
 
-**Failed fits** are recorded in *status* and *status_messages* and counted
+**Failed fits and forecasts** are recorded in *status* and *status_messages* and counted
 separately for each model. Scoring continues on the common successful dates.
 A least-squares VAR refit can fail if the sample is too short or its design
 is rank deficient. A Bayesian prior can support more coefficients per
@@ -645,7 +667,7 @@ With one target the rows are just the start dates or horizons.
    * - specs
      - Mx1 string array, specifications ("" for fitted and *forecasts* models).
    * - model_kinds
-     - Mx1 string array, ``"spec"``, ``"var"``, ``"bvar"``, ``"vecm"`` or ``"user"``.
+     - Mx1 string array, ``"spec"``, ``"var"``, ``"bvar"``, ``"vecm"``, ``"tvpsv"`` or ``"user"``.
    * - model_points
      - Mx1 string array, how each BVAR was forecast: ``"predictive"`` (mean of the predictive draws) or ``"posterior_mean"`` (from the posterior-mean coefficients, no bands); "" for other models.
    * - benchmark
@@ -653,7 +675,7 @@ With one target the rows are just the start dates or horizons.
    * - benchmark_index
      - Scalar, row of the benchmark in *model_names*.
    * - series_name
-     - String, the first target ("" if *y* has no column names).
+     - String, the first target. An unnamed single series uses ``"Y1"`` with a fitted model and an empty string with a specification or supplied forecasts.
    * - targets
      - Tx1 string array, the variables scored.
    * - origins
@@ -693,7 +715,7 @@ With one target the rows are just the start dates or horizons.
    * - model_densities
      - Mx1 string array, ``"normal"`` (scored from the forecast and its standard error), ``"draws"`` (a BVAR scored from its draws) or "" (no scores).
    * - crps, log_score
-     - (TO) x (hM) score per start date and horizon, laid out as *errors* (missing: no forecast distribution or no outcome; empty when not requested).
+     - (TO) x (hM) score per start date and horizon, laid out as *errors* (missing when the model is not scored or the outcome is missing; empty when not requested).
    * - mean_crps, mean_log_score
      - (Th) x M mean score on the common sample (empty when not requested).
    * - period_bounds, period_labels
