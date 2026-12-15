@@ -2,7 +2,7 @@
    :widths: auto
 
    * - result.fit_settings
-     - :class:`bvarControl` structure, the settings the fit used. *lag1_prior_mean* holds one value per variable. *sigma_prior_df* stays empty when omitted. *fixed_covariance* and *cross_shrinkage* are resolved under ``"minnesota_fixed"``.
+     - :class:`bvarControl` structure, the settings the fit used. *lag1_prior_mean* holds one value per variable. *sigma_prior_df* stays empty when omitted. *fixed_covariance* and *cross_tightness* are resolved under ``"minnesota_fixed"``.
 
    * - result.m
      - Scalar, number of endogenous variables.

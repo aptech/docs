@@ -13,7 +13,7 @@
    * - ctl.fixed_covariance
      - String, under ``"minnesota_fixed"``. ``"ar_diag"`` uses the prior's residual variances on the diagonal. ``"var_diag"`` uses the diagonal of the OLS VAR residual covariance. ``"var_full"`` uses the full OLS VAR residual covariance. An empty string resolves to ``"ar_diag"``.
 
-   * - ctl.cross_shrinkage
+   * - ctl.cross_tightness
      - Positive scalar under ``"minnesota_fixed"``. Multiplies the prior standard deviation of other variables' lags. An empty matrix resolves to 0.5.
 
    * - ctl.overall_tightness

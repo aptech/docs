@@ -18,8 +18,8 @@
    * - ctl.overall_tightness
      - Scalar, overall tightness (Minnesota only). Default = 0.2.
 
-   * - ctl.cross_shrinkage
-     - Scalar, cross-variable shrinkage (Minnesota only). Default = 0.5.
+   * - ctl.cross_tightness
+     - Scalar, multiplies the prior standard deviation of the lags of other variables (Minnesota only). Default = 0.5.
 
    * - ctl.lag_decay
      - Scalar, lag decay (Minnesota only). Default = 1.0.

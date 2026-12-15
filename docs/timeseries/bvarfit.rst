@@ -8,7 +8,7 @@ Fit a Bayesian VAR with a Minnesota prior and either a random or fixed error cov
 Format
 ------
 
-.. function:: fit = bvarFit(y, p={}, const={}, xreg={}, quiet={}, ctl={}, dates={}, freq="", lag1_prior_mean={}, overall_tightness={}, lag_decay={}, soc_tightness={}, sur_tightness={}, exogenous_scale={}, residual_variances={}, residual_variances_values={}, choose_by={}, prior={}, n_draws={}, seed={}, level={}, fixed_covariance={}, cross_shrinkage={}, sigma_prior_df={}, on_error={})
+.. function:: fit = bvarFit(y, p={}, const={}, xreg={}, quiet={}, ctl={}, dates={}, freq="", lag1_prior_mean={}, overall_tightness={}, lag_decay={}, soc_tightness={}, sur_tightness={}, exogenous_scale={}, residual_variances={}, residual_variances_values={}, choose_by={}, prior={}, n_draws={}, seed={}, level={}, fixed_covariance={}, cross_tightness={}, sigma_prior_df={}, on_error={})
 
    :param y: the data, one column per variable. A dataframe's column names label the output; a single date-typed column is used as the time index and left out of the model. A matrix's variables are labeled "Y1", "Y2", ...
    :type y: TxM matrix or dataframe
@@ -74,8 +74,8 @@ Format
    :param fixed_covariance: Optional keyword for ``"minnesota_fixed"``. ``"ar_diag"`` (default) uses the residual variances on the diagonal. ``"var_diag"`` uses the diagonal of the OLS VAR residual covariance. ``"var_full"`` uses the full OLS VAR residual covariance.
    :type fixed_covariance: string
 
-   :param cross_shrinkage: Optional keyword for ``"minnesota_fixed"``. Positive multiplier on the prior standard deviation of other variables' lags, after adjusting for their units. Default = 0.5.
-   :type cross_shrinkage: scalar
+   :param cross_tightness: Optional keyword for ``"minnesota_fixed"``. Positive multiplier on the prior standard deviation of other variables' lags, after adjusting for their units. Default = 0.5.
+   :type cross_tightness: scalar
 
    :param sigma_prior_df: Optional keyword for ``"minnesota"``, degrees of freedom of the inverse-Wishart prior on the error covariance. Default = ``{}``, which resolves to M+2. An explicit value must exceed M+1 and be at most 100000.
    :type sigma_prior_df: scalar
@@ -305,7 +305,7 @@ each requested *level* are exact Student-t quantiles. *log_ml* is the natural lo
 prior is normal with independent entries. The prior standard deviation
 for lag *l* of the equation's own variable is *overall_tightness* divided
 by *l* raised to *lag_decay*. For another variable's lag, multiply that
-standard deviation by *cross_shrinkage* and by the ratio of the equation's
+standard deviation by *cross_tightness* and by the ratio of the equation's
 residual standard deviation to that variable's residual standard deviation.
 The constant's variance is *const_prior_variance* times the equation's
 residual variance under ``"fixed"``, or the equation's residual variance times
