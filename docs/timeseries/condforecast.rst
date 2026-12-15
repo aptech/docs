@@ -10,7 +10,7 @@ Format
 
 .. function:: cfc = condForecast(fit, path, level={0.68, 0.90}, n_draws={}, seed=42, quiet=0, xreg_future={}, averages={}, average_of={})
 
-   :param fit: result from :func:`bvarFit` (one simulated path per posterior draw) or :func:`varFit` (coefficients fixed at their least-squares estimates and the residual covariance at its maximum likelihood value, divisor *T*, as in :func:`varForecast`), or a VECM written as a VAR by :func:`vecmToVar` (coefficients and the VECM's maximum likelihood covariance held fixed; refused when the VECM was fit with seasonal dummies or your own regressors). A :func:`bvarSvFit` result stops with a message: holding each draw's volatility at its last in-sample value for every step would make the bands too narrow. Use :func:`bvarSvForecast` for its unconditional forecast.
+   :param fit: result from :func:`bvarFit` (one simulated path per posterior draw), :func:`varFit` (fixed least-squares coefficients and the fit's selected residual covariance), or :func:`vecmToVar` (fixed coefficients and residual covariance). A converted VECM can be used if it was fitted without seasonal dummies or user regressors. A :func:`bvarSvFit` result stops with a message: holding each draw's volatility at its last in-sample value for every step would make the bands too narrow. Use :func:`bvarSvForecast` for its unconditional forecast.
    :type fit: struct
 
    :param path: the forecast horizon is the number of rows. A finite entry fixes that variable at that step; a missing value (see :func:`miss`) leaves it free.
@@ -145,14 +145,25 @@ Remarks
 **VAR fits.** Conditional paths use *fit.sigma*, the covariance selected
 by :func:`varFit`'s *resid_cov*. Coefficients remain fixed. A fitted trend
 continues automatically at T + 1, T + 2, ..., and *xreg_future* holds only
-the user's regressors. A :func:`vecmToVar` result is refused; use
-:func:`vecmForecast` for VECM forecasts.
+the user's regressors. For a converted VECM, the conditional forecast uses
+the levels VAR coefficients and covariance from :func:`vecmToVar`.
 
 **What a scenario forecast answers.** Every future shock may move to
 deliver the assumed path, so the result is the forecast the model expects
 when the conditioned variables follow that path. It is not the effect of
 deciding the path: if, in the data, a variable rose when the economy was
 strong, a high assumed path comes with a strong economy in the forecast.
+
+**Shocks behind the forecast.** *shock_draws* contains the signed recursive
+structural shocks used for the entire simulated path. The shocks are in the
+fit's variable order and have unit variance before conditioning under each
+draw's covariance. A one-unit shock to variable *j* moves it on impact by
+entry (*j*, *j*) of that draw's lower Cholesky factor. This is the
+innovation standard deviation given the variables ordered before it. It is
+the marginal innovation standard deviation for the first variable and is
+smaller for later variables whose innovations are correlated with earlier
+ones. Reordering the variables changes the shocks. *shock_median* and
+*shock_bands* summarize them by variable and forecast step.
 
 **Conditions.** Fixed cells in *path* and rows of *averages* can be
 combined. Every simulated path meets every condition exactly. Conditions
@@ -190,9 +201,10 @@ the shocks must satisfy :math:`R e = r` with :math:`R = C M` and
 :math:`r = c - C \tilde{y}`. Given the parameters, the shocks are then
 normal with mean :math:`R'(RR')^{-1} r` and variance
 :math:`I - R'(RR')^{-1} R` (Waggoner and Zha 1999, Proposition 2). The
-mean part, :math:`M R'(RR')^{-1} r`, is the scenario effect. The
-distribution does not depend on the order of the variables (Waggoner and
-Zha 1999, Proposition 1).
+mean part, :math:`M R'(RR')^{-1} r`, is the scenario effect.
+The distribution of the conditional forecast paths does not depend on the
+order of the variables; the shocks do.
+See Waggoner and Zha (1999), Proposition 1.
 
 Algorithm
 ---------

@@ -22,6 +22,15 @@
    * - cfc.effect_draws
      - (n_draws*h)xm matrix, every draw's scenario effect, same layout. Empty in the two results nested in a :func:`scenarioCompare` result.
 
+   * - cfc.shock_median
+     - Named hxm matrix of pointwise medians of the signed shocks, aligned to *cfc.forecast_dates*.
+
+   * - cfc.shock_bands
+     - One :class:`band` per requested level. Its named hxm lower and upper tables use pointwise type-7 quantiles and align to *cfc.forecast_dates*.
+
+   * - cfc.shock_draws
+     - Named (n_draws*h)xm matrix of signed recursive structural shocks in the same draw-major order as *cfc.draws*. Shocks have unit variance before conditioning under each draw's covariance. They change if the fit's variables are reordered. A unit shock moves its own variable on impact by the corresponding diagonal entry of the draw's lower Cholesky factor, its innovation standard deviation given earlier variables. Empty in the results nested in :func:`scenarioCompare`.
+
    * - cfc.forecast_dates
      - hx1 vector, dates of the forecast steps when the fit is dated; empty otherwise.
 

@@ -2,10 +2,10 @@
    :widths: auto
 
    * - sc.baseline
-     - :class:`condForecastResult` of the first scenario (without stored draws); the VAR branch uses the fit's selected *sigma* and automatically extends its trend.
+     - :class:`condForecastResult` of the first scenario, including *shock_median* and *shock_bands*. Its *shock_draws* field is empty, like its other draw fields. The VAR branch uses the fit's selected *sigma* and automatically extends its trend.
 
    * - sc.alternative
-     - :class:`condForecastResult` of the second scenario (without stored draws).
+     - :class:`condForecastResult` of the second scenario, including *shock_median* and *shock_bands*. Its *shock_draws* field is empty, like its other draw fields.
 
    * - sc.unconditional
      - hxm matrix, the model's own forecast with no assumed path: the :func:`bvarForecast` median for a :func:`bvarFit` result, the :func:`varForecast` point forecast for a :func:`varFit` result.

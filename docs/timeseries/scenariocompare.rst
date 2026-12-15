@@ -106,8 +106,8 @@ Remarks
 **VAR fits.** Conditional paths use *fit.sigma*, the covariance selected
 by :func:`varFit`'s *resid_cov*. Coefficients remain fixed. A fitted trend
 continues automatically at T + 1, T + 2, ..., and *xreg_future* holds only
-the user's regressors. A :func:`vecmToVar` result is refused; use
-:func:`vecmForecast` for VECM forecasts.
+the user's regressors. A :func:`vecmToVar` result uses the VECM's fixed
+levels VAR coefficients and covariance in both scenarios.
 
 **Pairing.** Both scenarios are run on the same fit, so they use the same
 posterior draws in the same order. For each draw the difference is taken
@@ -122,6 +122,15 @@ equals it, and the printout says so. Medians and bands use type-7 quantiles
 assumed path, so each scenario is the forecast the model expects when the
 conditioned variables follow that path, not the effect of deciding the path.
 See :func:`condForecast`.
+
+**Shocks behind each scenario.** Read *shock_median* and *shock_bands* from
+*baseline* and *alternative*. These summarize signed recursive structural
+shocks in the fit's variable order. Each shock has unit variance before
+conditioning under each draw's covariance. A one-unit shock moves its own
+variable on impact by the corresponding diagonal entry of that draw's lower
+Cholesky factor. This is the innovation standard deviation given the
+variables ordered before it. Reordering the variables changes the shocks.
+The nested *shock_draws* fields are empty.
 
 **No path.** The model's own forecast comes from :func:`bvarForecast` (the
 median of simulated paths, from the same posterior draws and seed, with its
