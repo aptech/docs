@@ -16,7 +16,7 @@ Format
    :param h: Number of forecast steps, at least 1.
    :type h: scalar
 
-   :param n_paths: Optional keyword, simulated paths per kept draw. Default = 1, so *result.n_kept* paths in all. A control from :func:`svForecastControlCreate` carries 100.
+   :param n_paths: Optional keyword, simulated paths per kept draw. Default = 1, so *result.n_kept* paths in all.
    :type n_paths: scalar
 
    :param seed: Optional keyword, seed of the simulation's random numbers. Default = 42. The same fit, settings and seed give the same forecast.
@@ -31,7 +31,7 @@ Format
    :param quiet: Optional keyword, 1 to suppress printing. Default = 0.
    :type quiet: scalar
 
-   :param ctl: Optional keyword, an :class:`svForecastControl` from :func:`svForecastControlCreate`. A keyword given together with *ctl* overrides that field for this call; *ctl* itself is not changed. The horizon is always *h*; *ctl.h* and *ctl.store_draws* are not read. *ctl.mode* must be empty or ``"simulate"``.
+   :param ctl: Optional keyword, an :class:`svForecastControl` from :func:`svForecastControlCreate`. A keyword given together with *ctl* overrides that field for this call; *ctl* itself is not changed. The horizon is always *h*; *ctl.h* is not read.
    :type ctl: struct
 
    *ctl* must be a ``svForecastControl`` structure or ``{}`` (omitted).
@@ -75,9 +75,17 @@ whole, as the fit truncates its coefficient paths to stable values
 (Cogley, Morozov and Sargent 2005).
 *dfc.explosive_redraw_rate* reports the share of paths redrawn. Because the
 whole path to *h* must be stable, a longer *h* changes the earlier horizons
-slightly. A path still explosive after 1,000 proposals is left out, with a
-warning, and *dfc.n_draws* counts the paths kept. For a fit at the default *stable* = 0
+slightly. For a fit at the default *stable* = 0
 nothing is redrawn and *dfc.explosive_redraw_rate* is 0.
+
+**Paths that are left out.** A path is left out at every horizon for one of two
+reasons: its coefficients are still explosive after 1,000 proposals, or one of
+its values becomes infinite. *dfc.n_dropped_draws* counts both together, a warning
+is printed for each reason, and *dfc.n_draws* counts the paths used.
+
+**Dates.** *dfc.forecast_dates* continues the dates of the fit. It is empty when
+the fit has no dates, fewer than three dates, or dates
+that are not evenly spaced by day, week, month, quarter or year.
 
 *dfc.median* is the point forecast. *dfc.mean* is empty: with parameter
 drift the predictive density has no mean, because the future log variance

@@ -52,7 +52,7 @@ Format
            * - :func:`bvarFit`
              - cholesky, sign, long_run
            * - :func:`bvarSvFit`
-             - sign (Cholesky identification is not available for :func:`bvarSvFit` results in this beta)
+             - cholesky, sign
            * - :func:`tvpSvFit`
              - cholesky
 
@@ -64,7 +64,7 @@ Format
            :widths: auto
 
            * - "one_sd"
-             - One standard deviation (default). For :func:`tvpSvFit` results, one standard deviation at *fit_date*.
+             - One standard deviation (default). For :func:`bvarSvFit` results, one standard deviation at the last sample period; for :func:`tvpSvFit` results, at *fit_date*.
            * - "unit_own_impact"
              - Each shock moves its own variable by exactly 1 on impact. Cholesky identification of :func:`varFit`, :func:`vecmFit` and :func:`tvpSvFit` results.
            * - "average"
@@ -76,15 +76,15 @@ Format
    :param restrictions: Optional keyword, sign and zero restrictions from :func:`signRestrictions`, or the restriction table itself.
    :type restrictions: struct or Nx4 string array
 
-   :param level: Optional keyword, central masses of the pointwise bands: credible bands for posterior fits, bootstrap confidence bands for :func:`varFit` results. Default = ``{ 0.68, 0.90 }``; ``{}`` and ``""`` give the default. Sign-restricted responses, long-run responses from :func:`bvarFit` results and :func:`bvarSvFit` results support 0.68 and 0.90. :func:`tvpSvFit` results take any central masses except those whose probabilities (1-L)/2 and (1+L)/2, rounded to 15 digits, collide or reach 1.
+   :param level: Optional keyword, central masses of the pointwise bands: credible bands for posterior fits, bootstrap confidence bands for :func:`varFit` results. Default = ``{ 0.68, 0.90 }``; ``{}`` and ``""`` give the default. Sign-restricted and long-run responses from :func:`bvarFit` results support only 0.68 and 0.90. Masses that are not in ascending order are refused. :func:`tvpSvFit` results take any central masses except those whose probabilities (1-L)/2 and (1+L)/2, rounded to 15 digits, collide or reach 1.
 
        Impulse responses show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
-       For sign restrictions, SV-BVAR fits and long-run BVAR responses, ``level=`` accepts only 0.68 and 0.90.
+       :func:`bvarSvFit` results accept any ascending masses strictly between 0 and 1, with Cholesky and sign identification.
        :func:`tvpSvFit` results accept any ascending masses strictly between 0 and 1, except those whose rounded probabilities collide or reach 1.
 
    :type level: scalar or vector
 
-   :param n_draws: Optional keyword, :func:`bvarFit` results only: number of posterior draws to use, the first *n_draws* stored, at most *fit.n_kept*. Default = all stored draws. :func:`bvarSvFit` and :func:`tvpSvFit` results always use every kept draw.
+   :param n_draws: Optional keyword, :func:`bvarFit` results only: number of posterior draws to use, the first *n_draws* stored, at most *fit.n_kept*. Default = all stored draws. For :func:`bvarSvFit` and :func:`tvpSvFit` results, which use all kept draws, *n_draws* stops with a message.
    :type n_draws: scalar
 
    :param max_tries: Optional keyword, sign identification: what happens when a rotation fails the restrictions. Not given (the default), each failed rotation is followed by a new posterior draw; see Remarks. A positive integer instead tries up to *max_tries* rotations on the same posterior draw before the draw is dropped. Default = {}.
@@ -99,7 +99,7 @@ Format
    :param n_boot: Optional keyword, :func:`varFit` results: number of bootstrap replicates for the bands. Default = 2000 for Cholesky responses of a VAR with a constant and no trend or *xreg*; ``0`` returns point responses only. Other :func:`varFit` results (no constant, a trend, *xreg*, generalized or long-run identification) get point responses and a printed note; *n_boot* above 0 for them stops with a message. See Remarks.
    :type n_boot: scalar
 
-   :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with narrative restrictions and the rotation sampler choice. Not available for :func:`vecmFit` or :func:`tvpSvFit` results.
+   :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with the choice of the rotation sampler. Narrative restrictions are not available in this release: leave *ctl.narrative_restr* empty. Not available for :func:`vecmFit` or :func:`tvpSvFit` results.
    :type ctl: struct
 
    *ctl* must be a ``svarControl`` structure or ``{}`` (omitted).
@@ -211,22 +211,48 @@ shock. Shocks without
 restrictions are not identified and are left out of the printout and the
 plot.
 
-Narrative restrictions
-++++++++++++++++++++++
-
-Narrative restrictions constrain the identified shocks in particular
-historical episodes. Continuing the example above, set them on an
-:class:`svarControl` structure:
+Responses from a BVAR with stochastic volatility
+++++++++++++++++++++++++++++++++++++++++++++++++
 
 ::
 
-    ctl = svarControlCreate();
+    new;
+    library timeseries;
 
-    // The monetary shock (shock 1, the first shock named in the table)
-    // was positive at observation 95 of the estimation sample.
-    ctl.narrative_restr = { 1 0 1 95 0 1 };
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv");
+    y = loadd(fname, "date + gdp_growth + inflation + fed_funds");
+    // Use 1960Q1-2019Q4 from the shipped vintage.
+    y = selif(y, between(y[., "date"], "1960", "2020", "left"));
 
-    irf_n = irfCompute(fit, 20, restrictions=signs, ctl=ctl);
+    // Growth is centered at 0; persistent inflation and the funds rate at 1.
+    fit = bvarSvFit(y, p=2, lag1_prior_mean={ 0, 1, 1 }, quiet=1);
+
+    // Recursive shocks, one standard deviation in 2019Q4, with 50% and 80%
+    // bands and running sums of the responses
+    irf = irfCompute(fit, 8, level={ 0.5, 0.8 }, cumulative=1, quiet=1);
+
+    print "Draws with a root on or outside the unit circle:" irf.n_unstable_draws;
+
+    // Cumulative response of GDP growth to a funds rate shock
+    tbl = bandTable(irf, "gdp_growth", shock="fed_funds");
+    print tbl;
+
+Output:
+
+::
+
+    Draws with a root on or outside the unit circle:       267.00000
+
+             horizon           median         lower_50         upper_50         lower_80         upper_80
+           0.0000000        0.0000000        0.0000000        0.0000000        0.0000000        0.0000000
+           1.0000000     0.0060857455     -0.029244966      0.044658291     -0.061557766      0.082858548
+           2.0000000      0.016133738     -0.041151658      0.084728136      -0.10321788       0.15456118
+           3.0000000      0.025846903     -0.055401892       0.11906963      -0.14523865       0.21918588
+           4.0000000      0.031949026     -0.072054641       0.15207189      -0.18065722       0.28258913
+           5.0000000      0.034984327     -0.095443668       0.18277615      -0.22000973       0.33768591
+           6.0000000      0.034584884      -0.12225670       0.21050621      -0.27192712       0.39418945
+           7.0000000      0.031510392      -0.15052761       0.23186019      -0.32481194       0.45512694
+           8.0000000      0.025298084      -0.18652194       0.25265640      -0.39337577       0.50160046
 
 Responses at two dates from a TVP-VAR
 +++++++++++++++++++++++++++++++++++++
@@ -420,11 +446,6 @@ Cholesky factor of their covariance matrix, so variable 1 can affect all
 others within the period and variable *m* affects none of the others
 within the period. Reorder the data columns to change the ordering.
 
-Cholesky identification is not available for :func:`bvarSvFit` results in
-this beta. :func:`bvarSvFit` orders its shocks from the last column to the
-first (see :func:`bvarSvFit`), the reverse of the ordering above. Use sign
-restrictions with :func:`bvarSvFit` results.
-
 **Generalized responses** (Pesaran and Shin 1998) shock one innovation at a
 time and integrate out the others using their historical correlation. They
 do not depend on the ordering, but the shocks are not orthogonal.
@@ -444,9 +465,8 @@ accepted draws. The call stops with an error if 10,000 attempts for each
 requested draw do not give that many accepted draws. With zero restrictions
 alone every rotation is admissible, and each stored draw is used once. Zero restrictions
 are imposed exactly by building the rotation one column at a time (Arias,
-Rubio-Ramirez and Waggoner 2018). Narrative restrictions (Antolin-Diaz and
-Rubio-Ramirez 2018) are checked on each accepted draw and are available for
-:func:`bvarFit` results. Sign identification needs posterior draws, so it is
+Rubio-Ramirez and Waggoner 2018). They are available for :func:`bvarFit`
+results only. Sign identification needs posterior draws, so it is
 not available for :func:`varFit` results.
 
 With *max_tries* given, rotations are retried on the same posterior draw,
@@ -454,8 +474,10 @@ up to *max_tries* times; a draw with no passing rotation is dropped and
 counted in *irf.n_draws_attempted* but not in *irf.n_draws_accepted*.
 ``max_tries=1`` gives each stored draw one rotation: the same weighting as
 the default, but only the share of draws whose rotation passes is kept, so
-fit with correspondingly more posterior draws (for example
-``n_draws=50000`` when about 2% are kept). With a large *max_tries* nearly
+fit with correspondingly more posterior draws: for example, :func:`bvarFit`
+with ``n_draws=50000`` when about 2% are kept. A :func:`bvarSvFit` result
+stores *n_draws* / *keep_every* draws, so raise *n_draws* by that factor too.
+With a large *max_tries* nearly
 every draw that can satisfy the restrictions is kept and counts equally,
 which gives a different posterior; the two can give noticeably different
 bands when the restrictions are tight.
@@ -472,9 +494,24 @@ therefore needs the original data and deterministic settings.
 and then summarized horizon by horizon; the band at one horizon is not a
 joint statement about the whole path.
 
-**SV-BVAR fits.** Cholesky responses from a :func:`bvarSvFit` result use
-the posterior draws of the contemporaneous structure; sign-restricted
-responses use the covariance matrix of the last sample period.
+**SV-BVAR fits.** The responses of a :func:`bvarSvFit` result use the shock
+variances of the last sample period, held fixed over the horizon. With Cholesky
+identification the impact matrix of each kept draw is
+:math:`L^{-1} \operatorname{diag}(\exp(h_T / 2))`, recursive in the column order
+of the fitted data, first variable first. Sign restrictions rotate the Cholesky
+factor of the same covariance matrix. *irf.irf* is the pointwise median over the
+draws; *irf.irf_point* is empty, and so is *irf.fevd_point*. :func:`fevdCompute`
+gives the variance shares.
+
+With Cholesky identification every kept draw is used, also one whose VAR has a
+root on or outside the unit circle; *irf.n_unstable_draws* counts those. If the
+responses of a draw become infinite within the horizon, the call stops with a
+message, with either identification. It also stops when the responses would need
+more than 4 GB; use a smaller *h* or a fit with fewer kept draws. With sign restrictions *irf.n_unstable_draws* is 0, which does not mean
+that there are no such draws; see *fit.unstable_draw_fraction*.
+
+``"generalized"`` and ``"long_run"`` identification, zero restrictions,
+``shock_size="unit_own_impact"`` and *n_draws* stop with a message.
 
 **TVP-VAR-SV fits.** Each kept draw of a :func:`tvpSvFit` result holds its
 coefficients, contemporaneous relations and shock standard deviations at
@@ -494,7 +531,6 @@ used.
 References
 ----------
 
-- Antolin-Diaz, J. and J.F. Rubio-Ramirez (2018). "Narrative sign restrictions for SVARs." *American Economic Review*, 108(10), 2802-2829.
 - Arias, J.E., J.F. Rubio-Ramirez and D.F. Waggoner (2018). "Inference based on structural vector autoregressions identified with sign and zero restrictions: theory and applications." *Econometrica*, 86(2), 685-720.
 - Kilian, L. (1998). "Small-sample confidence intervals for impulse response functions." *Review of Economics and Statistics*, 80(2), 218-230.
 - Kilian, L. and H. Lutkepohl (2017). *Structural Vector Autoregressive Analysis*. Cambridge University Press. Chapter 12.

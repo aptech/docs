@@ -56,6 +56,9 @@ data covering both the Great Moderation and the Global Financial Crisis of 2008 
      - Use :func:`bvarPriorSelect`
      - Let the data choose via marginal likelihood optimization.
 
+With SSVS, :func:`bvarSvFit` needs ``lag1_prior_mean = 1``, its default, also
+for growth rates, and stops with a message at any other value.
+
 **Step 4: Do you need structural identification?**
 
 If you want to give IRFs a causal interpretation (e.g., "a monetary policy shock reduces output by X%"),
@@ -157,13 +160,8 @@ which improves density forecast calibration.
         - lagn(ln(data[., "EXUSUKx"]), 1));
     data = trimr(data, 1, 0);
 
-    struct bvarSvControl svctl;
-    svctl = bvarSvControlCreate();
-    svctl.p = 2;
     // Returns have weak serial dependence: center own-first-lag means at 0.
-    svctl.lag1_prior_mean = 0;
-    svctl.n_draws = 10000;
-    result = bvarSvFit(data, p=svctl.p, ctl=svctl);
+    result = bvarSvFit(data, p=2, lag1_prior_mean=0);
 
     // Future shocks and changing volatility contribute to the bands.
     dfc = bvarSvForecast(result, 12);
@@ -226,5 +224,5 @@ Function Comparison
      - Yes (SV)
      - Yes (Gibbs)
      - Heteroskedastic data, density forecasting
-     - 1-2s (10K draws)
+     - Slower: 40,000 sampler sweeps by default
 .. seealso:: Functions :func:`varFit`, :func:`bvarFit`, :func:`bvarSvFit`, :func:`bvarPriorSelect`

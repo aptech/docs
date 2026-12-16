@@ -75,14 +75,10 @@ Density Forecast Scores
 
     // Growth is centered at 0; persistent inflation and the funds rate at 1.
     result = bvarSvFit(y_train, p=1, lag1_prior_mean={ 0, 1, 1 }, quiet=1);
-    fctl = svForecastControlCreate();
-    fctl.store_draws = 1;
-    // Keep the stored ensemble compact; each posterior draw gets ten paths.
-    fctl.n_paths = 10;
-    dfc = bvarSvForecast(result, h, ctl=fctl, quiet=1);
+    dfc = bvarSvForecast(result, h, quiet=1);
 
-    // Path blocks have h rows; GDP growth is the first fitted variable.
-    // Scoring expects one row per path and one column per target quarter.
+    // Each simulated future takes h rows; GDP growth is the first fitted variable.
+    // Scoring expects one row per future and one column per target quarter.
     gdp_draws = reshape(dfc.draws[., 1], dfc.n_draws, h);
     crps = crpsEnsemble(gdp_draws, actual);
     log_loss = logScoreEnsemble(gdp_draws, actual);

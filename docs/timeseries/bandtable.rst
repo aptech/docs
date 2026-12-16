@@ -105,8 +105,9 @@ values in its columns.
 ``median`` is the centre of the result. For classical results it is the point
 estimate or point forecast. The ``mean`` column is absent where the result
 stores no mean, for example the forecasts of :func:`arimaForecast`,
-:func:`varForecast` and :func:`tvpSvForecast`. The ``origin`` of a
-:func:`bvarRollingOrigin` table is the first date, or row, that was forecast.
+:func:`varForecast`, :func:`bvarSvForecast` and :func:`tvpSvForecast`. The
+``origin`` of a :func:`bvarRollingOrigin` table is the first date, or row, that
+was forecast.
 
 For an :func:`irfCompute` result computed with ``cumulative=1`` the table
 holds the cumulative responses (*irf.cirf*) and their bands

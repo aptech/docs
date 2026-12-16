@@ -154,7 +154,7 @@ estimation, inference, and applications to oil markets and monetary policy.
    * - 16
      - Large BVARs
      - :func:`bvarFit`, :func:`bvarSvFit`
-     - Scale to 20 variables. Compare conjugate BVAR (3s) vs SV-BVAR (8s) on large system.
+     - Scale to 20 variables. Compare the conjugate BVAR with the SV-BVAR on a large system.
 
 Hyndman & Athanasopoulos (2021) — *Forecasting: Principles and Practice* (3rd ed.)
 ------------------------------------------------------------------------------------

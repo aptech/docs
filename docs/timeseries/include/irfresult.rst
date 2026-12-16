@@ -50,13 +50,19 @@
      - String, ``"var"``, ``"bvar"``, ``"bvar_sv"``, ``"tvp_sv"``, or ``"VECM, rank r"`` with the fitted rank for :func:`vecmFit` results.
 
    * - irf.n_draws
-     - Scalar, number of posterior draws used (the kept draws for :func:`tvpSvFit` results); for :func:`varFit` results the number of bootstrap replicates (0 for point responses only).
+     - Scalar, number of posterior draws used: the kept draws for :func:`bvarSvFit` and :func:`tvpSvFit` results, and the accepted draws under sign identification; for :func:`varFit` results the number of bootstrap replicates (0 for point responses only).
 
    * - irf.restrictions
      - Nx4 string array, sign identification only: the restrictions as resolved against the fit (variable, shock, horizons, sign).
 
    * - irf.n_unstable_draws
-     - Scalar, :func:`varFit` bootstrap bands: replicates whose least-squares VAR had a root on or outside the unit circle and were left without bias correction. Long-run :func:`bvarFit` responses: posterior draws whose VAR has a root on or outside the unit circle.
+     - Scalar, how many VARs have a root on or outside the unit circle. :func:`varFit` bootstrap bands: the replicates whose least-squares VAR has one, which are left without bias correction. Long-run :func:`bvarFit` responses, and Cholesky responses of :func:`bvarSvFit` results: the posterior draws that have one; they are used like the others. 0 for other results, also where such draws exist.
+
+   * - irf.n_singular_long_run_draws
+     - Scalar, long-run :func:`bvarFit` responses: posterior draws left out because their long-run impact matrix cannot be computed. 0 otherwise.
+
+   * - irf.weight_ess
+     - Scalar, :func:`bvarFit` responses with zero restrictions: effective sample size of the weights of the accepted draws. 0 otherwise.
 
    * - irf.bands_message
      - String, :func:`varFit` results: why the bands are missing, or a note that the bias correction left a root on or outside the unit circle (the estimate, or a count of replicates). ``""`` otherwise.

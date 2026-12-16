@@ -8,7 +8,7 @@ Compute the forecast error variance decomposition from impulse responses.
 Format
 ------
 
-.. function:: fevd = fevdCompute(irf)
+.. function:: fevd = fevdCompute(irf, quiet=0)
 
    :param irf: an instance of an :class:`irfResult` structure from :func:`irfCompute`.
    :type irf: struct
@@ -75,6 +75,35 @@ With posterior bands
     tbl = bandTable(bfevd, "gdp_growth", shock="monetary");
     print tbl[8, "lower_68" "median" "upper_68"];
 
+From a BVAR with stochastic volatility
+++++++++++++++++++++++++++++++++++++++
+
+Continuing the example above:
+
+::
+
+    svfit = bvarSvFit(y, p=2, lag1_prior_mean={ 0, 1, 1 }, quiet=1);
+    sirf = irfCompute(svfit, 8, quiet=1);
+
+    // Shares at the shock variances of 2019Q4, the last sample period
+    sfevd = fevdCompute(sirf);
+
+The printout for the funds rate:
+
+::
+
+    Variable fed_funds (posterior median)
+    h      gdp_growth   inflation   fed_funds
+    -----------------------------------------
+    1          0.0021      0.0006      0.9966
+    2          0.0067      0.0022      0.9893
+    3          0.0133      0.0038      0.9798
+    4          0.0193      0.0049      0.9710
+    5          0.0243      0.0057      0.9639
+    6          0.0283      0.0063      0.9584
+    7          0.0312      0.0068      0.9539
+    8          0.0336      0.0071      0.9505
+
 Remarks
 -------
 
@@ -126,9 +155,10 @@ the bands suit shares clearly inside (0, 1) better than shares near 0 or
 **Posterior results.** For posterior responses the shares are computed for
 each draw and then summarized; *fevd.fevd* is the pointwise median and
 *fevd.bands* the pointwise bands. Medians of shares need not sum exactly to
-1; each draw's shares do. :func:`bvarSvFit` results with Cholesky
-identification carry no draw-by-draw shares, so :func:`fevdCompute` does
-not accept them.
+1; each draw's shares do. For :func:`bvarSvFit` results the shares use the
+shock variances of the last sample period at every horizon. Responses of
+:func:`tvpSvFit` results carry no shares, so :func:`fevdCompute` does not accept
+them.
 
 **Sign restrictions.** Only the restricted shocks are identified; the
 other shocks are an arbitrary rotation, so their individual shares mean

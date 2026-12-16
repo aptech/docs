@@ -165,11 +165,12 @@ levels, and there is no legend: the history is a black line, the forecast a
 blue line and the bands are shaded, narrower bands darker.
 
 **Dates:** The time axis uses the dates stored in the fit when the data had a
-date column, otherwise 1, 2, ..., N. :func:`bvarSvFit` results store no dates;
-pass *dates* to label their axis. Pass the forecast of the same fit: when the
-fit and the forecast both carry dates and *dates* is not given, forecast dates
-that are not the next periods after the fitted dates are refused. A history
-with missing periods is drawn on a decimal-year axis.
+date column, otherwise 1, 2, ..., N. For :func:`bvarSvFit` results the axis is
+1, 2, ..., N unless *dates* is given; pass ``dates=asDate(fit.dates)``. Pass
+the forecast of the same fit: when the fit and the forecast both carry dates
+and *dates* is not given, forecast dates that are not the next periods after
+the fitted dates are refused. A history with missing periods is drawn on a
+decimal-year axis.
 
 **Bands:** The bands are those of the forecast, at its levels. Some ETS models
 have no analytic prediction interval; their plot shows the point forecast only.
