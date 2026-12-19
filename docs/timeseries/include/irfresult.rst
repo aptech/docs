@@ -2,7 +2,7 @@
    :widths: auto
 
    * - irf.irf
-     - (h+1)·m x m matrix, the responses: point estimates for a :func:`varFit` or :func:`vecmFit` result, using its chosen residual covariance for one-standard-deviation shocks, pointwise posterior medians otherwise. Rows h·m+1 to (h+1)·m hold horizon h; element [i, j] of that block is the response of variable i to shock j. The first block (h = 0) is the impact matrix.
+     - (h+1)·m x m matrix, the responses: point estimates for a :func:`varFit` or :func:`vecmFit` result, using its chosen residual covariance, pointwise posterior medians otherwise. Rows h·m+1 to (h+1)·m hold horizon h; element [i, j] of that block is the response of variable i to shock j. The first block (h = 0) is the impact matrix. Each column is scaled to the shock size in *irf.shock_size* and *irf.shock_scale*.
 
    * - irf.bands
      - Array of :class:`band` structures, one per level: credible bands for posterior fits, bootstrap confidence bands for :func:`varFit` results (see Remarks of :func:`irfCompute`). ``irf.bands[k].lower`` and ``irf.bands[k].upper`` have the layout of *irf.irf*; ``irf.bands[k].level`` is the central mass.
@@ -17,7 +17,7 @@
      - Array of :class:`band` structures for *irf.cirf* (results with bands and ``cumulative=1``).
 
    * - irf.irf_point
-     - :func:`bvarFit` results with Cholesky identification: responses at the posterior mean of the coefficients and covariance matrix. Empty otherwise.
+     - :func:`bvarFit` results with Cholesky identification: responses at the posterior mean of the coefficients and covariance matrix, to shocks of the size in *irf.shock_size* and *irf.shock_scale*. Empty otherwise.
 
    * - irf.fevd, irf.fevd_bands, irf.fevd_point
      - Forecast error variance shares read by :func:`fevdCompute`: posterior shares computed draw by draw with their credible bands, or, for :func:`varFit` results with bootstrap bands and one-standard-deviation shocks, bootstrap bands of the shares in *irf.fevd_bands* (*irf.fevd* is then empty; :func:`fevdCompute` computes the point shares from *irf.irf*). Empty when the result has none.
@@ -38,7 +38,10 @@
      - String, ``"cholesky"``, ``"generalized"``, ``"sign"`` or ``"long_run"``.
 
    * - irf.shock_size
-     - String, the shock size: ``"one_sd"`` or ``"unit_own_impact"``; :func:`tvpSvFit` results also ``"average"``. A :func:`bvarSvFit` result's ``"one_sd"`` is one standard deviation at the last sample period.
+     - String, the shock size: ``"one_sd"`` or ``"unit_own_impact"``; :func:`tvpSvFit` results also ``"average"``. A :func:`bvarSvFit` result's ``"one_sd"`` is one standard deviation at the last sample period. A number given as *shock_size* gives ``"unit_own_impact"``, with the number in *irf.shock_scale*.
+
+   * - irf.shock_scale
+     - Scalar, the impact of each shock on its own variable when *shock_size* was a number; 1 otherwise.
 
    * - irf.fit_date
      - :func:`tvpSvFit` results: the fit date of the responses, as stored in *fit.fit_dates*. Empty for other fits.

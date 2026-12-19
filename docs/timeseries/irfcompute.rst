@@ -58,7 +58,7 @@ Format
 
    :type identification: string
 
-   :param shock_size: Optional keyword, the size of each shock. Default = ``"one_sd"``. Read ignoring case.
+   :param shock_size: Optional keyword, the size of each shock: a string, read ignoring case, or a number. Default = ``"one_sd"``.
 
        .. list-table::
            :widths: auto
@@ -66,12 +66,14 @@ Format
            * - "one_sd"
              - One standard deviation (default). For :func:`bvarSvFit` results, one standard deviation at the last sample period; for :func:`tvpSvFit` results, at *fit_date*.
            * - "unit_own_impact"
-             - Each shock moves its own variable by exactly 1 on impact. Cholesky identification of :func:`varFit`, :func:`vecmFit` and :func:`tvpSvFit` results.
+             - Each shock moves its own variable by exactly 1 on impact.
+           * - a number *x*
+             - Each shock moves its own variable by *x* on impact, for example ``0.25`` for a quarter-point rise in an interest rate, or ``-0.25`` for a fall. The responses are *x* times those of ``"unit_own_impact"``.
            * - "average"
              - :func:`tvpSvFit` results only: the contemporaneous relations at *fit_date*, with each shock's standard deviation set to that draw's geometric mean over all fit dates (exp of the average of h/2). The shock has the same size at every date.
 
-       Generalized, sign-restricted and long-run responses, and every response from a :func:`bvarFit` or :func:`bvarSvFit` result, are to one-standard-deviation shocks; another *shock_size* stops with a message, as does an empty string.
-   :type shock_size: string
+       ``"unit_own_impact"`` and a number need Cholesky identification, and apply to results of every fit. For posterior and bootstrap bands, ``"unit_own_impact"`` divides each draw's responses by that draw's own impacts before the median and the bands are taken; a number *x* then multiplies the median and the band edges by *x*, which is the same as multiplying each draw, up to rounding. With a negative *x* each band's lower edge comes from the upper edge of the ``"unit_own_impact"`` band, and the reverse. *irf.shock_size* is then ``"unit_own_impact"`` and *irf.shock_scale* holds *x*. Generalized, sign-restricted and long-run responses are to one-standard-deviation shocks; another *shock_size* stops with a message, as do an empty string, 0, a missing, infinite or complex value, more than one number, a number so large that the responses overflow, and any unit-shock request whose responses are not finite (for example an explosive model at a long horizon).
+   :type shock_size: string or scalar
 
    :param restrictions: Optional keyword, sign and zero restrictions from :func:`signRestrictions`, or the restriction table itself.
    :type restrictions: struct or Nx4 string array
@@ -146,6 +148,11 @@ Cholesky responses from a VAR, with bootstrap bands
 
     // Normalize each own-variable impact to 1
     irf_unit = irfCompute(fit, 12, shock_size="unit_own_impact");
+
+    // A funds rate shock that raises the rate by 0.25 on impact:
+    // the response of GDP growth
+    irf_25 = irfCompute(fit, 12, shock_size=0.25, quiet=1);
+    print h ~ irf_25.irf[gdp_row, 3];
 
 The printout starts with the model, the number of bootstrap replicates, the
 shock description and the bands, followed by one table per shock. Row *h*
@@ -379,8 +386,9 @@ bands (Kilian 1998), computed as in Kilian and Lutkepohl (2017, chapter 12):
    original code takes its percentiles by another rule, so its band edges
    can differ slightly from these on the same replicates.
 
-With one-standard-deviation shocks the same replicates also give bands for
-the forecast error variance shares, which :func:`fevdCompute` returns.
+The same replicates also give bands for the forecast error variance shares,
+which :func:`fevdCompute` returns from responses to one-standard-deviation
+shocks.
 
 *irf.irf* remains the least-squares point response, so a band need not be
 centered on it. Data with a constant are demeaned before the bootstrap,
@@ -501,7 +509,9 @@ identification the impact matrix of each kept draw is
 of the fitted data, first variable first. Sign restrictions rotate the Cholesky
 factor of the same covariance matrix. *irf.irf* is the pointwise median over the
 draws; *irf.irf_point* is empty, and so is *irf.fevd_point*. :func:`fevdCompute`
-gives the variance shares.
+gives the variance shares. With ``shock_size="unit_own_impact"`` or a number,
+the impact matrix of each draw is :math:`L^{-1}` (times the number), which does
+not depend on the variances of the last sample period.
 
 With Cholesky identification every kept draw is used, also one whose VAR has a
 root on or outside the unit circle; *irf.n_unstable_draws* counts those. If the
@@ -511,7 +521,8 @@ more than 4 GB; use a smaller *h* or a fit with fewer kept draws. With sign rest
 that there are no such draws; see *fit.unstable_draw_fraction*.
 
 ``"generalized"`` and ``"long_run"`` identification, zero restrictions,
-``shock_size="unit_own_impact"`` and *n_draws* stop with a message.
+*n_draws*, and ``shock_size="unit_own_impact"`` or a number with sign
+restrictions stop with a message.
 
 **TVP-VAR-SV fits.** Each kept draw of a :func:`tvpSvFit` result holds its
 coefficients, contemporaneous relations and shock standard deviations at

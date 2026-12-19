@@ -167,7 +167,10 @@ nothing. The printout shows the identified shocks only, and
 shares plus the remaining shocks' combined share sum to 1.
 
 **Shock size.** Variance shares need one-standard-deviation shocks, so
-responses computed with ``shock_size="unit_own_impact"`` are rejected.
+responses computed with ``shock_size="unit_own_impact"`` or a number are
+rejected. The shares do not depend on the shock size: compute them from the
+default responses, ``f = fevdCompute(irfCompute(fit, h));``. Responses from
+:func:`tvpSvFit` results carry no variance shares at any shock size.
 
 References
 ----------
