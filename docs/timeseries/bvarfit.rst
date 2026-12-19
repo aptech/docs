@@ -43,7 +43,7 @@ Format
    :param lag1_prior_mean: Optional keyword, numeric prior mean of each variable's own first-lag coefficient: one value for all variables or one per variable, each in [0,1]. Use 1 for persistent levels and rates, 0 for growth rates. Default = 1. The search holds these means fixed.
    :type lag1_prior_mean: scalar or Mx1 vector
 
-   :param overall_tightness: Optional keyword, how hard the prior pulls: roughly the prior standard deviation of each variable's coefficient on its own first lag. Smaller values pull harder. A number holds it at that value; ``bvarChoose(start)`` chooses it by marginal likelihood before the fit (see the Remarks). Default = 0.2.
+   :param overall_tightness: Optional keyword, how hard the prior pulls: roughly the prior standard deviation of each variable's coefficient on its own first lag. Smaller values pull harder. A number holds it at that value; ``bvarChoose(start)`` chooses it before the fit, by default at the posterior mode (see the Remarks). Default = 0.2.
    :type overall_tightness: scalar or struct
 
    :param lag_decay: Optional keyword, how much harder longer lags are pulled: the prior standard deviation for lag *l* is the one for lag 1 divided by :math:`l^{\text{lag\_decay}}`. A number, or ``bvarChoose(start)`` to choose it. Default = 1.
@@ -147,22 +147,22 @@ The output starts:
     Equation 1: gdp_growth (own first-lag prior mean 0)
     Regressor          Center      SD  Lower 68%  Upper 68%
     -------------------------------------------------------
-    Constant           1.5249  0.8405     0.6868     2.3681
-    gdp_growth(-1)     0.1696  0.0676     0.1011     0.2358
-    inflation(-1)     -0.1486  0.0962    -0.2450    -0.0538
-    unemployment(-1)  -1.0931  0.6748    -1.7798    -0.4458
-    fed_funds(-1)      0.0244  0.2025    -0.1715     0.2305
-    gdp_growth(-2)     0.1191  0.0556     0.0642     0.1752
-    inflation(-2)     -0.0691  0.0864    -0.1550     0.0180
-    unemployment(-2)   1.3124  0.6629     0.6700     1.9808
-    fed_funds(-2)     -0.0059  0.1961    -0.2065     0.1873
+    Constant           1.5249  0.8334     0.6979     2.3519
+    gdp_growth(-1)     0.1696  0.0670     0.1030     0.2361
+    inflation(-1)     -0.1486  0.0944    -0.2422    -0.0550
+    unemployment(-1)  -1.0931  0.6757    -1.7636    -0.4226
+    fed_funds(-1)      0.0244  0.1994    -0.1734     0.2223
+    gdp_growth(-2)     0.1191  0.0549     0.0646     0.1736
+    inflation(-2)     -0.0691  0.0858    -0.1543     0.0160
+    unemployment(-2)   1.3124  0.6657     0.6518     1.9729
+    fed_funds(-2)     -0.0059  0.1931    -0.1976     0.1858
 
 and continues with the other three equations in the same layout, ending:
 
 ::
 
     Center: analytic matrix-t posterior mean (= median = mode).
-    SD and 68% interval: equal-tailed quantiles of 5,000 posterior draws.
+    SD and 68% interval: exact (Student-t posterior of each coefficient).
 
 Choosing the lag order by marginal likelihood
 ++++++++++++++++++++++++++++++++++++++++++++++
@@ -222,7 +222,7 @@ Levels data and the sum-of-coefficients prior
     // the data of Giannone, Lenza and Primiceri (2015)
     data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/glp_2015_datasw.csv"));
 
-    // The control struct sets the fields that have no keyword: here the
+    // The control struct can hold every setting. Here it turns on the
     // sum-of-coefficients prior, which pulls the lag sums toward a unit root
     struct bvarControl ctl;
     ctl = bvarControlCreate();
@@ -233,7 +233,7 @@ Levels data and the sum-of-coefficients prior
     ctl.quiet = 1;
     with_soc = bvarFit(data, p=ctl.p, ctl=ctl);
 
-    ctl.soc_tightness = 0;
+    ctl.soc_tightness = {};
     without_soc = bvarFit(data, p=ctl.p, ctl=ctl);
 
     print "Log ML with the sum-of-coefficients prior:    " sprintf(
@@ -253,7 +253,7 @@ The output is:
     Log ML without it:                            3094.62
 
 On these data the prior raises the log marginal likelihood by 13.6. To
-choose the tightness values by marginal likelihood instead, mark them with
+choose the prior settings by posterior mode instead, mark them with
 :func:`bvarChoose`:
 ``bvarFit(data, p=5, overall_tightness=bvarChoose(), lag_decay=bvarChoose(), soc_tightness=bvarChoose())``
 chooses the overall and sum-of-coefficients tightness and the lag decay,
@@ -365,10 +365,11 @@ pulls toward a persistent series the data do not show; a zero center on a
 level pulls toward a series that returns quickly to its mean.
 
 **Choosing the conjugate prior in the same call.** A prior setting given as a plain
-number is held at that value. Given as ``bvarChoose(x)``, it is chosen by
-marginal likelihood before the fit, starting at *x* (``bvarChoose()`` starts
-at the setting's value in *ctl*, or its default), and the model is then
-fitted at the values found. The settings :func:`bvarPriorSelect` can choose,
+number is held at that value. Given as ``bvarChoose(x)``, it is chosen
+before the fit, starting at *x* (``bvarChoose()`` starts at the setting's
+value in *ctl*, or its default), and the model is then fitted at the values
+found. The choice is the posterior mode of the settings, or the maximum of
+the marginal likelihood with ``choose_by="ml"``. The settings :func:`bvarPriorSelect` can choose,
 and the combinations it offers, apply here too. The result is the fit that
 :func:`bvarPriorSelect` with the same keywords followed by
 ``bvarFit(y, p=ps.fit_settings.p, ctl=ps.fit_settings)`` gives, and *result.prior_search* holds that
