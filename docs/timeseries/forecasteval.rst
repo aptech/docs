@@ -55,7 +55,7 @@ Format
    :param dm: Optional keyword, Diebold-Mariano variant passed to :func:`dmTest`: ``"hln"``, ``"hac_hln_t"`` or ``"asymptotic"``. Default = ``"hln"``.
    :type dm: string
 
-   :param periods: Optional keyword, sub-period reports: one row per period giving the first and last date forecast, for example ``{ "2010-Q1" "2014-Q4", "2015-Q1" "2019-Q4" }`` (row numbers for undated data). The RMSE and mean error tables are repeated for the dates forecast inside each period. With one model, the sub-period heading reads “Dates forecast …: RMSE”. With multiple models, the heading names the comparison benchmark.
+   :param periods: Optional keyword, sub-period reports: one row per period giving the first and last date forecast, for example ``{ "2010-Q1" "2014-Q4", "2015-Q1" "2019-Q4" }`` (row numbers for undated data). The point forecast accuracy and bias table is repeated for the dates forecast inside each period.
    :type periods: Qx2 string array or matrix
 
    :param seed: Optional keyword, random seed for BVAR and TVP-VAR-SV draws. At start date *i*, the fit and forecast each use *seed* + *i* - 1. A TVP-VAR-SV model requires a nonnegative seed. Default = 42.
@@ -89,52 +89,62 @@ The output is:
 
 ::
 
-    Pseudo out-of-sample forecast evaluation: Flow
+    Forecast evaluation: Flow
     ================================================================================
-    Estimation samples: 1871-1920 (first), expanding to 1871-1969; 50 start dates
-    RMSE relative to naive (below 1 is better).
-    Diebold-Mariano test vs naive: * 10%  ** 5%  *** 1%
+    Initial sample       1871-1920
+    Forecast origins     1920-1969 (50 annual)
+    Estimation window    Expanding
+    Benchmark            naive
 
-    Horizon  naive RMSE  ARIMA(0,1,1)  ARIMA(1,1,1)  Obs
-    ----------------------------------------------------
-    1             138.1       0.83**        0.82***   50
-    2             150.9       0.79***       0.77***   49
-    3             140.1       0.87**        0.83**    48
-    4             159.2       0.81***       0.77***   47
-    5             164.7       0.79***       0.75***   46
+    Point forecast accuracy and bias
+    h   N  Model          RMSE  Ratio     DM p  Mean error  Bias p
+    --------------------------------------------------------------
+    1  50  naive         138.1  1.000        -        -1.6  0.9339
+           ARIMA(0,1,1)  114.3  0.828   0.0264        -3.2  0.8441
+           ARIMA(1,1,1)  112.9  0.818   0.0062        -1.7  0.9155
 
-    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
-    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
+    2  49  naive         150.9  1.000        -        -2.8  0.8982
+           ARIMA(0,1,1)  119.8  0.794   0.0037        -2.1  0.9136
+           ARIMA(1,1,1)  116.8  0.774   0.0026        -0.1  0.9974
 
-    Horizon  naive  ARIMA(0,1,1)  ARIMA(1,1,1)
-    ------------------------------------------
-    1         -1.6          -3.2          -1.7
-    2         -2.8          -2.1          -0.1
-    3         -5.5          -1.7           0.7
-    4         -4.4          -0.7           1.8
-    5         -7.0           0.3           2.7
+    3  48  naive         140.1  1.000        -        -5.5  0.8143
+           ARIMA(0,1,1)  121.3  0.865   0.0404        -1.7  0.9389
+           ARIMA(1,1,1)  116.9  0.834   0.0262         0.7  0.9715
 
-    Share of outcomes inside the 68% band (%)
+    4  47  naive         159.2  1.000        -        -4.4  0.8692
+           ARIMA(0,1,1)  128.5  0.807   0.0002        -0.7  0.9773
+           ARIMA(1,1,1)  122.3  0.768  <0.0001         1.8  0.9362
 
-    Horizon  ARIMA(0,1,1)  ARIMA(1,1,1)
-    -----------------------------------
-    1                  82            80
-    2                  82            82
-    3                  77            79
-    4                  77            79
-    5                  80            80
+    5  46  naive         164.7  1.000        -        -7.0  0.8122
+           ARIMA(0,1,1)  130.1  0.790   0.0019         0.3  0.9897
+           ARIMA(1,1,1)  123.6  0.750   0.0092         2.7  0.9092
 
-    Share of outcomes inside the 90% band (%)
+    Prediction intervals
+    h   N  Model         68% coverage  90% coverage
+    -----------------------------------------------
+    1  50  ARIMA(0,1,1)          82.0          96.0
+           ARIMA(1,1,1)          80.0          98.0
 
-    Horizon  ARIMA(0,1,1)  ARIMA(1,1,1)
-    -----------------------------------
-    1                  96            98
-    2                  98            98
-    3                 100            98
-    4                  96            98
-    5                 100            98
+    2  49  ARIMA(0,1,1)          81.6          98.0
+           ARIMA(1,1,1)          81.6          98.0
 
-    Failed fits: none
+    3  48  ARIMA(0,1,1)          77.1         100.0
+           ARIMA(1,1,1)          79.2          97.9
+
+    4  47  ARIMA(0,1,1)          76.6          95.7
+           ARIMA(1,1,1)          78.7          97.9
+
+    5  46  ARIMA(0,1,1)          80.4         100.0
+           ARIMA(1,1,1)          80.4          97.8
+
+    Coverage is the percentage of outcomes inside the prediction interval.
+
+    h is years ahead. N counts matched outcomes.
+    Ratio is RMSE relative to naive (below 1 is better).
+    DM p tests equal squared loss against naive (Diebold-Mariano).
+    Mean error averages actual minus forecast. Bias p tests zero mean error (Newey-West).
+
+    Failed fits: none of 150
 
 For pre-specified VAR and BVAR settings, a full-sample fit can supply the
 model recipe; its coefficients are re-estimated at every start date. If you
@@ -169,54 +179,63 @@ The output is:
 
 ::
 
-    Pseudo out-of-sample forecast evaluation: defl
+    Forecast evaluation: defl
     ================================================================================
-    Estimation samples: 1960Q1-2009Q4 (first), expanding to 1960Q1-2019Q3; 40 start dates
-    Models refitted at every start date; lag order and prior settings held as given.
-    BVAR forecasts scored at the mean of the predictive draws.
-    RMSE relative to AR(bic) (below 1 is better).
-    Diebold-Mariano test vs AR(bic): * 10%  ** 5%  *** 1%
+    Initial sample       1960Q1-2009Q4
+    Forecast origins     2009Q4-2019Q3 (40 quarterly)
+    Estimation window    Expanding, refitted at each origin
+    Benchmark            AR(bic)
+    BVAR point forecast  Predictive mean
 
-    Horizon  AR(bic) RMSE   VAR(2)  Minnesota BVAR  Obs
-    ---------------------------------------------------
-    1              0.2291  0.99               0.98   40
-    2              0.2386  1.04               1.02   39
-    3              0.2367  1.02               0.97   38
-    4              0.2366  1.06**             0.97   37
+    Point forecast accuracy and bias
+    h   N  Model             RMSE  Ratio    DM p  Mean error  Bias p
+    ----------------------------------------------------------------
+    1  40  AR(bic)         0.2291  1.000       -     -0.0243  0.5003
+           VAR(2)          0.2269  0.990  0.6778     -0.0265  0.4574
+           Minnesota BVAR  0.2242  0.979  0.3183     -0.0145  0.6820
 
-    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
-    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
+    2  39  AR(bic)         0.2386  1.000       -     -0.0374  0.3569
+           VAR(2)          0.2485  1.041  0.1979     -0.0502  0.2233
+           Minnesota BVAR  0.2428  1.017  0.5550     -0.0289  0.4751
 
-    Horizon  AR(bic)      VAR(2)  Minnesota BVAR
-    --------------------------------------------
-    1        -0.0243  -0.0265            -0.0157
-    2        -0.0374  -0.0502            -0.0298
-    3        -0.0555  -0.0786*           -0.0489
-    4        -0.0723  -0.1086**          -0.0695
+    3  38  AR(bic)         0.2367  1.000       -     -0.0555  0.1811
+           VAR(2)          0.2413  1.019  0.2305     -0.0786  0.0542
+           Minnesota BVAR  0.2298  0.971  0.1868     -0.0479  0.2268
 
-    Share of outcomes inside the 68% band (%)
+    4  37  AR(bic)         0.2366  1.000       -     -0.0723  0.1164
+           VAR(2)          0.2504  1.058  0.0269     -0.1086  0.0155
+           Minnesota BVAR  0.2293  0.969  0.1066     -0.0687  0.1089
 
-    Horizon  AR(bic)  VAR(2)  Minnesota BVAR
-    ----------------------------------------
-    1             78      78              85
-    2             82      79              82
-    3             84      84              84
-    4             89      92              92
+    Prediction intervals
+    h   N  Model           68% coverage  90% coverage
+    -------------------------------------------------
+    1  40  AR(bic)                 77.5          90.0
+           VAR(2)                  77.5          90.0
+           Minnesota BVAR          82.5          90.0
 
-    Share of outcomes inside the 90% band (%)
+    2  39  AR(bic)                 82.1          92.3
+           VAR(2)                  79.5          89.7
+           Minnesota BVAR          82.1          92.3
 
-    Horizon  AR(bic)  VAR(2)  Minnesota BVAR
-    ----------------------------------------
-    1             90      90              90
-    2             92      90              92
-    3             97      97              97
-    4            100     100             100
+    3  38  AR(bic)                 84.2          97.4
+           VAR(2)                  84.2          97.4
+           Minnesota BVAR          84.2         100.0
 
-    Failed fits: none
+    4  37  AR(bic)                 89.2         100.0
+           VAR(2)                  91.9         100.0
+           Minnesota BVAR          91.9         100.0
+
+    Coverage is the percentage of outcomes inside the prediction interval.
+
+    h is quarters ahead. N counts matched outcomes.
+    Ratio is RMSE relative to AR(bic) (below 1 is better).
+    DM p tests equal squared loss against AR(bic) (Diebold-Mariano).
+    Mean error averages actual minus forecast. Bias p tests zero mean error (Newey-West).
+
+    Failed fits: none of 120
 
 Add ``scores=`` to judge the whole forecast distribution, not only the point
-forecast. The RMSE, mean error and coverage tables are unchanged; two tables
-follow them:
+forecast. The second table adds CRPS and Log loss beside interval coverage.
 
 ::
 
@@ -234,36 +253,42 @@ follow them:
         scores={ "crps", "logscore" }
     );
 
-The output ends with:
+The report ends with the interval and score table followed by a key to the columns.
 
 ::
 
-    Mean CRPS (lower is better)
+    Prediction intervals and density scores
+    h   N  Model         68% coverage  90% coverage  CRPS  Log loss
+    ---------------------------------------------------------------
+    1  50  ARIMA(0,1,1)          82.0          96.0  66.4     6.237
+           ARIMA(1,1,1)          80.0          98.0  65.8     6.223
 
-    Horizon  ARIMA(0,1,1)  ARIMA(1,1,1)
-    -----------------------------------
-    1                66.4          65.8
-    2                69.4          68.3
-    3                70.9          69.0
-    4                75.0          71.8
-    5                76.3          72.8
+    2  49  ARIMA(0,1,1)          81.6          98.0  69.4     6.282
+           ARIMA(1,1,1)          81.6          98.0  68.3     6.277
 
-    Mean log score: minus the log predictive density at the outcome (lower is better)
+    3  48  ARIMA(0,1,1)          77.1         100.0  70.9     6.307
+           ARIMA(1,1,1)          79.2          97.9  69.0     6.291
 
-    Horizon  ARIMA(0,1,1)  ARIMA(1,1,1)
-    -----------------------------------
-    1               6.237         6.223
-    2               6.282         6.277
-    3               6.307         6.291
-    4               6.355         6.322
-    5               6.374         6.334
+    4  47  ARIMA(0,1,1)          76.6          95.7  75.0     6.355
+           ARIMA(1,1,1)          78.7          97.9  71.8     6.322
 
+    5  46  ARIMA(0,1,1)          80.4         100.0  76.3     6.374
+           ARIMA(1,1,1)          80.4          97.8  72.8     6.334
+
+    Coverage is the percentage of outcomes inside the prediction interval.
+    Log loss is minus the log predictive density at the outcome.
+    Lower mean scores are better.
     Scores: normal density from each model's forecast standard error.
 
-    Failed fits: none
+    h is years ahead. N counts matched outcomes.
+    Ratio is RMSE relative to naive (below 1 is better).
+    DM p tests equal squared loss against naive (Diebold-Mariano).
+    Mean error averages actual minus forecast. Bias p tests zero mean error (Newey-West).
+
+    Failed fits: none of 150
 
 The naive benchmark has no forecast distribution, so it has no scores. The
-ARIMA(1,1,1) model has the lower CRPS and log score at every horizon, in line
+ARIMA(1,1,1) model has the lower CRPS and log loss at every horizon, in line
 with its lower RMSE. The CRPS is in the units of the data (here the river's
 flow). The log score also depends on the units: multiplying the data by c
 adds log c to every log score, so compare log scores only between models of
@@ -346,137 +371,121 @@ The output is:
 
 ::
 
-    Pseudo out-of-sample forecast evaluation: a
+    Forecast evaluation: a
     ================================================================================
-    Estimation samples: rows 1-47 (first), expanding to rows 1-54; 8 start dates
-    Models refitted at every start date; lag order and prior settings held as given.
-    VECM rank, lag order, deterministic case and seasonals held fixed at every start date.
-    RMSE relative to Differences (below 1 is better).
-    Diebold-Mariano test vs Differences: * 10%  ** 5%  *** 1%
+    Initial sample       rows 1-47
+    Forecast origins     rows 47-54 (8)
+    Estimation window    Expanding, refitted at each origin
+    Benchmark            Differences
+    VECM settings        Fixed rank, lags, deterministic case and seasonals
 
-    Horizon  Differences RMSE  VECM  Obs
-    ------------------------------------
-    1                  0.0206  1.03    8
+    Point forecast accuracy and bias
+    h  N  Model          RMSE  Ratio    DM p  Mean error  Bias p
+    ------------------------------------------------------------
+    1  8  Differences  0.0206  1.000       -      0.0001  0.9932
+          VECM         0.0212  1.031  0.9272     -0.0120  0.0512
 
-    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
-    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
+    Prediction intervals
+    h  N  Model        68% coverage  90% coverage
+    ---------------------------------------------
+    1  8  Differences          87.5          87.5
+          VECM                 62.5          87.5
 
-    Horizon  Differences        VECM
-    --------------------------------
-    1             0.0001  -0.0120*
+    Coverage is the percentage of outcomes inside the prediction interval.
 
-    Share of outcomes inside the 68% band (%)
+    h is periods ahead. N counts matched outcomes.
+    Ratio is RMSE relative to Differences (below 1 is better).
+    DM p tests equal squared loss against Differences (Diebold-Mariano).
+    Mean error averages actual minus forecast. Bias p tests zero mean error (Newey-West).
 
-    Horizon  Differences  VECM
-    --------------------------
-    1                 88    62
+    Failed fits: none of 16
 
-    Share of outcomes inside the 90% band (%)
-
-    Horizon  Differences  VECM
-    --------------------------
-    1                 88    88
-
-    Failed fits: none
-
-    Pseudo out-of-sample forecast evaluation: b
+    Forecast evaluation: b
     ================================================================================
-    Estimation samples: rows 1-47 (first), expanding to rows 1-54; 8 start dates
-    Models refitted at every start date; lag order and prior settings held as given.
-    VECM rank, lag order, deterministic case and seasonals held fixed at every start date.
-    RMSE relative to Differences (below 1 is better).
-    Diebold-Mariano test vs Differences: * 10%  ** 5%  *** 1%
+    Initial sample       rows 1-47
+    Forecast origins     rows 47-54 (8)
+    Estimation window    Expanding, refitted at each origin
+    Benchmark            Differences
+    VECM settings        Fixed rank, lags, deterministic case and seasonals
 
-    Horizon  Differences RMSE  VECM  Obs
-    ------------------------------------
-    1                  0.0157  1.09    8
+    Point forecast accuracy and bias
+    h  N  Model          RMSE  Ratio    DM p  Mean error  Bias p
+    ------------------------------------------------------------
+    1  8  Differences  0.0157  1.000       -     -0.0062  0.2190
+          VECM         0.0171  1.090  0.6165     -0.0002  0.9796
 
-    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
-    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
+    Prediction intervals
+    h  N  Model        68% coverage  90% coverage
+    ---------------------------------------------
+    1  8  Differences          87.5         100.0
+          VECM                 75.0         100.0
 
-    Horizon  Differences     VECM
-    -----------------------------
-    1            -0.0062  -0.0002
+    Coverage is the percentage of outcomes inside the prediction interval.
 
-    Share of outcomes inside the 68% band (%)
+    h is periods ahead. N counts matched outcomes.
+    Ratio is RMSE relative to Differences (below 1 is better).
+    DM p tests equal squared loss against Differences (Diebold-Mariano).
+    Mean error averages actual minus forecast. Bias p tests zero mean error (Newey-West).
 
-    Horizon  Differences  VECM
-    --------------------------
-    1                 88    75
+    Failed fits: none of 16
 
-    Share of outcomes inside the 90% band (%)
-
-    Horizon  Differences  VECM
-    --------------------------
-    1                100   100
-
-    Failed fits: none
-
-    Pseudo out-of-sample forecast evaluation: c
+    Forecast evaluation: c
     ================================================================================
-    Estimation samples: rows 1-47 (first), expanding to rows 1-54; 8 start dates
-    Models refitted at every start date; lag order and prior settings held as given.
-    VECM rank, lag order, deterministic case and seasonals held fixed at every start date.
-    RMSE relative to Differences (below 1 is better).
-    Diebold-Mariano test vs Differences: * 10%  ** 5%  *** 1%
+    Initial sample       rows 1-47
+    Forecast origins     rows 47-54 (8)
+    Estimation window    Expanding, refitted at each origin
+    Benchmark            Differences
+    VECM settings        Fixed rank, lags, deterministic case and seasonals
 
-    Horizon  Differences RMSE  VECM  Obs
-    ------------------------------------
-    1                  0.0067  1.01    8
+    Point forecast accuracy and bias
+    h  N  Model          RMSE  Ratio    DM p  Mean error  Bias p
+    ------------------------------------------------------------
+    1  8  Differences  0.0067  1.000       -      0.0000  0.9887
+          VECM         0.0068  1.010  0.9424      0.0016  0.4969
 
-    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
-    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
+    Prediction intervals
+    h  N  Model        68% coverage  90% coverage
+    ---------------------------------------------
+    1  8  Differences          62.5         100.0
+          VECM                 75.0          87.5
 
-    Horizon  Differences    VECM
-    ----------------------------
-    1             0.0000  0.0016
+    Coverage is the percentage of outcomes inside the prediction interval.
 
-    Share of outcomes inside the 68% band (%)
+    h is periods ahead. N counts matched outcomes.
+    Ratio is RMSE relative to Differences (below 1 is better).
+    DM p tests equal squared loss against Differences (Diebold-Mariano).
+    Mean error averages actual minus forecast. Bias p tests zero mean error (Newey-West).
 
-    Horizon  Differences  VECM
-    --------------------------
-    1                 62    75
+    Failed fits: none of 16
 
-    Share of outcomes inside the 90% band (%)
-
-    Horizon  Differences  VECM
-    --------------------------
-    1                100    88
-
-    Failed fits: none
-
-    Pseudo out-of-sample forecast evaluation: d
+    Forecast evaluation: d
     ================================================================================
-    Estimation samples: rows 1-47 (first), expanding to rows 1-54; 8 start dates
-    Models refitted at every start date; lag order and prior settings held as given.
-    VECM rank, lag order, deterministic case and seasonals held fixed at every start date.
-    RMSE relative to Differences (below 1 is better).
-    Diebold-Mariano test vs Differences: * 10%  ** 5%  *** 1%
+    Initial sample       rows 1-47
+    Forecast origins     rows 47-54 (8)
+    Estimation window    Expanding, refitted at each origin
+    Benchmark            Differences
+    VECM settings        Fixed rank, lags, deterministic case and seasonals
 
-    Horizon  Differences RMSE  VECM  Obs
-    ------------------------------------
-    1                  0.0022  0.88    8
+    Point forecast accuracy and bias
+    h  N  Model          RMSE  Ratio    DM p  Mean error  Bias p
+    ------------------------------------------------------------
+    1  8  Differences  0.0022  1.000       -     -0.0011  0.1098
+          VECM         0.0020  0.883  0.7252      0.0005  0.4870
 
-    Mean error averages actual minus forecast. Positive values mean forecasts were too low.
-    Test of zero mean error (Newey-West): * 10%  ** 5%  *** 1%
+    Prediction intervals
+    h  N  Model        68% coverage  90% coverage
+    ---------------------------------------------
+    1  8  Differences         100.0         100.0
+          VECM                100.0         100.0
 
-    Horizon  Differences    VECM
-    ----------------------------
-    1            -0.0011  0.0005
+    Coverage is the percentage of outcomes inside the prediction interval.
 
-    Share of outcomes inside the 68% band (%)
+    h is periods ahead. N counts matched outcomes.
+    Ratio is RMSE relative to Differences (below 1 is better).
+    DM p tests equal squared loss against Differences (Diebold-Mariano).
+    Mean error averages actual minus forecast. Bias p tests zero mean error (Newey-West).
 
-    Horizon  Differences  VECM
-    --------------------------
-    1                100   100
-
-    Share of outcomes inside the 90% band (%)
-
-    Horizon  Differences  VECM
-    --------------------------
-    1                100   100
-
-    Failed fits: none
+    Failed fits: none of 16
 
 Remarks
 -------
@@ -548,7 +557,7 @@ it does not evaluate a strategy that repeats prior selection at every origin.
 
 **Common sample.** At each horizon all models are scored on the same start
 dates: those where every model produced a forecast and the outcome exists.
-The *Obs* column reports how many.
+The *N* column reports how many.
 
 **What is scored.** Errors are actual minus forecast. For a BVAR, RMSE, mean
 error and the Diebold-Mariano test use the mean of the predictive draws, and
@@ -623,10 +632,10 @@ used to estimate the prior scales is rank deficient. The evaluation records
 the refusal in *status* and *status_messages* and excludes that date from
 scoring.
 
-**Diebold-Mariano test.** Stars compare each model with the benchmark using
+**Diebold-Mariano test.** The DM p column compares each model with the benchmark using
 :func:`dmTest` on squared errors, two-sided, with the horizon as *h*; the
 default variant has the Harvey-Leybourne-Newbold correction. With only the
-benchmark, the report omits the relative-RMSE and Diebold-Mariano legends.
+benchmark, the report omits the Ratio and DM p columns.
 For nested models, such as a VECM against its ``rank=0`` model or a VAR
 against a smaller VAR, the DM test of whether the larger model is more
 accurate has the wrong size: its nominal p-values for that one-sided

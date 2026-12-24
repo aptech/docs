@@ -157,30 +157,61 @@ each model on the data up to that quarter, forecasts the next four quarters,
 and compares the forecasts with what happened. Here the BVAR is compared
 with a least-squares VAR with the same five lags, for inflation::
 
-    Pseudo out-of-sample forecast evaluation: inflation
+    Forecast evaluation: inflation
     ================================================================================
-    Estimation samples: 1960Q1-1984Q4 (first), expanding to 1960Q1-2019Q3; 140 start dates
-    Models refitted at every start date; lag order and prior settings held as given.
-    BVAR forecasts scored at the mean of the predictive draws.
-    RMSE relative to VAR (below 1 is better).
-    Diebold-Mariano test vs VAR: * 10%  ** 5%  *** 1%
+    Initial sample       1960Q1-1984Q4
+    Forecast origins     1984Q4-2019Q3 (140 quarterly)
+    Estimation window    Expanding, refitted at each origin
+    Benchmark            VAR
+    BVAR point forecast  Predictive mean
 
-    Horizon  VAR RMSE  BVAR  Obs
-    ----------------------------
-    1           2.054  0.97  140
-    2           2.368  0.95  139
-    3           2.383  0.96  138
-    4           2.408  0.95  137
+    Point forecast accuracy and bias
+    h    N  Model   RMSE  Ratio    DM p  Mean error  Bias p
+    -------------------------------------------------------
+    1  140  VAR    2.054  1.000       -      -0.108  0.5333
+            BVAR   1.995  0.971  0.5987      -0.150  0.3727
 
-The BVAR column is the BVAR's root mean squared error divided by the VAR's:
-0.95 means errors 5% smaller. The prior helps at every horizon, by about 3%
-one quarter ahead and about 5% beyond. No star follows these numbers, so the
-Diebold-Mariano test does not separate the two models at the 10% level: the
-gain is steady but small next to the noise in 140 overlapping forecasts.
+    2  139  VAR    2.368  1.000       -      -0.162  0.4838
+            BVAR   2.253  0.952  0.2922      -0.324  0.1273
 
-The function prints two more tables for each variable: the average error
-(actual minus forecast), and how often the outcome fell inside the 68% and
-90% bands. Leave out ``target=`` to score all four variables, and add more
+    3  138  VAR    2.383  1.000       -      -0.237  0.3389
+            BVAR   2.277  0.956  0.2993      -0.470  0.0362
+
+    4  137  VAR    2.408  1.000       -      -0.422  0.1105
+            BVAR   2.296  0.953  0.1841      -0.635  0.0042
+
+    Prediction intervals
+    h    N  Model  68% coverage  90% coverage
+    -----------------------------------------
+    1  140  VAR            69.3          87.1
+            BVAR           72.1          90.7
+
+    2  139  VAR            75.5          90.6
+            BVAR           81.3          93.5
+
+    3  138  VAR            77.5          92.0
+            BVAR           84.1          93.5
+
+    4  137  VAR            77.4          92.0
+            BVAR           83.9          94.2
+
+    Coverage is the percentage of outcomes inside the prediction interval.
+
+    h is quarters ahead. N counts matched outcomes.
+    Ratio is RMSE relative to VAR (below 1 is better).
+    DM p tests equal squared loss against VAR (Diebold-Mariano).
+    Mean error averages actual minus forecast. Bias p tests zero mean error (Newey-West).
+
+    Failed fits: none of 280
+
+The BVAR's ratio of 0.971 at one quarter means its root mean squared
+error is about 3% smaller than the VAR's. At longer horizons the gap
+is about 5%. All four Diebold-Mariano p-values exceed 0.10. These
+overlapping forecasts provide little evidence of a reliable gain.
+
+Mean error averages the outcome minus the forecast. The second table
+shows how often the outcome fell inside the 68% and 90% bands.
+Leave out ``target=`` to score all four variables, and add more
 models with ``|``; ``"AR(bic)"`` adds a one-variable autoregression as a
 yardstick.
 
