@@ -24,9 +24,9 @@ copyright = '2026, Aptech Systems, Inc'
 author = 'Aptech Systems, Inc'
 
 # The short X.Y version
-version = '26'
+version = '27'
 # The full version, including alpha/beta/rc tags
-release = '26'
+release = '27'
 
 
 # -- General configuration ---------------------------------------------------
