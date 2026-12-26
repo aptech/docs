@@ -2,15 +2,12 @@
    :widths: auto
 
    * - ctl.narrative_restr
-     - Nx6 matrix of narrative restrictions, one per row: [type, variable, shock, date1, date2, sign]. Default = {} (none).
+     - Reserved. Leave empty in this release.
 
-       === ========================================================================================
-       1   Shock sign: the shock had the given sign (1 or -1) at observation date1. Set variable and date2 to 0.
-       2   Shock dominance: from date1 to date2 the shock was the largest contributor to the unexpected movement in the variable. Set sign to 0.
-       3   Contribution sign: from date1 to date2 the shock's contribution to the variable had the given sign (1 or -1).
-       === ========================================================================================
-
-       Variables and shocks are numbers. Dates are observation numbers in the estimation sample, where 1 is the first observation after the lags. For types 2 and 3 both dates are included: the shocks of every period from date1 through date2 count, so date1 = date2 = t restricts period t alone.
+   * - ctl.zero_weights
+     - String, prior for zero restrictions. ``"irf"`` (default) puts the prior on impulse responses. ``"structural"`` puts it on structural coefficients, as in the figures of Arias, Rubio-Ramirez and Waggoner (2018). With structural weights, results can change when a variable is rescaled.
 
    * - ctl.algorithm
-     - Scalar, rotation sampler: 0 = automatic (default), 1 = random rotations with accept-reject, 2 = column-by-column construction that satisfies zero restrictions exactly. The automatic choice uses 2 when there are zero restrictions and 1 otherwise.
+     - Scalar. Select 0 for automatic choice (default), 1 for random rotations with accept-reject or 2 for column-by-column construction that satisfies zero restrictions exactly. The automatic choice uses 2 when there are zero restrictions and 1 otherwise.
+
+.. note:: A control declared with ``struct svarControl ctl;`` has an empty *zero_weights* field. :func:`irfCompute` treats it as ``"irf"`` and leaves the control unchanged. If you saved a control before *zero_weights* was added, check the return code from ``loadStruct`` before using it. The old control cannot be loaded into the new structure. ``loadStruct`` returns 1 and an empty control. Passing that control to :func:`irfCompute` would use the default settings. Create a new control with :func:`svarControlCreate` and reapply your settings.

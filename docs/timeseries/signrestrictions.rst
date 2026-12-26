@@ -86,8 +86,15 @@ first appear: in the second example *demand* is shock 1, *supply* shock 2
 and *monetary* shock 3. A shock given by number keeps that number, and
 named shocks take the lowest numbers still free. Results and plots label
 shocks by name; shocks without restrictions are called ``shock1``,
-``shock2``, and so on. Narrative restrictions (see :func:`svarControlCreate`)
-refer to shocks by these numbers.
+``shock2``, and so on.
+
+**Zero restrictions.** For :func:`bvarFit` results, :func:`irfCompute`
+weights accepted draws using a prior on the impulse responses by default.
+This keeps the distribution independent of shock order and measurement
+units after conversion. For the prior on structural coefficients used in
+the figures of Arias, Rubio-Ramirez and Waggoner (2018), set
+*ctl.zero_weights* to ``"structural"``. With this choice, the results depend
+on the units. For a recursive model, use ``identification="cholesky"``.
 
 **Checks.** :func:`signRestrictions` checks the shape of the table, the
 horizons and the signs, and names the row of any error. :func:`irfCompute`

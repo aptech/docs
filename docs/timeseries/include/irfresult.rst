@@ -64,6 +64,9 @@
    * - irf.n_singular_long_run_draws
      - Scalar, long-run :func:`bvarFit` responses: posterior draws left out because their long-run impact matrix cannot be computed. 0 otherwise.
 
+   * - irf.zero_weights
+     - String, prior used for zero restrictions. ``"irf"`` for impulse responses or ``"structural"`` for structural coefficients. ``""`` without zero restrictions.
+
    * - irf.weight_ess
      - Scalar, :func:`bvarFit` responses with zero restrictions: effective sample size of the weights of the accepted draws. 0 otherwise.
 

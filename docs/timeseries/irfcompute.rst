@@ -101,7 +101,7 @@ Format
    :param n_boot: Optional keyword, :func:`varFit` results: number of bootstrap replicates for the bands. Default = 2000 for Cholesky responses of a VAR with a constant and no trend or *xreg*; ``0`` returns point responses only. Other :func:`varFit` results (no constant, a trend, *xreg*, generalized or long-run identification) get point responses and a printed note; *n_boot* above 0 for them stops with a message. See Remarks.
    :type n_boot: scalar
 
-   :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with the choice of the rotation sampler. Narrative restrictions are not available in this release: leave *ctl.narrative_restr* empty. Not available for :func:`vecmFit` or :func:`tvpSvFit` results.
+   :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with the rotation sampler and the prior for zero restrictions. Narrative restrictions are not available in this release: leave *ctl.narrative_restr* empty. Not available for :func:`vecmFit` or :func:`tvpSvFit` results.
    :type ctl: struct
 
    *ctl* must be a ``svarControl`` structure or ``{}`` (omitted).
@@ -477,18 +477,38 @@ Rubio-Ramirez and Waggoner 2018). They are available for :func:`bvarFit`
 results only. Sign identification needs posterior draws, so it is
 not available for :func:`varFit` results.
 
-With *max_tries* given, rotations are retried on the same posterior draw,
-up to *max_tries* times; a draw with no passing rotation is dropped and
-counted in *irf.n_draws_attempted* but not in *irf.n_draws_accepted*.
-``max_tries=1`` gives each stored draw one rotation: the same weighting as
-the default, but only the share of draws whose rotation passes is kept, so
-fit with correspondingly more posterior draws: for example, :func:`bvarFit`
-with ``n_draws=50000`` when about 2% are kept. A :func:`bvarSvFit` result
-stores *n_draws* / *keep_every* draws, so raise *n_draws* by that factor too.
-With a large *max_tries* nearly
-every draw that can satisfy the restrictions is kept and counts equally,
-which gives a different posterior; the two can give noticeably different
-bands when the restrictions are tight.
+**Weights for zero restrictions.** By default, the weights on accepted
+draws correspond to a prior on the impulse responses. The distribution
+does not depend on the order of the shocks or the units of the data
+after converting the responses back. Simulation results can differ
+across runs, especially when a few draws have large weights. The same weighting applies when a zero is imposed
+beyond the lag length.
+
+Set *ctl.zero_weights* to ``"structural"`` for a prior on the structural
+coefficients, as in the figures of Arias, Rubio-Ramirez and Waggoner (2018).
+With this setting, rescaling a variable can change the results even after
+conversion. For recursive identification, use ``identification="cholesky"``.
+
+*irf.zero_weights* records the prior. Responses, running sums and variance
+shares use the same weights. If *irf.weight_ess* is small compared with
+the number of accepted draws, a few draws can have a large effect on
+medians and bands. Fit the model with more draws and check the estimates
+with a second seed.
+
+With *max_tries* given, the sampler tries up to *max_tries* rotations
+on the same posterior draw. If none meets the restrictions the draw
+counts only in *irf.n_draws_attempted*. With ``max_tries=1`` the target
+distribution is the same as the default, but you may need to fit the
+model with more draws. For example, if about 2% of the rotations pass,
+``n_draws=50000`` in :func:`bvarFit` gives about 1,000 accepted draws.
+A :func:`bvarSvFit` result stores *n_draws* / *keep_every* draws, so raise
+*n_draws* by that factor too.
+
+With zeros, a correction for repeated attempts keeps the target
+distribution the same for every value of *max_tries*. With signs alone
+and a large *max_tries*, nearly every draw that can satisfy the restrictions
+is kept and counts equally. This changes the posterior and can noticeably
+change the bands when the restrictions are tight.
 
 **Long-run restrictions** (Blanchard and Quah 1989) make the long-run
 impact matrix lower triangular: shock *j* has no permanent effect on the
