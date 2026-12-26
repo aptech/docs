@@ -490,7 +490,9 @@ With this setting, rescaling a variable can change the results even after
 conversion. For recursive identification, use ``identification="cholesky"``.
 
 *irf.zero_weights* records the prior. Responses, running sums and variance
-shares use the same weights. If *irf.weight_ess* is small compared with
+shares use the same weights. With zero restrictions, :func:`irfCompute`
+prints a warning when *irf.weight_ess* is below 400 unless you set
+``quiet=1``. If *irf.weight_ess* is small compared with
 the number of accepted draws, a few draws can have a large effect on
 medians and bands. Fit the model with more draws and check the estimates
 with a second seed.
