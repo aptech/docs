@@ -17,6 +17,7 @@ It provides:
 - **Vector autoregression:** OLS VAR, Bayesian VAR (Minnesota prior), BVAR with stochastic volatility
 - **Cointegration:** Johansen rank tests, vector error correction models, restriction tests, forecasts and impulse responses
 - **Structural identification:** Cholesky IRF, generalized IRF, sign-restricted SVAR
+- **Structural stability:** Rolling regression, coefficient plots and the Chow forecast test
 - **Forecasting:** Point, density, and conditional (scenario) forecasts
 - **Model comparison:** Marginal likelihood, Diebold-Mariano test, Model Confidence Set
 - **Diagnostics:** MCMC convergence (R-hat, ESS), forecast calibration (PIT)
@@ -26,7 +27,7 @@ Installation
 
 Please `contact us <https://www.aptech.com/contact-us>`_ for pricing and installation information.
 
-Requires GAUSS v26 or higher.
+GAUSS Time Series 5 requires GAUSS 27 or higher.
 
 Usage::
 
@@ -227,6 +228,19 @@ Diagnostics
      - Reprint an mcmcDiagnostics summary.
    * - :func:`grangerTest`
      - Granger causality F-test.
+
+Structural Stability
+++++++++++++++++++++
+
+.. list-table::
+   :widths: auto
+
+   * - :func:`rollingOls`
+     - Estimate a regression over moving windows or samples that grow from either end.
+   * - :func:`plotCoefPaths`
+     - Plot selected regression coefficients over time with pointwise confidence bands.
+   * - :func:`chowForecastTest`
+     - Test whether a regression fitted through a chosen date or row holds over the remaining observations.
 
 Forecast Evaluation
 ++++++++++++++++++++
@@ -454,6 +468,15 @@ Control Structure Creators
     mcmcdiagnostics
     mcmcdiagnosticsprint
     grangertest
+
+.. toctree::
+    :maxdepth: 1
+    :hidden:
+    :caption: Structural Stability
+
+    rollingols
+    plotcoefpaths
+    chowforecasttest
 
 .. toctree::
     :maxdepth: 1
