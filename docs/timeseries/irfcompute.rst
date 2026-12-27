@@ -9,7 +9,7 @@ with Cholesky, generalized, sign-restricted or long-run identification.
 Format
 ------
 
-.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", shock_size={}, restrictions={}, level={0.68, 0.90}, n_draws={}, max_tries={}, seed=42, cumulative=0, ctl={}, fit_date={}, compare_to={}, n_boot={})
+.. function:: irf = irfCompute(fit, h={}, var_names={}, quiet=0, identification="", shock_size={}, restrictions={}, level={}, n_draws={}, max_tries={}, seed={}, cumulative=0, ctl={}, fit_date={}, compare_to={}, n_boot={}, interval_method="")
 
    :param fit: result from :func:`varFit`, :func:`vecmFit` (or :func:`vecmAuto`), :func:`bvarFit`, :func:`bvarSvFit` or :func:`tvpSvFit`.
    :type fit: struct
@@ -72,33 +72,82 @@ Format
            * - "average"
              - :func:`tvpSvFit` results only: the contemporaneous relations at *fit_date*, with each shock's standard deviation set to that draw's geometric mean over all fit dates (exp of the average of h/2). The shock has the same size at every date.
 
-       ``"unit_own_impact"`` and a number need Cholesky identification, and apply to results of every fit. For posterior and bootstrap bands, ``"unit_own_impact"`` divides each draw's responses by that draw's own impacts before the median and the bands are taken; a number *x* then multiplies the median and the band edges by *x*, which is the same as multiplying each draw, up to rounding. With a negative *x* each band's lower edge comes from the upper edge of the ``"unit_own_impact"`` band, and the reverse. *irf.shock_size* is then ``"unit_own_impact"`` and *irf.shock_scale* holds *x*. Generalized, sign-restricted and long-run responses are to one-standard-deviation shocks; another *shock_size* stops with a message, as do an empty string, 0, a missing, infinite or complex value, more than one number, a number so large that the responses overflow, and any unit-shock request whose responses are not finite (for example an explosive model at a long horizon).
+       ``"unit_own_impact"`` and a number need Cholesky identification, and apply to results of every fit. For posterior and bootstrap bands, ``"unit_own_impact"`` divides each draw's responses by that draw's own impacts before the bands are calculated. For a numeric shock, the point response and band edges are multiplied by *x*. With a negative *x* each band's lower edge comes from the upper edge of the ``"unit_own_impact"`` band, and the reverse. *irf.shock_size* is then ``"unit_own_impact"`` and *irf.shock_scale* holds *x*. Generalized, sign-restricted and long-run responses are to one-standard-deviation shocks; another *shock_size* stops with a message, as do an empty string, 0, a missing, infinite or complex value, more than one number, a number so large that the responses overflow, and any unit-shock request whose responses are not finite (for example an explosive model at a long horizon).
    :type shock_size: string or scalar
 
    :param restrictions: Optional keyword, sign and zero restrictions from :func:`signRestrictions`, or the restriction table itself.
    :type restrictions: struct or Nx4 string array
 
-   :param level: Optional keyword, central masses of the pointwise bands: credible bands for posterior fits, bootstrap confidence bands for :func:`varFit` results. Default = ``{ 0.68, 0.90 }``; ``{}`` and ``""`` give the default. Sign-restricted and long-run responses from :func:`bvarFit` results support only 0.68 and 0.90. Masses that are not in ascending order are refused. :func:`tvpSvFit` results take any central masses except those whose probabilities (1-L)/2 and (1+L)/2, rounded to 15 digits, collide or reach 1.
+   :param interval_method: Optional keyword. Choose pointwise bands for ordinary
+       and cumulative responses. Classical bands require Cholesky
+       identification and a :func:`varFit` model with a constant, no trend,
+       no *xreg* and enough observations to refit.
 
-       Impulse responses show 68% and 90% bands; classical forecasts show 95%; use ``level=`` for any other.
-       :func:`bvarSvFit` results accept any ascending masses strictly between 0 and 1, with Cholesky and sign identification.
-       :func:`tvpSvFit` results accept any ascending masses strictly between 0 and 1, except those whose rounded probabilities collide or reach 1.
+       .. list-table::
+           :widths: 28 72
+           :header-rows: 1
 
+           * - Method
+             - When to use it
+           * - ``"bootstrap"``
+             - Default for eligible classical VARs. Use this to reproduce
+               conventional residual bootstrap percentiles. Resampled shocks
+               can be too small. With many coefficients per equation, these
+               bands can sit too close to zero and miss the estimate itself.
+               Use ``"bootstrap_scaled"``.
+           * - ``"bootstrap_scaled"``
+             - Adjust the shock scale when many lags or variables use up
+               degrees of freedom. This changes one-standard-deviation bands
+               only. It leaves bias in the fitted slopes uncorrected.
+           * - ``"pope"``
+             - Check sensitivity to small-sample bias in the slopes. This
+               bootstrap also adjusts the shock scale. It takes longer and
+               may reduce the slope correction near instability.
+           * - ``"delta"``
+             - Get fast, symmetric analytical bands for a stable VAR with
+               approximately Gaussian innovations. The approximation can be
+               poor in small samples or near a unit root.
+           * - ``"posterior"``
+             - Default for :func:`bvarFit`, :func:`bvarSvFit` and :func:`tvpSvFit`.
+               Credible bands use posterior draws and depend on the prior.
+           * - ``"none"``
+             - Get points only. This skips the classical bootstrap. Bayesian
+               fits still use draws to compute posterior medians. This is the
+               only choice for :func:`vecmFit` results.
+
+       ``"bootstrap_scaled"``, ``"pope"`` and ``"delta"`` require ``resid_cov="df"``
+       in :func:`varFit`. The conventional bootstrap also accepts ``resid_cov="ml"``.
+       Delta requires ``shock_size="one_sd"``. See Remarks for the calculation
+       and :func:`fevdCompute` for variance shares. Classical shares are point estimates only.
+   :type interval_method: string
+
+   :param level: Optional keyword. Give one central probability or a strictly ascending
+       vector of probabilities strictly between 0 and 1. The default is
+       ``{ 0.68, 0.90 }``. Use ``level=0.95`` for a single 95% band. Omit
+       *level* when using ``interval_method="none"``. Sign-restricted and long-run :func:`bvarFit`
+       responses support only 0.68 and 0.90. For :func:`tvpSvFit` results the
+       tail probabilities (1-L)/2 and (1+L)/2 must remain distinct and below
+       1 when rounded to 15 digits.
    :type level: scalar or vector
 
-   :param n_draws: Optional keyword, :func:`bvarFit` results only: number of posterior draws to use, the first *n_draws* stored, at most *fit.n_kept*. Default = all stored draws. For :func:`bvarSvFit` and :func:`tvpSvFit` results, which use all kept draws, *n_draws* stops with a message.
+   :param n_draws: Optional keyword, :func:`bvarFit` results only: number of posterior draws to use, the first *n_draws* stored, at most *fit.n_draws*. Default = all stored draws. For :func:`bvarSvFit` and :func:`tvpSvFit` results, which use all kept draws, *n_draws* stops with a message.
    :type n_draws: scalar
 
    :param max_tries: Optional keyword, sign identification: what happens when a rotation fails the restrictions. Not given (the default), each failed rotation is followed by a new posterior draw; see Remarks. A positive integer instead tries up to *max_tries* rotations on the same posterior draw before the draw is dropped. Default = {}.
    :type max_tries: scalar
 
-   :param seed: Optional keyword, random seed for sign identification and for the bootstrap of :func:`varFit` results. Default = 42.
+   :param seed: Optional keyword. Random seed for sign identification or
+       a classical bootstrap. The default is 42. For a bootstrap use a
+       nonnegative integer. Omit *seed* for delta, classical point responses
+       and :func:`vecmFit` results.
    :type seed: scalar
 
    :param cumulative: Optional keyword, set to 1 to also return cumulative responses (running sums over the horizons) in *irf.cirf*; *irf.irf* still holds the responses. The printed tables then show the cumulative responses, and the printout says so; :func:`bandTable` gives them too, and :func:`plotIrf` draws them by default (``plot_type="irf"`` draws the responses); for results with bands, the bands that go with them are in *irf.cirf_bands*. For fits with posterior draws, *irf.cirf* is the median of each draw's running sums, not the running sum of the medians in *irf.irf*. Default = 0. Not available for :func:`tvpSvFit` results.
    :type cumulative: scalar
 
-   :param n_boot: Optional keyword, :func:`varFit` results: number of bootstrap replicates for the bands. Default = 2000 for Cholesky responses of a VAR with a constant and no trend or *xreg*; ``0`` returns point responses only. Other :func:`varFit` results (no constant, a trend, *xreg*, generalized or long-run identification) get point responses and a printed note; *n_boot* above 0 for them stops with a message. See Remarks.
+   :param n_boot: Optional keyword. Number of replicates for ``"bootstrap"``,
+       ``"bootstrap_scaled"`` or ``"pope"``. The default is 2000. Use an
+       integer of at least 2. Omit *n_boot* for all other methods.
    :type n_boot: scalar
 
    :param ctl: Optional keyword, an instance of an :class:`svarControl` structure (:func:`svarControlCreate`) with the rotation sampler and the prior for zero restrictions. Narrative restrictions are not available in this release: leave *ctl.narrative_restr* empty. Not available for :func:`vecmFit` or :func:`tvpSvFit` results.
@@ -154,11 +203,32 @@ Cholesky responses from a VAR, with bootstrap bands
     irf_25 = irfCompute(fit, 12, shock_size=0.25, quiet=1);
     print h ~ irf_25.irf[gdp_row, 3];
 
-The printout starts with the model, the number of bootstrap replicates, the
-shock description and the bands, followed by one table per shock. Row *h*
-of the table for a shock holds the least-squares responses of every
-variable *h* quarters after the shock. The bands are in *irf.bands*:
-68% first, then 90%.
+The first call uses the conventional bootstrap. The two elements of
+*irf.bands* hold the 68% and 90% bands in that order.
+
+Choosing bands for a cumulative response
+++++++++++++++++++++++++++++++++++++++++
+
+Using the same fit, compare the 90% bands for cumulative GDP growth.
+Keep the seed and the number of replicates fixed to isolate the effect
+of the scale adjustment.
+
+::
+
+    a = irfCompute(fit, 12, cumulative=1, interval_method="bootstrap",
+                   level=0.90, n_boot=2000, seed=42, quiet=1);
+    b = irfCompute(fit, 12, cumulative=1, interval_method="bootstrap_scaled",
+                   level=0.90, n_boot=2000, seed=42, quiet=1);
+    tbl_a = bandTable(a, "gdp_growth", shock="fed_funds");
+    tbl_b = bandTable(b, "gdp_growth", shock="fed_funds");
+    print tbl_a;
+    print tbl_b;
+
+    // Point responses only
+    pts = irfCompute(fit, 12, interval_method="none", quiet=1);
+
+The two tables have the same point estimates in the ``median`` column. In each table the row for
+horizon 4 covers the sum of responses from impact through quarter 4.
 
 Posterior bands from a BVAR
 +++++++++++++++++++++++++++
@@ -356,62 +426,61 @@ The response of unemployment (U) to an employment shock two quarters later:
 Remarks
 -------
 
-The literal default ``level={0.68, 0.90}`` has no effect on point-only
-results. Other band requests require a posterior or band-enabled route.
-The requested masses must be ascending; the headline band uses ``level[1]``.
+**Reading a band.** Each band applies to one response at one horizon.
+A 90% band does not give 90% coverage for the whole path. The classical
+point estimate always comes from the fitted VAR. A percentile band can
+even exclude that estimate. Coverage can fall well below the requested
+level with persistent responses, many parameters, heavy tails, skewness
+or changing volatility. Resampling individual residual rows breaks up
+volatility clusters. Increasing *n_boot* reduces simulation noise but
+cannot fix these problems.
 
-**Bootstrap bands for VAR results.** For Cholesky responses of a
-:func:`varFit` result the bands are bias-corrected bootstrap confidence
-bands (Kilian 1998), computed as in Kilian and Lutkepohl (2017, chapter 12):
+**Classical bootstrap.** With ``"bootstrap"`` the first *p* observations
+stay fixed. Each replicate draws centered residual rows with replacement,
+keeping the variables together, generates a new series from the fitted VAR
+and refits it by least squares with the same lag order and covariance
+choice. Each refit gives its own Cholesky responses. The limits of a 90%
+band are the 5th and 95th percentiles across replicates (Type 7).
 
-1. The least-squares slope coefficients are corrected for their
-   small-sample bias with the closed-form approximation of Pope (1990).
-   While the corrected VAR has a root on or outside the unit circle, the
-   correction is scaled back in steps of 1%; at 1% the last correction is
-   kept, and a printed line says so. A least-squares VAR with such a root
-   is left uncorrected, and a printed line says so. These lines are also
-   kept in *irf.bands_message*.
-2. Each replicate starts from *p* consecutive observations at a random
-   point of the sample, is simulated forward from the corrected
-   coefficients and resampled residuals, and is refitted by least squares
-   with the same lag order, constant and *resid_cov*. Its slope
-   coefficients are bias-corrected the same way and its responses computed
-   with its own residual covariance. A replicate whose least-squares VAR
-   has a root on or outside the unit circle is left uncorrected;
-   *irf.n_unstable_draws* counts these. If a replicate's correction scaled
-   back to 1% still leaves such a root, the last correction is kept and a
-   printed line, also kept in *irf.bands_message*, gives their number.
-3. The bands are pointwise percentiles (Type 7) of the replicate responses
-   at each horizon, and of their running sums for *irf.cirf_bands*. The
-   original code takes its percentiles by another rule, so its band edges
-   can differ slightly from these on the same replicates.
+* ``"bootstrap_scaled"`` uses the same replicates for the same seed. It
+  multiplies each refit's one-standard-deviation responses once by
+  :math:`\sqrt{n/(n-k)}`, where *n* is the number of observations after
+  dropping the initial lags and *k* is the number of coefficients per
+  equation, including the constant (Phillips and Spencer, 2011).
+* ``"pope"`` starts each replicate at a randomly chosen block of *p*
+  consecutive observations. It corrects the slopes twice, first in the
+  model that generates the series and then in each refit (Pope, 1990).
+  It applies the same shock scale adjustment once. An unstable fit skips
+  the slope correction. If the correction would make a stable fit unstable,
+  it is reduced in steps of one percentage point down to 1% of the full
+  correction. If that still leaves an unstable model, the last correction
+  is kept and *irf.bands_message* reports it.
 
-The same replicates also give bands for the forecast error variance shares,
-which :func:`fevdCompute` returns from responses to one-standard-deviation
-shocks.
+All three bootstraps support unit and numeric own impacts. Normalizing by
+each replicate's own impact cancels the common scale adjustment. The
+slope correction in ``"pope"`` can still change the bands.
 
-*irf.irf* remains the least-squares point response, so a band need not be
-centered on it. Data with a constant are demeaned before the bootstrap,
-which leaves the estimates unchanged and makes the bands independent of
-the level of the data. *irf.n_draws* holds the number of replicates. Each
-replicate refits the VAR, so a large model takes longer: a three-variable
-VAR(24) on 419 monthly observations with 2,000 replicates takes about
-3 seconds on a computer using 16 threads, and about 30 seconds on one
-thread.
-Use ``n_boot=0`` when only the point responses are needed.
+**Delta method.** The first-order Gaussian approximation propagates
+uncertainty in the slopes and the residual covariance through the
+Cholesky factor and the responses. It uses *n* - *k* residual degrees
+of freedom. Each limit is the fitted response plus or minus a normal
+critical value times the estimated standard error. No draws are needed.
 
-If the estimate or a replicate cannot be fitted or bias-corrected (for
-example, regressors that are collinear to working precision, or lags so
-nearly collinear that the bias correction cannot be computed to working
-precision), the default
-call returns the point responses without bands; with *n_boot* given, it
-stops with a message. Either way *irf.bands_message* (or the message) says
-which fit failed. *irf.bands_message* is ``""`` when the bands are complete
-with nothing to report.
+**Cumulative responses.** With ``cumulative=1``, the bootstrap and posterior
+methods sum the responses through each horizon within each draw before
+taking percentiles. Delta includes the covariances between horizons.
+Use *irf.cirf_bands* for these limits. Adding the limits of *irf.bands*
+does not give a band for the sum.
 
-Bootstrap bands for VAR results without a constant or with a trend or
-*xreg*, and for generalized or long-run responses, are not computed in this
-release.
+**Checking the result.** Read *irf.interval_method* to see which bands
+the result contains. With no interval settings, a classical VAR that
+cannot supply bands (for example, a VAR with a trend or too few observations
+to refit) returns points and an explanation in *irf.bands_message*.
+The same applies if a default bootstrap refit fails numerically.
+An explicit request for intervals, including a supplied *level*, *n_boot*
+or *seed*, stops with a message in these cases. The function never switches
+methods or replaces a failed replicate. It keeps finite responses from
+unstable refits and counts those refits in *irf.n_unstable_draws*.
 
 **VAR covariance.** Cholesky and generalized responses use *fit.sigma*,
 the covariance chosen by :func:`varFit`'s *resid_cov*. Long-run responses
@@ -434,9 +503,9 @@ Cholesky factor of *vr.sigma_u*, so they depend on the order of the columns
 of *y*. Generalized responses move the other residuals as they are
 correlated with the shocked one (Pesaran and Shin 1998); they do not depend
 on the order, and the response to the first shock equals the Cholesky one.
-The responses are point estimates without bands, so a *level* other than
-the default, *n_draws*, *n_boot*, *restrictions* and *ctl* stop with a
-message, and *seed* and *max_tries* are not used. *irf.fit_type* is
+Use the default or ``interval_method="none"`` for these point responses.
+Omit *level*, *n_draws*, *n_boot*, *seed*, *restrictions* and *ctl*.
+The function ignores *max_tries*. *irf.fit_type* is
 ``"VECM, rank r"`` with the fitted rank. ``cumulative=1`` puts the sums of
 the responses from horizon 0 to *h* in *irf.cirf*. The
 responses are already responses of the levels, so use it only when the
@@ -494,7 +563,7 @@ shares use the same weights. With zero restrictions, :func:`irfCompute`
 prints a warning when *irf.weight_ess* is below 400 unless you set
 ``quiet=1``. If *irf.weight_ess* is small compared with
 the number of accepted draws, a few draws can have a large effect on
-medians and bands. Fit the model with more draws and check the estimates
+means, medians and bands. Fit the model with more draws and check the estimates
 with a second seed.
 
 With *max_tries* given, the sampler tries up to *max_tries* rotations
@@ -570,6 +639,7 @@ References
 - Blanchard, O.J. and D. Quah (1989). "The dynamic effects of aggregate demand and supply disturbances." *American Economic Review*, 79(4), 655-673.
 - Lutkepohl, H. (2005). *New Introduction to Multiple Time Series Analysis*. Springer. Chapters 2.3 and 9.
 - Pesaran, M.H. and Y. Shin (1998). "Generalized impulse response analysis in linear multivariate models." *Economics Letters*, 58(1), 17-29.
+- Phillips, K.L. and D.E. Spencer (2011). "Bootstrapping structural VARs: Avoiding a potential bias in confidence intervals for impulse response functions." *Journal of Macroeconomics*, 33, 582-594.
 - Pope, A.L. (1990). "Biases of estimators in multivariate non-Gaussian autoregressions." *Journal of Time Series Analysis*, 11(3), 249-258.
 - Rubio-Ramirez, J.F., D.F. Waggoner and T. Zha (2010). "Structural vector autoregressions: theory of identification and algorithms for inference." *Review of Economic Studies*, 77(2), 665-696.
 - Uhlig, H. (2005). "What are the effects of monetary policy on output? Results from an agnostic identification procedure." *Journal of Monetary Economics*, 52(2), 381-419.

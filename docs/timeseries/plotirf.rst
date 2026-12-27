@@ -3,16 +3,14 @@ plotIrf
 
 Purpose
 -------
-Plot impulse responses, cumulative responses or forecast error variance
-shares in a grid, with credible bands for posterior results and bootstrap bands
-for :func:`varFit` results.
+Plot impulse responses or cumulative responses in a grid, with any
+stored bands. Use :func:`plotFevd` to plot variance shares.
 
 Format
 ------
 
 .. function:: plotIrf(irf)
               plotIrf(irf, plot_type="cirf")
-              plotIrf(irf, plot_type="fevd")
               plotIrf(irf, shock="fed_funds")
 
    :param irf: an instance of an :class:`irfResult` structure from :func:`irfCompute`.
@@ -27,8 +25,6 @@ Format
              - Responses.
            * - "cirf"
              - Cumulative responses. Compute *irf* with ``cumulative=1``.
-           * - "fevd"
-             - Forecast error variance shares (see :func:`fevdCompute`).
 
        Default = "cirf" when *irf* was computed with ``cumulative=1``, otherwise "irf".
 
@@ -36,6 +32,15 @@ Format
 
    :param shock: Optional keyword, the shocks to plot, by name (*irf.shock_names*) or by number. Names match ignoring case; an exact match comes first. A string array or a vector selects several. Default = every shock, or only the restricted shocks under sign identification.
    :type shock: string, string array, scalar or vector
+
+   :param response: Optional keyword. Select response variables by name or number, as for *shock*. The default shows every response.
+   :type response: string, string array, scalar or vector
+
+   :param level: Optional keyword. Choose one or more distinct levels stored in *irf.level*. The default shows all available bands.
+   :type level: scalar or vector
+
+   :param output_dir: Optional keyword. Save the figure to *irf.png* or *cirf.png* in this folder, creating the folder if needed and replacing a file of the same name. The default only displays the figure.
+   :type output_dir: string
 
 Examples
 --------
@@ -48,8 +53,9 @@ Responses from a VAR
     new;
     library timeseries;
 
-    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_quarterly.csv");
-    y = loadd(fname, "gdp_growth + cpi_inflation + fed_funds");
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv");
+    data = loadd(fname, "date + gdp_growth + inflation + fed_funds");
+    y = selif(data, between(data[., "date"], "1960", "2020", "left"));
 
     fit = varFit(y, p=4, quiet=1);
     irf = irfCompute(fit, 20, quiet=1);
@@ -66,13 +72,13 @@ Posterior bands and a sign-restricted shock
 
 ::
 
-    fit = bvarFit(y, p=4, quiet=1);
+    bfit = bvarFit(y, p=4, quiet=1);
 
     signs = signRestrictions(
         { "fed_funds"     "monetary" "0:4" "+",
-                               "cpi_inflation" "monetary" "0:4" "-" }
+          "inflation"     "monetary" "0:4" "-" }
     );
-    irf = irfCompute(fit, 20, restrictions=signs, cumulative=1, quiet=1);
+    irf = irfCompute(bfit, 20, restrictions=signs, cumulative=1, quiet=1);
 
     // One column: the cumulative responses to the monetary shock, because
     // irf was computed with cumulative=1. The running sum of gdp_growth is
@@ -89,7 +95,7 @@ Save to file
 ::
 
     plotIrf(irf);
-    plotSave("irf_grid.png", "px", { 900, 900 });
+    plotSave("irf_grid.png", { 900, 900 });
 
 Remarks
 -------
@@ -100,12 +106,10 @@ shock names stored in *irf*; titles of cumulative responses end with
 "(cumulative)". Under sign identification only the restricted shocks are
 plotted.
 
-**Bands.** For posterior results the median is drawn as a line over shaded
-pointwise credible bands; for :func:`varFit` results the point response is drawn
-over the bootstrap bands. The darker band is the narrower one. A dashed
+**Bands.** The line shows the posterior median for a Bayesian fit or the
+point response for a classical fit. Shading shows the stored credible
+or confidence bands, with darker shading for narrower bands. A dashed
 gray line marks zero.
-
-**Variance shares** are plotted from horizon 1, the one-step decomposition.
 
 Library
 -------
@@ -115,4 +119,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`irfCompute`, :func:`fevdCompute`, :func:`bandTable`
+.. seealso:: Functions :func:`irfCompute`, :func:`plotFevd`, :func:`bandTable`

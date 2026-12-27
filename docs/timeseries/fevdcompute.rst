@@ -11,6 +11,7 @@ Format
 .. function:: fevd = fevdCompute(irf, quiet=0)
 
    :param irf: an instance of an :class:`irfResult` structure from :func:`irfCompute`.
+       Use one-standard-deviation shocks.
    :type irf: struct
 
    :param quiet: Optional keyword, set to 1 to suppress printed output. Default = 0.
@@ -22,11 +23,16 @@ Format
 
    :rtype fevd: struct
 
+For :func:`varFit` and :func:`vecmFit`, the result contains point shares
+only, even when the responses have confidence bands. With a Bayesian fit,
+the table shows posterior medians and :func:`plotFevd` draws posterior means.
+Use :func:`bandTable` for the medians and their available credible bands.
+
 Examples
 --------
 
-From a VAR, with bootstrap bands
-++++++++++++++++++++++++++++++++
+Point shares from a VAR
++++++++++++++++++++++++
 
 ::
 
@@ -42,18 +48,15 @@ From a VAR, with bootstrap bands
     // Responses with 68% and 90% bootstrap bands (2,000 replicates)
     irf = irfCompute(fit, 12, quiet=1);
 
-    // Variance shares, with bands from the same replicates
     fevd = fevdCompute(irf);
+    plotFevd(fevd);
 
-    // Share of GDP growth's 8-quarter forecast error variance due to each
-    // shock, then the 90% band
+    // Shares of GDP growth's eight-quarter forecast error variance
     print fevd.fevd[7 * 3 + 1, .];
-    print fevd.bands[2].lower[7 * 3 + 1, .];
-    print fevd.bands[2].upper[7 * 3 + 1, .];
 
-    // An ML fit gives the same variance shares
+    // Point shares only. The covariance divisor leaves the shares unchanged.
     fit_ml = varFit(y, p=4, resid_cov="ml", quiet=1);
-    irf_ml = irfCompute(fit_ml, 12, n_boot=0, quiet=1);
+    irf_ml = irfCompute(fit_ml, 12, interval_method="none", quiet=1);
     fevd_ml = fevdCompute(irf_ml, quiet=1);
 
 With posterior bands
@@ -123,39 +126,24 @@ variance due to shock *j* is
    \text{FEVD}_{i,j}(h) = \frac{\sum_{\ell=0}^{h-1} \Theta_\ell[i,j]^2}{\sum_{\ell=0}^{h-1} \sum_{k=1}^{m} \Theta_\ell[i,k]^2}
 
 where :math:`\Theta_\ell` is the response matrix at horizon :math:`\ell`.
-Each row of shares sums to 1.
+Each row of shares for a single model or draw sums to 1.
 
 **Layout.** *fevd.fevd* has *h* · *m* rows: rows *b* · *m* + 1 to
 (*b* + 1) · *m* hold the (*b* + 1)-step shares, so the first block is the
 one-step decomposition.
 
-**Bootstrap bands for VAR results.** When :func:`irfCompute` adds
-bootstrap bands to the Cholesky responses of a :func:`varFit` result (see
-its Remarks), the same replicates give bands for the variance shares: each
-replicate's shares are computed with the formula above from that
-replicate's responses, and *fevd.bands* holds their pointwise percentiles
-(Type 7) at the central masses in *fevd.level*. To change the levels, the
-number of replicates or the seed, set *level*, *n_boot* or *seed* in the
-:func:`irfCompute` call. *fevd.fevd* stays the shares of the least-squares
-responses, so a band need not be centered on it, and the band edges at one
-step need not sum to 1. *fevd.n_draws* is the number of replicates and
-*fevd.bands_message* repeats *irf.bands_message*. Responses without
-bootstrap bands (``n_boot=0``, or a VAR result for which :func:`irfCompute`
-computes none) give point shares only.
+**Classical results.** :func:`fevdCompute` uses the fitted responses from
+impact through horizon *h* - 1, even with ``cumulative=1``. Changing the
+response interval method leaves these shares unchanged.
 
-A percentile band of a share always lies between 0 and 1. Its lower edge
-is exactly 0 only when more than the tail fraction (1 - *level*)/2 of the
-replicates have a share of exactly 0, as for the shares that the Cholesky
-ordering fixes at the first step; the same holds, up to rounding, for an
-upper edge of 1.
-Otherwise the band of a share near 0 or 1 stops short of that limit, so
-the bands suit shares clearly inside (0, 1) better than shares near 0 or
-1 (Kilian and Lutkepohl 2017, section 12.5).
+**Posterior results.** Each draw gives a set of shares. *fevd.fevd* holds
+the pointwise medians. With ``interval_method="posterior"``, *fevd.bands*
+holds the credible bands. The medians need not sum to one. The posterior
+means in *fevd.fevd_mean* do, and remain available with
+``interval_method="none"``. Under zero restrictions, the means use the
+same draw weights as the medians and bands.
 
-**Posterior results.** For posterior responses the shares are computed for
-each draw and then summarized; *fevd.fevd* is the pointwise median and
-*fevd.bands* the pointwise bands. Medians of shares need not sum exactly to
-1; each draw's shares do. For :func:`bvarSvFit` results the shares use the
+For :func:`bvarSvFit` results the shares use the
 shock variances of the last sample period at every horizon. Responses of
 :func:`tvpSvFit` results carry no shares, so :func:`fevdCompute` does not accept
 them.
@@ -187,4 +175,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`irfCompute`, :func:`hdCompute`, :func:`plotIrf`
+.. seealso:: Functions :func:`irfCompute`, :func:`hdCompute`, :func:`plotFevd`, :func:`bandTable`
