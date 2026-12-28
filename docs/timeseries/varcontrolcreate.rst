@@ -33,7 +33,9 @@ Examples
     ctl.trend = 1;
     ctl.resid_cov = "ml";
 
-    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_quarterly.csv"));
+    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv"));
+    // Use 1960Q1-2019Q4 from the shipped vintage.
+    data = selif(data, between(data[., "date"], "1960", "2020", "left"));
     result = varFit(data, ctl=ctl);
 
 Remarks

@@ -3,8 +3,9 @@ svarControlCreate
 
 Purpose
 -------
-Create an :class:`svarControl` structure with narrative restrictions and the
-rotation sampler choice for sign identification in :func:`irfCompute`.
+Create an :class:`svarControl` structure with the settings for sign and zero
+restrictions in :func:`irfCompute`: the rotation sampler and the prior for zero
+restrictions.
 
 Format
 ------
@@ -25,21 +26,22 @@ Examples
     new;
     library timeseries;
 
-    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_quarterly.csv");
-    y = loadd(fname, "gdp_growth + cpi_inflation + fed_funds");
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv");
+    y = loadd(fname, "date + gdp_growth + inflation + fed_funds");
+    // Use 1960Q1-2019Q4 from the shipped vintage.
+    y = selif(y, between(y[., "date"], "1960", "2020", "left"));
 
     fit = bvarFit(y, p=4, quiet=1);
 
-    signs = signRestrictions({ "fed_funds"     "monetary" "0:4" "+",
-                               "cpi_inflation" "monetary" "0:4" "-" });
+    // A monetary shock raises the funds rate and lowers inflation for a year,
+    // and moves GDP growth only from the next quarter.
+    signs = signRestrictions({ "fed_funds"  "monetary" "0:3" "+",
+                               "inflation"  "monetary" "0:3" "-",
+                               "gdp_growth" "monetary" "0"   "0" });
 
+    // Put the prior on the structural coefficients
     ctl = svarControlCreate();
-
-    // The monetary shock (shock 1) was positive at observation 95 and was
-    // the largest contributor to the funds rate surprise at observations
-    // 95 to 96 of the estimation sample.
-    ctl.narrative_restr = { 1 0 1 95  0 1,
-                            2 3 1 95 96 0 };
+    ctl.zero_weights = "structural";
 
     irf = irfCompute(fit, 20, restrictions=signs, ctl=ctl);
 
@@ -47,19 +49,15 @@ Remarks
 -------
 
 Sign and zero restrictions are given to :func:`irfCompute` with
-``restrictions=`` (see :func:`signRestrictions`). Shocks are numbered in the
-order they first appear in the restriction table, and narrative restrictions
-use these numbers.
+``restrictions=`` (see :func:`signRestrictions`).
 
-Narrative restrictions follow Antolin-Diaz and Rubio-Ramirez (2018): a draw
-is kept only if its structural shocks and historical decomposition agree
-with every narrative statement. They are available for :func:`bvarFit`
-results.
+Narrative restrictions are not available in this release:
+:func:`irfCompute` refuses a control whose *narrative_restr* is not empty.
 
 References
 ----------
 
-- Antolin-Diaz, J. and J.F. Rubio-Ramirez (2018). "Narrative sign restrictions for SVARs." *American Economic Review*, 108(10), 2802-2829.
+- Arias, J.E., J.F. Rubio-Ramirez and D.F. Waggoner (2018). "Inference based on structural vector autoregressions identified with sign and zero restrictions: theory and applications." *Econometrica*, 86(2), 685-720.
 
 Library
 -------

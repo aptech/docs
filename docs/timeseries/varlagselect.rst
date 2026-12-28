@@ -62,8 +62,10 @@ Basic Lag Selection
     new;
     library timeseries;
 
-    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_quarterly.csv"),
-                 "gdp_growth + cpi_inflation + fed_funds");
+    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv"),
+                 "date + gdp_growth + inflation + fed_funds");
+    // Use 1960Q1-2019Q4 from the shipped vintage.
+    data = selif(data, between(data[., "date"], "1960", "2020", "left"));
 
     // Test lags 1 through 8, select by AIC
     ls = varLagSelect(data, 8);
