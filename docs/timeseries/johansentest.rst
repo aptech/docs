@@ -113,7 +113,7 @@ adjustment of Reimers (1992) yourself, multiply the statistics by
 === ============================================================================
 1   No constant and no trend.
 2   A constant inside the cointegrating relations only.
-3   An unrestricted constant: the levels can have linear trends. (Default)
+3   An unrestricted constant: the levels have linear trends, and the critical values assume this. If they do not, use case 2. (Default)
 4   An unrestricted constant and a linear trend inside the cointegrating relations.
 5   An unrestricted constant and an unrestricted linear trend.
 === ============================================================================
