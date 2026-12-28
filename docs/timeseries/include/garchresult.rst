@@ -178,6 +178,9 @@
    * - result.y
      - Nx1 vector, the series that was fitted.
 
+   * - result.series_name
+     - String, the column name of the fitted series, or empty when *y* had none.
+
    * - result.xreg
      - NxK matrix, the regressors of the mean. Empty without regressors.
 

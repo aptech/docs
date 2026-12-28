@@ -71,15 +71,19 @@ Single Pair
     new;
     library timeseries;
 
-    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_quarterly.csv"),
-                 "gdp_growth + cpi_inflation + fed_funds");
-    result = varFit(data, 4);
+    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv"),
+                 "gdp_growth + inflation + fed_funds");
+    result = varFit(data, 4, quiet=1);
 
     // Does FFR Granger-cause GDP?
     g = grangerTest(result, 3, 1);
 
-    print g.cause_name "Granger-causes" g.effect_name "?";
-    print "F =" g.f_stat "p =" g.p_value;
+::
+
+    Granger causality test: fed_funds -> gdp_growth
+    ================================================================================
+    F statistic:                    1.95    p-value:                           0.103
+    Numerator df:                      4    Denominator df:                      250
 
 Several causes
 ++++++++++++++
@@ -88,7 +92,13 @@ Several causes
 
     // Do CPI and FFR jointly help predict GDP?
     g_group = grangerTest(result, 2|3, 1);
-    print g_group.cause_names;
+
+::
+
+    Granger causality test: inflation, fed_funds -> gdp_growth
+    ================================================================================
+    F statistic:                    2.36    p-value:                           0.019
+    Numerator df:                      8    Denominator df:                      250
 
 All Pairs
 +++++++++
@@ -98,9 +108,9 @@ All Pairs
     new;
     library timeseries;
 
-    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_quarterly.csv"),
-                 "gdp_growth + cpi_inflation + fed_funds");
-    result = varFit(data, 4);
+    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv"),
+                 "gdp_growth + inflation + fed_funds");
+    result = varFit(data, 4, quiet=1);
 
     for i (1, 3, 1);
         for j (1, 3, 1);
@@ -115,7 +125,8 @@ Remarks
 -------
 
 Tests H0: all p lags of all q cause variables are jointly zero in the
-effect variable's equation. The exact single-equation F test uses q·p
+effect variable's equation. The single-equation F test (approximate, because the regressors
+are lags) uses q·p
 numerator and T_eff - k denominator degrees of freedom, where
 T_eff = T - p and k = mp + const + trend + number of xreg columns. The
 constant, trend and xreg remain in both regressions. The test uses a QR
@@ -129,7 +140,7 @@ effect must be one scalar. Supplying a group of effects raises
 
 **Granger causality is a predictive concept,** not a structural one. "X
 Granger-causes Y" means X contains information useful for forecasting Y
-beyond what Y's own lags provide. It does not imply X structurally causes Y.
+beyond what the lags of Y and of the other variables in the VAR provide. It does not imply X structurally causes Y.
 
 Model
 -----

@@ -168,19 +168,23 @@ examples:
 
 ::
 
-    GARCH forecasts: GARCH(1,0,1), constant mean, normal errors
+    GARCH(1,1) forecast: return_pct
+    ================================================================================
+    10 steps ahead
 
-              Period             Mean         Variance       Volatility   Total_Variance
-                 T+1    -0.0061904139       0.14699258       0.38339611       0.14699258
-                 T+2    -0.0061904139       0.15174312       0.38954219       0.29873570
-                 T+3    -0.0061904139       0.15629940       0.39534719       0.45503510
-                 T+4    -0.0061904139       0.16066936       0.40083583       0.61570447
-                 T+5    -0.0061904139       0.16486063       0.40603033       0.78056510
-                 T+6    -0.0061904139       0.16888050       0.41095073       0.94944560
-                 T+7    -0.0061904139       0.17273600       0.41561520        1.1221816
-                 T+8    -0.0061904139       0.17643383       0.42004027        1.2986154
-                 T+9    -0.0061904139       0.17998045       0.42424103        1.4785959
-                T+10    -0.0061904139       0.18338204       0.42823129        1.6619779
+    Period     Mean  Variance  Volatility  Total variance
+    -----------------------------------------------------
+    T+1     -0.0062    0.1470      0.3834          0.1470
+    T+2     -0.0062    0.1517      0.3895          0.2987
+    T+3     -0.0062    0.1563      0.3953          0.4550
+    T+4     -0.0062    0.1607      0.4008          0.6157
+    T+5     -0.0062    0.1649      0.4060          0.7806
+    T+6     -0.0062    0.1689      0.4110          0.9494
+    T+7     -0.0062    0.1727      0.4156          1.1222
+    T+8     -0.0062    0.1764      0.4200          1.2986
+    T+9     -0.0062    0.1800      0.4242          1.4786
+    T+10    -0.0062    0.1834      0.4282          1.6620
+
     Long-run variance:       0.26316459
     Volatility over the 10 days:        1.2891772
 
@@ -188,7 +192,7 @@ The sample ends in a calm spell: tomorrow's variance, 0.147, is below the
 long-run variance 0.263, and the forecasts rise toward it, closing about 4%
 of the gap each day (1 - persistence = 0.041). The standard deviation of the
 total return over the next 10 days is the square root of the last
-*Total_Variance*, 1.29%. The DM/£ file has no dates, so the periods print as
+*fc.total_variance*, 1.29%. The DM/£ file has no dates, so the periods print as
 T+1 to T+10.
 
 Persistence close to 1
@@ -210,14 +214,17 @@ With *t* errors the DM/£ fit has persistence 1 to within 6e-8:
 
     error : garchForecast: Warning: the persistence 0.9999999414 is within 1e-6 of 1, so the variance forecasts approach their long-run level very slowly and depend strongly on the estimates.
 
-    GARCH forecasts: GARCH(1,0,1), constant mean, t errors
+    GARCH(1,1) forecast: return_pct
+    ================================================================================
+    5 steps ahead
 
-              Period             Mean         Variance       Volatility   Total_Variance
-                 T+1     0.0021695146       0.13046656       0.36120156       0.13046656
-                 T+2     0.0021695146       0.13319546       0.36495953       0.26366203
-                 T+3     0.0021695146       0.13592436       0.36867921       0.39958639
-                 T+4     0.0021695146       0.13865326       0.37236173       0.53823965
-                 T+5     0.0021695146       0.14138216       0.37600819       0.67962180
+    Period    Mean  Variance  Volatility  Total variance
+    ----------------------------------------------------
+    T+1     0.0022    0.1305      0.3612          0.1305
+    T+2     0.0022    0.1332      0.3650          0.2637
+    T+3     0.0022    0.1359      0.3687          0.3996
+    T+4     0.0022    0.1387      0.3724          0.5382
+    T+5     0.0022    0.1414      0.3760          0.6796
 
 Each day adds almost exactly *omega* (0.00273) to the variance forecast: with
 persistence this close to 1 the forecasts keep rising nearly in a straight
@@ -252,21 +259,22 @@ this example holds them at the same values.
 
 ::
 
-    GARCH forecasts: GARCH(1,0,1), constant mean with AR(1) and 2 regressors, normal errors
+    GARCH(1,1) forecast: y
+    ================================================================================
+    3 steps ahead
 
-              Period             Mean         Variance       Volatility   Total_Variance Y_Error_Variance
-             2026M02       0.68154351        8.2448004        2.8713760        8.2448004        8.2448004
-             2026M03       0.59617738        8.8846026        2.9807050        17.129403        9.2209519
-             2026M04       0.57893525        9.4413954        3.0726854        26.570798        9.8175670
-    Variance is the conditional variance of the shock; Y_Error_Variance adds the earlier
-    shocks carried forward by the AR terms.
+    Period     Mean  Variance  Volatility  Total variance  Forecast error variance
+    ------------------------------------------------------------------------------
+    2026M02  0.6815    8.2448      2.8714          8.2448                   8.2448
+    2026M03  0.5962    8.8846      2.9807         17.1294                   9.2210
+    2026M04  0.5789    9.4414      3.0727         26.5708                   9.8176
 
 The data has monthly dates, so the forecasts are labeled 2026M02 to 2026M04.
-In March, *Y_Error_Variance* is the March shock variance plus *ar1*\ :sup:`2`
+In March, *Forecast error variance* is the March shock variance plus *ar1*\ :sup:`2`
 times the February one: 8.8846 + 0.20198\ :sup:`2` × 8.2448 = 9.2210. Use
-*Y_Error_Variance* for an interval around the mean forecast of the return,
+*Forecast error variance* for an interval around the mean forecast of the return,
 and *Variance* or *Volatility* for the risk of the shock itself.
-*Total_Variance* adds up the shock variances (8.2448 + 8.8846 = 17.1294 in
+*Total variance* adds up the shock variances (8.2448 + 8.8846 = 17.1294 in
 March), so with the AR term it is the variance of the summed shocks, not of
 the summed returns.
 

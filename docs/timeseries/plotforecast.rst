@@ -168,7 +168,8 @@ blue line and the bands are shaded, narrower bands darker.
 
 **Dates:** The time axis uses the dates stored in the fit when the data had a
 date column, otherwise 1, 2, ..., N. Pass
-the forecast of the same fit: when the fit and the forecast both carry dates
+the forecast of the same fit: a forecast with other variables, or another order
+of them, is refused, and when the fit and the forecast both carry dates
 and *dates* is not given, forecast dates that are not the next periods after
 the fitted dates are refused. A history with missing periods is drawn on a
 decimal-year axis.

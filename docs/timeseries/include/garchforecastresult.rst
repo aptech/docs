@@ -37,7 +37,7 @@
      - Scalar, forecast horizon.
 
    * - fc.model
-     - String, the fitted model, for example ``"GARCH(1,0,1), constant mean, normal errors"``.
+     - String, the fitted model, for example ``"GARCH(1,1), constant mean, normal errors"``.
 
    * - fc.status
      - Scalar, 0 when computed, 2 when computed from a fit that did not

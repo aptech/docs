@@ -80,9 +80,12 @@ DM/£ returns: no evidence left
 
 ::
 
-    GARCH residual diagnostics
-    ARCH-LM(12): 9.77121  p-value: 0.636024
-    Sign bias t: 1.54186  p-value: 0.123267
+    Residual diagnostics: GARCH(1,1)
+    ================================================================================
+    Test              Statistic    df  p-value
+    ------------------------------------------
+    ARCH-LM, 12 lags       9.77    12    0.636
+    Sign bias (t)          1.54  1971    0.123
 
 Neither test rejects at usual levels: there is no evidence of an ARCH effect
 left in 12 lags, nor of an asymmetry, in line with the small *gamma1* of the
@@ -112,12 +115,19 @@ Monthly S&P 500 returns: an asymmetry
 
 ::
 
-    GARCH residual diagnostics
-    ARCH-LM(12): 1.97154  p-value: 0.999448
-    Sign bias t: 3.53493  p-value: 0.000431312
-    GARCH residual diagnostics
-    ARCH-LM(12): 1.70349  p-value: 0.999743
-    Sign bias t: 2.44924  p-value: 0.0145294
+    Residual diagnostics: GARCH(1,1)
+    ================================================================================
+    Test              Statistic   df  p-value
+    -----------------------------------------
+    ARCH-LM, 12 lags       1.97   12    0.999
+    Sign bias (t)          3.53  800  < 0.001
+
+    Residual diagnostics: GJR-GARCH(1,1,1)
+    ================================================================================
+    Test              Statistic   df  p-value
+    -----------------------------------------
+    ARCH-LM, 12 lags       1.70   12    1.000
+    Sign bias (t)          2.45  800    0.015
 
            Parameter         Estimate       SE_Hessian        SE_Robust  P_Robust_Normal Lower_95_Robust_ Upper_95_Robust_
                   mu       0.70786028                .                .                .                .                .

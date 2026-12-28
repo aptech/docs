@@ -218,12 +218,13 @@ that a negative shock raises the next variance more than a positive shock
 of the same size. All four coefficients can have either sign. The fit
 keeps the persistence :math:`|\beta|` below one.
 
-The printed model name gives the GARCH order, the leverage order and the
-ARCH order: GARCH(1,0,1) is a GARCH(1,1) and GJR-GARCH(1,1,1) the GJR model.
+The printed model name gives the GARCH and ARCH orders, as in GARCH(1,1). For
+GJR and EGARCH it gives the GARCH, leverage and ARCH orders, as in
+GJR-GARCH(1,1,1).
 
-The AR coefficients are not constrained. The summary prints the largest
-modulus of the AR inverse roots, and :func:`garchFit` prints a warning when
-it is 1 or above.
+The AR coefficients are not constrained. *result.ar_root_modulus* is the
+largest modulus of the AR inverse roots, and :func:`garchFit` prints a warning
+when it is 1 or above.
 
 Start-up rules
 --------------
@@ -287,12 +288,12 @@ rule, -1106.5866 under ``"sample_variance"`` and -1104.5214 under
 Standard errors
 ---------------
 
-By default the summary shows two standard errors for each parameter: from the
-Hessian of the log likelihood (*SE_Hessian*) and robust, from the Hessian
-and the scores of each observation (*SE_Robust*, a sandwich estimator
-without centering). The p-values and the limits always use the robust
-standard errors and the normal distribution. The parameter table reports 0
-when a two-sided robust p-value rounds to zero in double precision. With ``covariance="opg"`` the
+The summary shows robust standard errors, from the Hessian and the scores of
+each observation (a sandwich estimator without centering). Its p-values and
+limits use them and the normal distribution. *result.parameter_table* has them
+as *SE_Robust*, next to the standard errors from the Hessian of the log
+likelihood (*SE_Hessian*). It reports 0
+when a two-sided robust p-value rounds to zero in double precision. With ``covariance="opg"`` that
 table adds outer-product-of-gradients standard errors (*SE_OPG*); the OPG
 covariance is stored in *result.covariance_opg* whenever standard errors are
 available. No covariance has a small-sample correction.
@@ -457,40 +458,26 @@ British pound.
 
 ::
 
+    GARCH(1,1): return_pct
     ================================================================================
-    GARCH Family Model Results
-    ================================================================================
-    Model:        GARCH(1,0,1)
-    Mean model:   constant_mean
-    Distribution: normal
-    Observations: 1974
-    Log likelihood: -1106.61
-    AIC: 2221.22    BIC: 2243.57
+    Mean:                       Constant    Observations:                      1,974
+    Errors:                       Normal    Persistence:                      0.9591
+    Log-likelihood:             -1106.61    Std. errors:                      Robust
+    AIC:                         2221.22    BIC:                             2243.57
 
-    Parameters on the original data scale
-
-           Parameter         Estimate       SE_Hessian        SE_Robust  P_Robust_Normal Lower_95_Robust_ Upper_95_Robust_
-                  mu    -0.0061904139     0.0084621193     0.0091893537       0.50053346     -0.024201216      0.011820388
-               omega      0.010761404     0.0028527145     0.0064931937      0.097451542    -0.0019650214      0.023487830
-              alpha1       0.15313409      0.026522838      0.053531721     0.0042280922      0.048213839       0.25805433
-               beta1       0.80597362      0.033552706      0.072461499    9.7190780e-29       0.66395169       0.94799555
-    Inference: available; Hessian and unadjusted score sandwich; robust normal p-values and limits
-    Initialization: sample_variance_presample
-    P-values and limits: robust asymptotic normal, level=0.95
-
-    Optimizer: lbfgsb_tight_repolish; projected_gradient_at_or_below_pgtol
-    Iterations: 13; function evaluations: 15
-    Projected-gradient norm: 4.01748e-05 (requested 0.0001)
-    Persistence: 0.959108 (admissible)
+              Coef.  Std. err.      z  p-value  Lower 95%  Upper 95%
+    ----------------------------------------------------------------
+    mu      -0.0062     0.0092  -0.67    0.501    -0.0242     0.0118
+    omega    0.0108     0.0065   1.66    0.097    -0.0020     0.0235
+    alpha1   0.1531     0.0535   2.86    0.004     0.0482     0.2581
+    beta1    0.8060     0.0725  11.12  < 0.001     0.6640     0.9480
 
 *alpha1* = 0.153 is the response of the variance to yesterday's squared
 shock and *beta1* = 0.806 the carry-over of yesterday's variance. Their sum,
 the persistence 0.959, sets how slowly a burst of volatility fades. The
 robust standard errors are about twice the Hessian ones for *omega*,
 *alpha1* and *beta1*, a common sign that the normal distribution does not
-describe the tails of the returns. The printed column names are cut to 16
-characters; the full names are *Lower_95_Robust_Normal* and
-*Upper_95_Robust_Normal*.
+describe the tails of the returns; the Hessian ones are in *fit.se_hessian*.
 
 Student's t errors
 ++++++++++++++++++
@@ -504,23 +491,22 @@ Student's t errors
 
     error : garchFit: Warning: persistence is 1 (within 5.9e-08), the edge of the stationary region. Standard errors, p-values and limits assume a fit inside that region and may be unreliable.
 
-    ...
-    Distribution: t
-    Observations: 1974
-    Log likelihood: -989.774
-    AIC: 1989.55    BIC: 2017.49
+    GARCH(1,1): return_pct
+    ================================================================================
+    Mean:                       Constant    Observations:                      1,974
+    Errors:                    Student t    Persistence:              1.0000 (limit)
+    Log-likelihood:              -989.77    Std. errors:                      Robust
+    AIC:                         1989.55    BIC:                             2017.49
 
-    Parameters on the original data scale
+             Coef.  Std. err.      z  p-value  Lower 95%  Upper 95%
+    ---------------------------------------------------------------
+    mu      0.0022     0.0069   0.32    0.753    -0.0113     0.0157
+    omega   0.0027     0.0020   1.36    0.174    -0.0012     0.0067
+    alpha1  0.1171     0.0358   3.27    0.001     0.0469     0.1873
+    beta1   0.8829     0.0394  22.42  < 0.001     0.8057     0.9601
+    df      4.3334     0.4119  10.52  < 0.001     3.5261     5.1408
 
-           Parameter         Estimate       SE_Hessian        SE_Robust  P_Robust_Normal Lower_95_Robust_ Upper_95_Robust_
-                  mu     0.0021695146     0.0070002228     0.0068867868       0.75274217     -0.011328340      0.015667369
-               omega     0.0027289063     0.0013312932     0.0020056365       0.17363426    -0.0012020691     0.0066598816
-              alpha1       0.11708006      0.023961693      0.035825509     0.0010828586      0.046863351       0.18729677
-               beta1       0.88291988      0.024493293      0.039377298   2.3986050e-111       0.80574180       0.96009797
-                  df        4.3334421       0.41261735       0.41191692    6.9736870e-26        3.5260997        5.1407844
-    Inference: persistence_boundary; Persistence at 1 (within 5.9e-08): standard errors, p-values and limits assume a fit inside the stationary region and may be unreliable
-    ...
-    Persistence: 1 (boundary)
+    Persistence at 1 (within 5.9e-08): standard errors, p-values and limits assume a fit inside the stationary region and may be unreliable.
 
 The log likelihood rises by 116.8 for one more parameter, and *df* = 4.3: the
 returns have fat tails. Under *t* errors the fitted persistence is 1 to within
@@ -557,12 +543,13 @@ The parameter table adds *gamma1*:
 
 ::
 
-           Parameter         Estimate       SE_Hessian        SE_Robust  P_Robust_Normal Lower_95_Robust_ Upper_95_Robust_
-                  mu    -0.0079045414     0.0086254846     0.0088911853       0.37398629     -0.025330944     0.0095218615
-               omega      0.011233224     0.0030186682     0.0070693007       0.11205703    -0.0026223508      0.025088799
-              alpha1       0.14049661      0.027771159      0.049551010     0.0045769266      0.043378419       0.23761481
-              gamma1      0.028350751      0.028966292      0.043494293       0.51451283     -0.056896496       0.11359800
-               beta1       0.80144124      0.034858456      0.077064835    2.4905114e-25       0.65039694       0.95248554
+              Coef.  Std. err.      z  p-value  Lower 95%  Upper 95%
+    ----------------------------------------------------------------
+    mu      -0.0079     0.0089  -0.89    0.374    -0.0253     0.0095
+    omega    0.0112     0.0071   1.59    0.112    -0.0026     0.0251
+    alpha1   0.1405     0.0496   2.84    0.005     0.0434     0.2376
+    gamma1   0.0284     0.0435   0.65    0.515    -0.0569     0.1136
+    beta1    0.8014     0.0771  10.40  < 0.001     0.6504     0.9525
 
 For this exchange rate *gamma1* is small (robust p-value 0.51): there is no
 evidence that falls of the Deutschmark move its volatility more than rises. Use
@@ -585,36 +572,22 @@ column, which :func:`garchFit` stores for :func:`garchForecast`.
 
 ::
 
+    GARCH(1,1): y
     ================================================================================
-    GARCH Family Model Results
-    ================================================================================
-    Model:        GARCH(1,0,1)
-    Mean model:   constant_mean
-    Mean terms:   AR(1), 2 regressors
-    AR inverse roots: largest modulus 0.201979 (below 1, stationary)
-    Distribution: normal
-    Observations: 802
-    Log likelihood: -2114.32
-    AIC: 4242.64    BIC: 4275.45
+    Mean:                Constant, AR(1)    Observations:                        802
+    Errors:                       Normal    Persistence:                      0.8703
+    Log-likelihood:             -2114.32    Std. errors:                      Robust
+    AIC:                         4242.64    BIC:                             4275.45
 
-    Parameters on the original data scale
-
-           Parameter         Estimate       SE_Hessian        SE_Robust  P_Robust_Normal Lower_95_Robust_ Upper_95_Robust_
-                  mu       0.37893966       0.14724013       0.19464607      0.051557064    -0.0025596356       0.76043895
-                 ar1       0.20197851      0.039326236      0.039741253    3.7281572e-07       0.12408709       0.27986994
-      x1_spread_lag1       0.17513292      0.077098626      0.092282478      0.057723531    -0.0057374151       0.35600325
-    x2_ipgrowth_lag1     -0.029014967       0.14030933       0.13905859       0.83471927      -0.30156479       0.24353485
-               omega        1.7095015       0.57211583       0.61838348     0.0057015662       0.49749212        2.9215108
-              alpha1       0.14636683      0.039082525      0.068005196      0.031374604      0.013079097       0.27965457
-               beta1       0.72389088      0.064741434      0.076324672    2.4386846e-21       0.57429727       0.87348448
-    Inference: available; Hessian and unadjusted score sandwich; robust normal p-values and limits
-    Initialization: sample_variance_presample
-    P-values and limits: robust asymptotic normal, level=0.95
-
-    Optimizer: lbfgsb_tight_repolish; projected_gradient_at_or_below_pgtol
-    Iterations: 16; function evaluations: 18
-    Projected-gradient norm: 2.75144e-05 (requested 0.0001)
-    Persistence: 0.870258 (admissible)
+                        Coef.  Std. err.      z  p-value  Lower 95%  Upper 95%
+    --------------------------------------------------------------------------
+    mu                 0.3789     0.1946   1.95    0.052    -0.0026     0.7604
+    ar1                0.2020     0.0397   5.08  < 0.001     0.1241     0.2799
+    x1_spread_lag1     0.1751     0.0923   1.90    0.058    -0.0057     0.3560
+    x2_ipgrowth_lag1  -0.0290     0.1391  -0.21    0.835    -0.3016     0.2435
+    omega              1.7095     0.6184   2.76    0.006     0.4975     2.9215
+    alpha1             0.1464     0.0680   2.15    0.031     0.0131     0.2797
+    beta1              0.7239     0.0763   9.48  < 0.001     0.5743     0.8735
 
 The file has 803 months; the first supplies the lag, so 802 enter the
 likelihood. *mu* is the intercept of the mean equation, not the mean return:
@@ -734,7 +707,7 @@ Unless *quiet* is 1, the printed summary ends with:
 ::
 
     WARNING: the log-likelihood has no maximum (omega at its lower limit; 100 residuals of 0 in runs).
-             No standard errors. See result.status_message.
+    No standard errors. See result.status_message.
 
 TSMT 5 beta builds before this change reported such fits as converged, with
 standard errors marked ``"nonregular"``. To fit these data, remove or model

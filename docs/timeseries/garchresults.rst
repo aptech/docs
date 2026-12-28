@@ -33,31 +33,19 @@ Examples
 ::
 
     Persistence:       0.95910770
+    GARCH(1,1): return_pct
     ================================================================================
-    GARCH Family Model Results
-    ================================================================================
-    Model:        GARCH(1,0,1)
-    Mean model:   constant_mean
-    Distribution: normal
-    Observations: 1974
-    Log likelihood: -1106.61
-    AIC: 2221.22    BIC: 2243.57
+    Mean:                       Constant    Observations:                      1,974
+    Errors:                       Normal    Persistence:                      0.9591
+    Log-likelihood:             -1106.61    Std. errors:                      Robust
+    AIC:                         2221.22    BIC:                             2243.57
 
-    Parameters on the original data scale
-
-           Parameter         Estimate       SE_Hessian        SE_Robust  P_Robust_Normal Lower_95_Robust_ Upper_95_Robust_
-                  mu    -0.0061904139     0.0084621193     0.0091893537       0.50053346     -0.024201216      0.011820388
-               omega      0.010761404     0.0028527145     0.0064931937      0.097451542    -0.0019650214      0.023487830
-              alpha1       0.15313409      0.026522838      0.053531721     0.0042280922      0.048213839       0.25805433
-               beta1       0.80597362      0.033552706      0.072461499    9.7190780e-29       0.66395169       0.94799555
-    Inference: available; Hessian and unadjusted score sandwich; robust normal p-values and limits
-    Initialization: sample_variance_presample
-    P-values and limits: robust asymptotic normal, level=0.95
-
-    Optimizer: lbfgsb_tight_repolish; projected_gradient_at_or_below_pgtol
-    Iterations: 13; function evaluations: 15
-    Projected-gradient norm: 4.01748e-05 (requested 0.0001)
-    Persistence: 0.959108 (admissible)
+              Coef.  Std. err.      z  p-value  Lower 95%  Upper 95%
+    ----------------------------------------------------------------
+    mu      -0.0062     0.0092  -0.67    0.501    -0.0242     0.0118
+    omega    0.0108     0.0065   1.66    0.097    -0.0020     0.0235
+    alpha1   0.1531     0.0535   2.86    0.004     0.0482     0.2581
+    beta1    0.8060     0.0725  11.12  < 0.001     0.6640     0.9480
 
 Remarks
 -------
@@ -70,36 +58,38 @@ The summary is the one :func:`garchFit` prints when *quiet* is 0. Its lines:
 
    * - Line
      - Contents
-   * - Model
-     - The model with its GARCH, leverage and ARCH orders: GARCH(1,0,1) is a
-       GARCH(1,1), GJR-GARCH(1,1,1) the GJR model and EGARCH(1,1,1) the log variance model.
-   * - Mean model, Mean terms
-     - ``constant_mean`` or ``zero_mean``; with AR terms or regressors, how
-       many of each.
-   * - AR inverse roots
-     - With AR terms: the largest modulus, and whether the AR part is
-       stationary (below 1).
-   * - Distribution, Observations
-     - The error distribution and the number of observations in the
-       likelihood. Below 100 a warning line follows.
-   * - Log likelihood, AIC, BIC
+   * - Title
+     - The model with its GARCH and ARCH orders, then the series name when the
+       data have one. GJR-GARCH(1,1,1) and EGARCH(1,1,1) give the GARCH,
+       leverage and ARCH orders.
+   * - Mean, Errors
+     - A constant or zero mean, with the order of any AR terms, and the error
+       distribution. Regressors appear as rows of the table.
+   * - Observations
+     - The number of observations in the likelihood.
+   * - Persistence
+     - *alpha* + *beta* (plus *gamma*/2 for GJR), or absolute *beta* for
+       EGARCH. ``(limit)`` marks a value within 1e-6 of 1.
+   * - Log-likelihood, AIC, BIC
      - Fit statistics; see *result.aic* and *result.bic* on the
        :func:`garchFit` page.
+   * - Std. errors
+     - ``Robust``, or ``None`` when the fit has no standard errors. The table
+       then shows the estimates alone.
    * - Parameter table
-     - *result.parameter_table*: estimate, Hessian and robust standard
-       errors (and OPG with ``covariance="opg"``), robust p-value and limits.
-       A robust p-value that rounds to zero in double precision displays as 0.
-       The printed column names are cut to 16 characters.
-   * - Inference
-     - *result.standard_error_status* and *result.inference_message*.
-   * - Initialization
-     - The start-up rule of the fit.
-   * - Optimizer, Iterations, Projected-gradient norm
-     - How the optimizer finished, the work it did, and the gradient norm
-       it reached against the tolerance requested (*ctl.tol*).
-   * - Persistence
-     - *alpha* + *beta* (plus *gamma*/2 for GJR), or absolute *beta* for EGARCH, ``admissible`` below 1 or
-       ``boundary`` within 1e-6 of 1.
+     - Estimate, robust standard error, *z* (their ratio), p-value and limits
+       from the normal distribution. *result.parameter_table* has the same
+       numbers in full precision and the Hessian standard errors, and
+       *result.se_opg* the outer-product-of-gradients ones.
+   * - Lines below the table
+     - Printed only when needed: why there are no standard errors, or a warning
+       (fewer than 100 observations, AR part not stationary, persistence at 1,
+       *df* at its upper bound,
+       a sharp corner in an EGARCH likelihood, or no convergence).
+
+The start-up rule, the optimizer's path, its iteration counts and gradient norm
+are fields of the result: *init_policy*, *optimizer_path*, *termination_reason*,
+*iterations*, *function_evaluations* and *projected_gradient_norm*.
 
 A fit that did not converge (status 2) ends with a warning that the
 estimates are the best finite run and have no standard errors. For a fit

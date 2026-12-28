@@ -171,11 +171,11 @@ Standard errors
 ---------------
 
 TSMT 4.1 computed one covariance matrix, chosen by ``gctl.covType``, and
-printed confidence limits. GAUSS 27 prints two standard errors for each
-parameter: from the Hessian (*SE_Hessian*, the maximum-likelihood standard
-errors) and robust (*SE_Robust*, the quasi-maximum-likelihood sandwich), and
-computes the p-values and limits from the robust
-ones. See :func:`garchFit` for the cases where standard errors are shown with
+printed confidence limits. GAUSS 27 computes two standard errors for each
+parameter: from the Hessian (*result.se_hessian*, the maximum-likelihood
+standard errors) and robust (*result.se_robust*, the quasi-maximum-likelihood
+sandwich). It prints the robust ones and computes the p-values and limits from
+them. See :func:`garchFit` for the cases where standard errors are shown with
 a warning or not at all.
 
 Example: the same GARCH(1,1) in both
@@ -229,31 +229,19 @@ In GAUSS 27, with the TSMT 4.1 start-up rule:
 
 ::
 
+    GARCH(1,1): return_pct
     ================================================================================
-    GARCH Family Model Results
-    ================================================================================
-    Model:        GARCH(1,0,1)
-    Mean model:   constant_mean
-    Distribution: normal
-    Observations: 1974
-    Log likelihood: -1106.59
-    AIC: 2221.17    BIC: 2243.52
+    Mean:                       Constant    Observations:                      1,974
+    Errors:                       Normal    Persistence:                      0.9593
+    Log-likelihood:             -1106.59    Std. errors:                      Robust
+    AIC:                         2221.17    BIC:                             2243.52
 
-    Parameters on the original data scale
-
-           Parameter         Estimate       SE_Hessian        SE_Robust  P_Robust_Normal Lower_95_Robust_ Upper_95_Robust_
-                  mu    -0.0061844102     0.0084616074     0.0091876592       0.50087005     -0.024191891      0.011823071
-               omega      0.010760272     0.0028530142     0.0064948616      0.097572843    -0.0019694232      0.023489966
-              alpha1       0.15340746      0.026581406      0.053659273     0.0042508874      0.048237215       0.25857770
-               beta1       0.80587919      0.033566939      0.072501189    1.0558512e-28       0.66377947       0.94797891
-    Inference: available; Hessian and unadjusted score sandwich; robust normal p-values and limits
-    Initialization: sample_variance
-    P-values and limits: robust asymptotic normal, level=0.95
-
-    Optimizer: lbfgsb_tight_repolish; projected_gradient_at_or_below_pgtol
-    Iterations: 9; function evaluations: 11
-    Projected-gradient norm: 2.79045e-05 (requested 0.0001)
-    Persistence: 0.959287 (admissible)
+              Coef.  Std. err.      z  p-value  Lower 95%  Upper 95%
+    ----------------------------------------------------------------
+    mu      -0.0062     0.0092  -0.67    0.501    -0.0242     0.0118
+    omega    0.0108     0.0065   1.66    0.098    -0.0020     0.0235
+    alpha1   0.1534     0.0537   2.86    0.004     0.0482     0.2586
+    beta1    0.8059     0.0725  11.12  < 0.001     0.6638     0.9480
 
 All four estimates agree to four decimals: *mu* -0.0062 (TSMT *beta0*),
 *omega* 0.0108, *alpha* 0.1534 (TSMT *arch*) and *beta* 0.8059 (TSMT
