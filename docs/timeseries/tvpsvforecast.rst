@@ -87,6 +87,9 @@ is printed for each reason, and *dfc.n_draws* counts the paths used.
 the fit has no dates, fewer than three dates, or dates
 that are not evenly spaced by day, week, month, quarter or year.
 
+**Printed report.** The report shows the median and the first band of each
+variable. Every requested band is in *dfc.bands*.
+
 *dfc.median* is the point forecast. *dfc.mean* is empty: with parameter
 drift the predictive density has no mean, because the future log variance
 has heavy tails and so do the shocks it scales; with *parameter_drift* = 0

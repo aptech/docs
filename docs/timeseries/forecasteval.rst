@@ -64,7 +64,7 @@ Format
    :param scores: Optional keyword, density scores to compute at every start date and horizon: ``"crps"``, ``"logscore"``, or both as ``{ "crps", "logscore" }``. Both are losses: lower is better. See **Density scores** below. Default = ``""`` (none).
    :type scores: string or string array
 
-   :param quiet: Optional keyword, 1 to suppress progress, tables, and TVP-VAR-SV fit warnings about the fixed prior, stability and residual spread. Estimated-prior and dropped-path warnings still print. Default = 0.
+   :param quiet: Optional keyword, 1 to suppress progress, tables, and TVP-VAR-SV fit warnings about the fixed prior, stability and residual spread. Dropped-path warnings still print, and so does the estimated-prior warning when the smallest effective sample size is 400 or less or any effective sample size cannot be computed. Default = 0.
    :type quiet: scalar
 
    :return fe: An instance of a :class:`forecastEvalResult` structure (see below).

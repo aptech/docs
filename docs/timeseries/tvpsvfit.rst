@@ -88,7 +88,9 @@ keyword or in the control returned by :func:`tvpSvControlCreate`.
 *s_mean*, *kappa_acceptance*, *unstable_draw_fraction* and
 *volatility_acceptance* use every sweep after the burn-in. Every
 median and band, :func:`irfCompute`, :func:`tvpSvForecast` and the stored
-draws use the kept draws (every *keep_every*-th sweep).
+draws use the kept draws (every *keep_every*-th sweep). The exception is
+*kappa_summary*, whose medians and percentiles use every sweep after the
+burn-in.
 
 **Bands.** The default 68% band runs from the 16th to the 84th percentile
 of the kept draws at each date; it is pointwise. Percentiles further out,
@@ -123,6 +125,26 @@ volatility cannot be estimated. Use *const* = 1 (the default), or set
 the keywords *exact_volatility_correction* = 0 and a *volatility_offset* small
 next to the squared data: 0.001 suits data in percent and is too large for
 growth rates in decimals.
+
+**Printed report.** The report shows the reduced-form residual standard
+deviations at the first, middle and last fit dates, and the coefficients at
+the last fit date with their first band. The result holds every date and every
+requested band. "Vol. path accept." is *volatility_acceptance*, the share of
+proposed volatility paths accepted. "Explosive paths" (*stable* = 0) or
+"Rejected paths" (*stable* = 1) is *unstable_draw_fraction*.
+
+With ``prior="estimated"`` the fit warns, even with *quiet* = 1, when the
+smallest effective sample size is 400 or less, or when any effective sample
+size cannot be computed, as happens when a coefficient path never changes.
+
+**Drift scales.** The scales for the intercepts, the lag coefficients and the
+contemporaneous relations multiply standard errors from the training sample;
+the scale for the log variances is in log-variance units. All are per period.
+The *implied_drift* column of *kappa_summary* is the median scale times the
+square root of the number of fit dates minus one, the drift it implies over the
+whole fit sample. For the fixed prior, the prior mean of the coefficient drift
+covariance Q is the scaled training covariance times tau / (tau - k - 1), with
+tau the training observations and k the number of coefficients in all equations.
 
 **kappa_acceptance** gives the Metropolis acceptance rates of the scale
 steps used by ``prior="estimated"``. Under the default fixed prior no scale

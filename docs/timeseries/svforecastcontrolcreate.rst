@@ -44,37 +44,26 @@ The printout:
 
 ::
 
+    BVAR-SV forecast, 4 quarters ahead
     ================================================================================
-    BVAR-SV Density Forecast: 4 steps
-    Futures: 10000 (2000 kept draws x 5)
-    Point forecast: median of the futures
-    ================================================================================
-    Unstable draw fraction (kept draws with an explosive VAR): 0.1335
+    Point: predictive median of 10,000 simulated paths (5 per kept draw).
+    Band: 90% equal-tailed quantiles of the same paths.
+    Volatilities keep changing over the forecast period.
+    Explosive draws: 13.4% of the fit's kept draws, not removed.
 
-    gdp_growth
-    Period        Median    90% lo    90% hi
-    ----------------------------------------
-    2020Q1         3.215     0.333     6.096
-    2020Q2         2.964    -0.047     5.935
-    2020Q3         2.989    -0.307     6.264
-    2020Q4         2.988    -0.421     6.537
+    Period  gdp_growth  Lower 90%  Upper 90%  inflation  Lower 90%  Upper 90%
+    -------------------------------------------------------------------------
+    2020Q1       3.215      0.333      6.096      2.300     -0.024      4.679
+    2020Q2       2.964     -0.047      5.935      2.245     -0.600      5.134
+    2020Q3       2.989     -0.307      6.264      2.157     -1.041      5.363
+    2020Q4       2.988     -0.421      6.537      2.115     -1.296      5.545
 
-    inflation
-    Period        Median    90% lo    90% hi
-    ----------------------------------------
-    2020Q1         2.300    -0.024     4.679
-    2020Q2         2.245    -0.600     5.134
-    2020Q3         2.157    -1.041     5.363
-    2020Q4         2.115    -1.296     5.545
-
-    fed_funds
-    Period        Median    90% lo    90% hi
-    ----------------------------------------
-    2020Q1         1.491     0.692     2.255
-    2020Q2         1.468     0.043     2.810
-    2020Q3         1.481    -0.479     3.282
-    2020Q4         1.494    -0.914     3.783
-    ================================================================================
+    Period  fed_funds  Lower 90%  Upper 90%
+    ---------------------------------------
+    2020Q1      1.491      0.692      2.255
+    2020Q2      1.468      0.043      2.810
+    2020Q3      1.481     -0.479      3.282
+    2020Q4      1.494     -0.914      3.783
 
 Remarks
 -------
