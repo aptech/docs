@@ -72,6 +72,8 @@ Accepted pairs
 :class:`vecmResult`     :func:`vecmForecast`            each variable, forecast, bands
 :class:`bvarResult`     :func:`bvarForecast`            each variable, median, credible bands
 :class:`bvarSvResult`   :func:`bvarSvForecast`          each variable, median, credible bands
+:class:`varResult`      :func:`condForecast`            each variable, median, bands, assumed values
+:class:`bvarResult`     :func:`condForecast`            each variable, median, bands, assumed values
 :class:`garchResult`    :func:`garchForecast`           conditional volatility, then its forecast
 ======================  ==============================  ====================================
 
@@ -165,12 +167,18 @@ levels, and there is no legend: the history is a black line, the forecast a
 blue line and the bands are shaded, narrower bands darker.
 
 **Dates:** The time axis uses the dates stored in the fit when the data had a
-date column, otherwise 1, 2, ..., N. For :func:`bvarSvFit` results the axis is
-1, 2, ..., N unless *dates* is given; pass ``dates=asDate(fit.dates)``. Pass
+date column, otherwise 1, 2, ..., N. Pass
 the forecast of the same fit: when the fit and the forecast both carry dates
 and *dates* is not given, forecast dates that are not the next periods after
 the fitted dates are refused. A history with missing periods is drawn on a
 decimal-year axis.
+
+After :func:`bvarSvFit` on unevenly spaced dates the forecast has no dates and
+the axis is 1, 2, ..., N.
+
+**Assumed values:** After :func:`condForecast`, a circle marks each value fixed
+by *path*, and the panel title says so. A title with "average assumed" marks a
+variable with a condition on its average.
 
 **Bands:** The bands are those of the forecast, at its levels. Some ETS models
 have no analytic prediction interval; their plot shows the point forecast only.
@@ -186,4 +194,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`printForecast`, :func:`bandTable`, :func:`plotResiduals`, :func:`bvarMacroForecast`
+.. seealso:: Functions :func:`printForecast`, :func:`bandTable`, :func:`plotResiduals`, :func:`condForecast`, :func:`bvarMacroForecast`

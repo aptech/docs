@@ -74,6 +74,12 @@ The printout shows the median forecast of every variable and the scenario
 effect: the expected path with the condition minus the expected path
 without it.
 
+Plot the forecast, with a circle at each assumed value:
+
+::
+
+    plotForecast(fit, cfc);
+
 Compare Two Rate Paths
 ++++++++++++++++++++++
 
@@ -231,4 +237,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`bvarFit`, :func:`varFit`, :func:`bvarForecast`
+.. seealso:: Functions :func:`bvarFit`, :func:`varFit`, :func:`bvarForecast`, :func:`plotForecast`

@@ -302,6 +302,8 @@ Plotting
      - History and forecast with shaded bands, for ARIMA, ETS, VAR, VECM, BVAR, SV and GARCH fits.
    * - :func:`plotFevd`
      - Stacked variance shares by shock, one panel per variable.
+   * - :func:`plotHd`
+     - Effect of each shock on each variable over time, as stacked bars.
    * - :func:`plotIrf`
      - Impulse response grid, with credible bands for posterior results.
    * - :func:`plotResiduals`
@@ -518,6 +520,7 @@ Control Structure Creators
 
     plotforecast
     plotfevd
+    plothd
     plotirf
     plotresiduals
     plotstl

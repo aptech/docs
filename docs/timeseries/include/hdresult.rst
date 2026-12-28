@@ -8,7 +8,7 @@
      - n_obs x m matrix, structural shocks, starting with the first usable innovation at data row p + 1. For a VAR fit their scale follows *fit.sigma*.
 
    * - hd.initial
-     - n_obs x m matrix, path with no shocks: initial lag values plus the constant, trend and xreg terms propagated through the fitted VAR.
+     - n_obs x m matrix, baseline, the path without the shocks since the start of the sample: initial lag values plus the constant, trend and xreg terms propagated through the fitted VAR.
 
    * - hd.n_obs
      - Scalar, number of observations decomposed (T - p).
@@ -23,7 +23,7 @@
      - String, ``"var"`` or ``"bvar"``.
 
    * - hd.max_abs_gap
-     - Scalar, largest absolute difference between the data and the sum of the shock contributions and the path with no shocks.
+     - Scalar, largest absolute difference between the data and the sum of the shock contributions and the baseline. It measures rounding only: the parts add up by construction.
 
    * - hd.hd_median
      - :func:`bvarFit` results with ``bands=1``: pointwise posterior median of *hd.hd*. Empty otherwise.
@@ -36,3 +36,9 @@
 
    * - hd.n_draws
      - Scalar, posterior draws used for the bands. 0 if no bands.
+
+   * - hd.fit_dates
+     - n_obs x 1 vector, date of each decomposed observation. Empty when the data had no dates.
+
+   * - hd.freq
+     - String, frequency of *hd.fit_dates*, for example ``"quarterly"``. Empty when the data had no dates.

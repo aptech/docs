@@ -70,7 +70,7 @@ Forecast two years ahead
 
     fc = bvarSvForecast(fit, 8);
 
-    plotForecast(fit, fc, dates=asDate(fit.dates));
+    plotForecast(fit, fc);
 
 The printout:
 

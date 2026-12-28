@@ -42,19 +42,45 @@ Format
 Examples
 --------
 
-Contributions to GDP growth
-+++++++++++++++++++++++++++
+Which shocks moved GDP growth?
+++++++++++++++++++++++++++++++
 
 ::
 
     new;
     library timeseries;
 
-    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_quarterly.csv");
-    y = loadd(fname, "gdp_growth + cpi_inflation + fed_funds");
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv");
+    data = loadd(fname, "date + gdp_growth + inflation + fed_funds");
+    y = selif(data, between(data[., "date"], "1960", "2020", "left"));
 
     fit = varFit(y, p=4, quiet=1);
     hd = hdCompute(fit);
+    plotHd(hd);
+
+The first of the three tables:
+
+::
+
+    gdp_growth: last 8 of 236 quarters
+                              Effect of the shock to
+    Period  Actual  Baseline  gdp_growth  inflation  fed_funds
+    ----------------------------------------------------------
+    2018Q1    3.24      3.06        0.39      -0.02      -0.19
+    2018Q2    2.12      3.06       -1.07       0.00       0.13
+    2018Q3    2.49      3.06       -0.56      -0.09       0.08
+    2018Q4    0.57      3.06       -2.36      -0.01      -0.12
+    2019Q1    2.49      3.06       -0.53       0.06      -0.10
+    2019Q2    3.33      3.06        0.41       0.28      -0.42
+    2019Q3    4.65      3.06        1.71       0.51      -0.62
+    2019Q4    2.72      3.06       -0.60       0.38      -0.11
+
+Work with the stored effects
+++++++++++++++++++++++++++++
+
+Continuing the example above:
+
+::
 
     // The first usable row includes its contemporaneous shock
     print hd.shocks[1, .];
@@ -74,15 +100,15 @@ The contributions add up to the data
     endfor;
 
     // Equals the data after the first p observations
-    print maxc(abs(gdp - y[fit.p + 1:rows(y), 1]));
+    print maxc(abs(gdp - y[fit.p + 1:rows(y), "gdp_growth"]));
 
 Posterior bands from a BVAR
 +++++++++++++++++++++++++++
 
 ::
 
-    fit = bvarFit(y, p=4, quiet=1);
-    hd = hdCompute(fit, bands=1, n_draws=1000);
+    bfit = bvarFit(y, p=4, quiet=1);
+    hd = hdCompute(bfit, bands=1, n_draws=1000);
 
 Remarks
 -------
@@ -91,9 +117,19 @@ The literal default ``level={0.68, 0.90}`` has no effect on point-only
 results. Other band requests require a posterior or band-enabled route.
 The requested masses must be ascending; the headline band uses ``level[1]``.
 
-**Initial path and first shock.** *hd.initial* is the path with no shocks:
-the initial p observed lag values plus the constant, data-row trend and
-*xreg* terms carried forward through the fitted VAR. The first usable
+**Reading the printout.** There is one table per variable, for the last eight
+periods. In each row the actual value equals the baseline plus the effects of
+the shocks. An effect in a period includes every shock of that kind since the
+start of the sample, not only the shock of that period. Rows add up except for
+rounding. With more than seven shocks, each table shows the five with the
+largest effects in its rows, and *Others* is the sum of the rest. Effects in
+*Others* can offset each other.
+
+**Baseline and first shock.** The baseline, *hd.initial*, is the path without
+the shocks since the start of the sample: the initial p observed lag values
+plus the constant, data-row trend and *xreg* terms carried forward through the
+fitted VAR. Shocks before the sample are part of the baseline, so in the first
+periods the effects are small. The first usable
 innovation, at data row p + 1, is included in its shock contributions and
 in every later observation it affects. VAR fits with *xreg* are supported.
 
@@ -115,8 +151,12 @@ lag values and deterministic terms:
 
 where :math:`\Theta_h` are the Cholesky responses and
 :math:`\varepsilon_t = P^{-1} u_t` the structural shocks, with
-:math:`\Sigma = P P'`. *hd.max_abs_gap* reports the largest difference
-between the data and the sum of the parts.
+:math:`\Sigma = P P'`. The parts add up to the data by construction;
+*hd.max_abs_gap*, the largest difference, only measures rounding.
+
+**Order of the variables.** The shocks are recursive, in the order of the
+variables: a shock can move the variables after it in the same period, and the
+variables before it one period later. Another order gives other shocks.
 
 **Layout.** *hd.hd* stacks the shocks: rows (*j* - 1) · *n_obs* + 1 to
 *j* · *n_obs* hold the contribution of shock *j*, one column per variable.
@@ -130,8 +170,7 @@ contributions do.
 References
 ----------
 
-- Lutkepohl, H. (2005). *New Introduction to Multiple Time Series Analysis*. Springer. Section 2.3.4.
-- Kilian, L. and H. Lutkepohl (2017). *Structural Vector Autoregressive Analysis*. Cambridge University Press.
+- Kilian, L. and H. Lutkepohl (2017). *Structural Vector Autoregressive Analysis*. Cambridge University Press. Section 4.3.
 
 Library
 -------
@@ -141,4 +180,4 @@ Source
 ------
 var.src
 
-.. seealso:: Functions :func:`irfCompute`, :func:`fevdCompute`, :func:`varFit`, :func:`bvarFit`
+.. seealso:: Functions :func:`plotHd`, :func:`irfCompute`, :func:`fevdCompute`, :func:`varFit`, :func:`bvarFit`
