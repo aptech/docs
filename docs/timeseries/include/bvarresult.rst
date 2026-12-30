@@ -79,7 +79,15 @@
        how the covariance was estimated.
 
    * - result.status
-     - Scalar, 0 for a fit. Any other value means the fit was refused, which can be seen only with ``on_error="return"``: 1 too few observations, 3 residual variances that are not positive and finite, 5 an internal error, 6 a missing or non-finite value, 7 an invalid input or setting, 19 linearly dependent regressors, a constant series or a singular matrix.
+     - Scalar, 0 for a successful fit. With ``on_error="return"``, a refused fit
+       returns one of the following codes.
+
+       * **1** Too few observations.
+       * **3** Residual variances are not positive and finite.
+       * **5** Internal error.
+       * **6** Missing or non-finite value in a modeled series or *xreg*.
+       * **7** Invalid input or setting, including an invalid date index or a missing or non-finite date.
+       * **19** Linearly dependent regressors, a constant series or a singular matrix.
 
    * - result.status_message
      - String, the reason the fit was refused. Empty when *result.status* is 0.

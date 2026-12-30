@@ -11,6 +11,16 @@ Format
 .. function:: fit = bvarFit(y, p={}, const={}, xreg={}, quiet={}, ctl={}, dates={}, freq="", lag1_prior_mean={}, overall_tightness={}, lag_decay={}, soc_tightness={}, sur_tightness={}, exogenous_scale={}, residual_variances={}, residual_variances_values={}, choose_by={}, prior={}, n_draws={}, seed={}, level={}, fixed_covariance={}, cross_tightness={}, sigma_prior_df={}, on_error={})
 
    :param y: the data, one column per variable. A dataframe's column names label the output; a single date-typed column is used as the time index and left out of the model. A matrix's variables are labeled "Y1", "Y2", ...
+
+             With ``prior="minnesota"``, count all rows of *y*, including the first
+             *p* rows used for lags. The minimum depends on the residual variances.
+
+             * ``residual_variances="ar_p"`` (default) requires at least :math:`2p + 2` rows.
+             * ``residual_variances="ar_1"`` requires at least :math:`p + 4` rows.
+             * Supplying *residual_variances_values* requires at least :math:`p + 2` rows.
+
+             For ``prior="minnesota_fixed"``, see **Fixed error covariance** below.
+
    :type y: TxM matrix or dataframe
 
    :param p: Required lag order, supplied as ``p=`` or in *ctl.p*. There is no default.
@@ -389,10 +399,12 @@ conjugate fit.
 
 **Refusals and status.** By default a refused fit ends the program with
 its message. With ``on_error="return"`` (or *ctl.on_error*) it returns
-*fit* with *fit.status* and *fit.status_message* set: 7 for an invalid input
-or setting, 1 for too few rows, 6 for a missing or non-finite value, 19 for
-linearly dependent regressors or a singular matrix. A series that is
-constant has zero residual variance; the fit is refused with a message that
+*fit* with *fit.status* and *fit.status_message* set. A missing or non-finite
+value in a modeled series or *xreg* gives status 6. A missing or non-finite
+date gives status 7, the code for an invalid date index or other invalid
+input or setting. Too few rows give status 1. Linearly dependent regressors
+or a singular matrix give status 19. A constant series has zero residual
+variance. The fit is refused with a message that
 names it (``bvarFit: y column 3 (Y3) is constant (every value is 2). ...``).
 A failed search for a setting marked with :func:`bvarChoose` is refused the
 same way. A *ctl* that is not a ``bvarControl`` structure, or an *on_error*

@@ -36,6 +36,13 @@
    * - ctl.sur_tightness
      - Scalar, single-unit-root prior. A positive value pulls the system toward a common stochastic trend. Default = ``{}`` (off). Available under ``"minnesota"``.
 
+   * - ctl.sur_regressor_values
+     - String, sets the *xreg* entries in the single-unit-root dummy observation.
+       With ``"early_mean"`` (default), each entry is the mean of that regressor's
+       first *p* values divided by *sur_tightness*. With ``"zero"``, each entry
+       is zero. This setting has no effect when *sur_tightness* is empty or
+       *xreg* is absent. Set it through *ctl* only.
+
    * - ctl.const_prior
      - String, the prior on the constants.
 
