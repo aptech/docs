@@ -68,7 +68,9 @@ current graph tab, the one that :func:`plotSave` would save. If there is no
 graph yet, it is an error.
 
 The graphs become a little lower to make room for the title, so the title never
-covers a graph. A long title continues on a new line. The positions and sizes that
+covers a graph. A long title continues on a new line. A title that
+would take more than a third of the canvas is drawn smaller. A LaTeX title stays
+on one line. The positions and sizes that
 :func:`plotLayout` and :func:`plotCustomLayout` set are then parts of the room
 that is left below the title.
 
