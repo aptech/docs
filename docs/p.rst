@@ -66,6 +66,7 @@ P
     plotbarh
     plotbox
     plotcanvassize
+    plotcanvastitle
     plotcdfempirical
     plotclearlayout
     plotcloseall

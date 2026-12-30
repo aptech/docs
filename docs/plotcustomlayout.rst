@@ -57,4 +57,4 @@ After calling this function all subsequent graphs will be plotted inside
 of the specified custom layout until the layout is reset with
 :func:`plotLayout`, or the layout is cleared with :func:`plotClearLayout`.
 
-.. seealso:: Functions :func:`plotSetBar`, :func:`plotBar`, :func:`plotHistP`, :func:`plotGetDefaults`
+.. seealso:: Functions :func:`plotCanvasTitle`, :func:`plotSetBar`, :func:`plotBar`, :func:`plotHistP`, :func:`plotGetDefaults`

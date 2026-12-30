@@ -67,4 +67,4 @@ After a call to :func:`plotCanvasSize`, all subsequent graphs will be drawn in a
 canvas of the size specified even if a new plot tab is created with
 :func:`plotOpenWindow`.
 
-.. seealso:: Functions :func:`plotOpenWindow`, :func:`plotSave`
+.. seealso:: Functions :func:`plotCanvasTitle`, :func:`plotOpenWindow`, :func:`plotSave`

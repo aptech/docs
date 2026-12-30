@@ -80,5 +80,5 @@ Remarks
 
 .. include:: include/plotattrremark.rst
 
-.. seealso:: Functions :func:`plotGetDefaults`, :func:`plotSetYLabel`, :func:`plotSetLinePen`, :func:`plotSetFonts`
+.. seealso:: Functions :func:`plotCanvasTitle`, :func:`plotGetDefaults`, :func:`plotSetYLabel`, :func:`plotSetLinePen`, :func:`plotSetFonts`
 

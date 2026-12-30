@@ -80,6 +80,7 @@ Subplots and size
 
 ===================================    ============================================================================
 :doc:`../plotcanvassize`                  Controls the size of the canvas on which the next plot is drawn.
+:doc:`../plotcanvastitle`                 Adds one title above all the graphs on the canvas.
 :doc:`../plotclearlayout`                 Clears any previously set plot layouts.
 :doc:`../plotcustomlayout`                Plots a graph of user-specified size at a user-specified location.
 :doc:`../plotlayout`                      Divides a plot into a grid of subplots and assigns the cell location in which to draw the next created graph.
