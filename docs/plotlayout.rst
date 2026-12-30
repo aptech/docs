@@ -56,4 +56,8 @@ After calling this function all subsequent graphs will be plotted inside
 of the specified layout until the layout is reset with :func:`plotLayout`, or
 the layout is cleared with :func:`plotClearLayout`.
 
+All the graphs of a layout have the same size, also when some of them have a legend
+outside the graph (see :func:`plotSetLegend`): the graphs share the loss of room for it. This
+holds as long as every graph on the canvas was drawn with the same *rows* and *cols*.
+
 .. seealso:: Functions :func:`plotCanvasSize`, :func:`plotCanvasTitle`, :func:`plotClearLayout`, :func:`plotCustomLayout`
