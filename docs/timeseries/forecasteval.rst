@@ -16,7 +16,7 @@ Format
    :param models: the models to evaluate: a string array of model specifications, each refitted on every selected variable alone (see Remarks); a :func:`varFit`, :func:`bvarFit`, :func:`vecmFit` or :func:`tvpSvFit` result; or several models made by :func:`forecastModel` and joined with ``|``.
    :type models: string array or struct
 
-   :param train_end: end of the first estimation sample. For dated data, a GAUSS date string read as a point in time: ``"1920"`` is 1920-01-01, ``"2019-12"`` is 2019-12-01, ``"2019-Q4"`` is 2019-10-01, ``"2019-12-31"``. The first fit uses every observation dated on or before it. For undated data, a row number.
+   :param train_end: end of the first estimation sample. For dated data, a GAUSS date string read as a point in time: ``"1920"`` is 1920-01-01, ``"2019-12"`` is 2019-12-01, ``"2019-Q4"`` is 2019-10-01, ``"2019-12-31"``. The first fit uses every observation dated on or before it. For undated data, a row number. The first estimation sample must contain at least three observations and leave at least one later observation to forecast. Some models require more training data.
    :type train_end: string or scalar
 
    :param h: largest forecast horizon.
@@ -34,7 +34,7 @@ Format
    :param period: Optional keyword, seasonal period for ``"snaive"``, seasonal ARIMA and ETS. Default = 1.
    :type period: scalar
 
-   :param forecasts: Optional keyword, forecasts made elsewhere for one target: one row per start date and *h* columns per model. The start dates must be those implied by *train_end* and *step* (or *origins*). Benchmark forecasts are still made by the function.
+   :param forecasts: Optional keyword, forecasts made elsewhere for one target: one row per start date and *h* columns per model. The start dates must be those implied by *train_end* and *step* (or *origins*). Use a missing value for an unavailable forecast. This excludes that start date for all models at that horizon. An infinite value stops the evaluation and the message identifies its location. If *benchmark* matches a name in *model_names*, the comparison uses the supplied forecasts for that model. Otherwise, :func:`forecastEval` computes the benchmark forecasts.
    :type forecasts: matrix
 
    :param model_names: Optional keyword, names of the *forecasts* models.
@@ -43,7 +43,7 @@ Format
    :param target: Optional keyword, name of the variable to score, or a string array of names. Default = the variables of the first fitted model, or the series when *y* has one column.
    :type target: string or string array
 
-   :param origins: Optional keyword, start dates given one by one instead of *train_end* and *step*: date strings for dated data, row numbers otherwise. Each is the last observation used.
+   :param origins: Optional keyword, start dates given one by one instead of *train_end* and *step*: date strings for dated data, row numbers otherwise. Each is the last observation used. The first start date must include at least three training observations. The last must leave at least one later observation to forecast.
    :type origins: string array or vector
 
    :param level: Optional keyword, band levels whose coverage is reported. Values must be strictly between 0 and 1 and strictly ascending without repeats. Descending or repeated values are refused; the function does not sort them. Default = ``{ 0.68, 0.90 }``.
@@ -497,11 +497,13 @@ start date with only the data available then, on each target variable alone:
    :widths: auto
 
    * - ``"ARIMA(p,d,q)"``, ``"ARIMA(p,d,q)(P,D,Q)[m]"``
-     - Fixed orders, fitted by :func:`arimaFit`.
-   * - ``"auto"``
+     - Fixed orders, fitted by :func:`arimaFit`. A space between the two order groups is optional.
+   * - ``"autoArima"`` or ``"auto"``
      - :func:`autoArima`, rerun at every start date.
-   * - ``"ETS"``, ``"ETS(A,N,N)"``
-     - Automatic or fixed ETS (error A/M, trend N/A/Ad, season N/A/M).
+   * - ``"autoETS"`` or ``"ETS"``
+     - Automatic ETS selection at each start date.
+   * - ``"ETS(A,N,N)"``
+     - Fixed ETS specification (error A/M, trend N/A/Ad, season N/A/M).
    * - ``"naive"``
      - Last observed value (random walk).
    * - ``"drift"``
@@ -511,7 +513,7 @@ start date with only the data available then, on each target variable alone:
    * - ``"mean"``
      - Mean of the estimation sample.
    * - ``"AR(bic)"``, ``"AR(p)"``
-     - Autoregression with a constant; lag order by BIC (0 to max(4, 2 *period*)) or fixed.
+     - Autoregression with a constant. Specify a fixed lag order or let BIC select from 0 through ``min(max(4, 2 * period), n - 3)``, where *n* is the number of observations in the current training sample.
 
 **Fitted VAR, BVAR and VECM models.** A :func:`varFit`, :func:`bvarFit` or
 :func:`vecmFit` result
@@ -589,7 +591,7 @@ have no band, nor does a BVAR with ``point="posterior_mean"``.
 
 **Density scores.** With *scores*, each forecast is also scored as a
 distribution against the outcome. The continuous ranked probability score
-(CRPS) is E|X - y| - E|X - X'|/2, where X and X' are independent draws from
+(CRPS) is ``E|X - y| - E|X - X'|/2``, where X and X' are independent draws from
 the forecast distribution and y is the outcome. It is in the units of the
 data, and for a point forecast it reduces to the absolute error. The log score is minus the log of the forecast density at the
 outcome. Both are lower for better forecasts and are averaged over the same
@@ -619,7 +621,9 @@ distribution; one such date can decide its mean. Check *log_score* for the
 dates behind a large mean.
 
 **Failed fits and forecasts** are recorded in *status* and *status_messages* and counted
-separately for each model. Scoring continues on the common successful dates.
+separately for each model. A fit with status 2 did not converge, but its
+forecast is still scored when the outcome and all models' forecasts are
+available. The failure count excludes these fits.
 A least-squares VAR refit can fail if the sample is too short or its design
 is rank deficient. A Bayesian prior can support more coefficients per
 equation than usable observations (Banbura, Giannone and Reichlin 2010).
@@ -704,9 +708,9 @@ With one target the rows are just the start dates or horizons.
    * - lower, upper
      - (TO) x (hML) band bounds, one wide table with every level side by side; level *l* uses columns (l-1)hM+1 to lhM (missing: no band). They are not a forecast's *bands* array.
    * - status
-     - O x M: 0 fitted, 2 fitted but not converged, other values failed.
+     - O x M: 0 fitted, 2 fitted without convergence (forecast retained), other values failed.
    * - status_messages
-     - O x M failure messages ("" when fitted).
+     - O x M failure messages and nonconvergence warnings (status 2). Entries are empty for status 0.
    * - n_used
      - (Th) x 1, start dates in the common sample at each horizon.
    * - rmse, mae
