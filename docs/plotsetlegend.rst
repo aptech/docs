@@ -121,8 +121,9 @@ make room for it. At the top, it is below the title from :func:`plotCanvasTitle`
 -  Use one :class:`plotControl` structure for all of the graphs, as in Example 2. The
    last graph drawn sets the font, border, background and orientation of the legend.
 -  Every labeled line, bar or symbol gets an entry. An entry with the same label and
-   the same look (color, line style, line thickness and symbol) as another is shown
-   once. If one label is used with two colors, it is shown twice.
+   the same look (color, line style and symbol) as another is shown once. If one label
+   is used with two colors, it is shown twice. Line thickness does not count: legends
+   draw thick and thin lines alike.
 -  A graph joins the legend only if its own :class:`plotControl` structure says
    ``scope="canvas"``. Other graphs keep their own legends.
 -  The legend stays on its side until a graph is drawn with another *location*. If two
