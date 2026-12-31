@@ -153,6 +153,12 @@ GARCH models the variance of returns, or of another series whose level does
 not trend. For a trending series in levels the fit can stop at the persistence
 limit (persistence 1), below the best fit, with a warning.
 
+Even when the fit converges, different starting values can lead to different
+peaks of the likelihood. In short samples with little volatility clustering,
+fits with similar likelihoods can give quite different variance forecasts.
+If a forecast drives a decision, check how it changes over a longer sample
+when comparable data are available.
+
 .. caution::
 
    Check runs of zero returns before fitting EGARCH. A missing price
