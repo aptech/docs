@@ -3,8 +3,7 @@ plotForecast
 
 Purpose
 -------
-Plot the history of a fitted series with its forecast and shaded prediction or
-credible bands.
+Plot the history of a fitted series with its forecast and available intervals.
 
 Format
 ------
@@ -162,9 +161,14 @@ With a fit and its forecast:
 Remarks
 -------
 
-**Layout:** One panel per variable, on a grid. The panel title gives the band
-levels, and there is no legend: the history is a black line, the forecast a
-blue line and the bands are shaded, narrower bands darker.
+**Layout:** Each variable has its own panel. The default title includes the
+interval levels when available. The history is a black line, or a black dot
+when only one observation is shown.
+
+For a one-step forecast, a blue diamond marks the forecast at its date.
+Vertical bars show the available intervals. For longer forecasts, the blue
+line shows the forecasts and shading shows the intervals. When several
+intervals are shown, the widest is the lightest.
 
 **Dates:** The time axis uses the dates stored in the fit when the data had a
 date column, otherwise 1, 2, ..., N. Pass
@@ -178,7 +182,8 @@ After :func:`bvarSvFit` on unevenly spaced dates the forecast has no dates and
 the axis is 1, 2, ..., N.
 
 **Assumed values:** After :func:`condForecast`, a circle marks each value fixed
-by *path*, and the panel title says so. A title with "average assumed" marks a
+by *path*. For a one-step forecast the circle replaces the diamond at that
+value. A title with "average assumed" marks a
 variable with a condition on its average.
 
 **Bands:** The bands are those of the forecast, at its levels. Some ETS models
