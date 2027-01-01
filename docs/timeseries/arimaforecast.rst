@@ -191,7 +191,7 @@ When the model includes exogenous regressors, the forecast is:
 where :math:`\hat\eta_{T+h|T}` is the ARIMA forecast of the regression residuals.
 It includes any fitted mean or drift. This equation is on the estimation
 scale; transformed models are then inverse-transformed.
-Future regressor values :math:`X_{T+1}, \ldots, X_{T+h}` must be provided via ``xreg``.
+Future regressor values :math:`X_{T+1}, \ldots, X_{T+h}` must be provided via ``xreg_future``.
 
 
 Algorithm
