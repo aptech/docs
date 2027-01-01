@@ -3,15 +3,13 @@
 Getting Started
 ===============
 
-This page takes four quarterly US series through a complete forecasting
-exercise: choose the lags, fit a Bayesian VAR, check it on quarters it had not
-seen, and forecast two years ahead with bands. The script takes about 20
-seconds to run.
+Use four quarterly US series to compare a Bayesian VAR with a least-squares
+VAR. Choose the lags using the first 100 quarters, evaluate the models on
+the next 35 years, then forecast two years ahead with bands.
 
-It is the short version of the workflow example
-``examples/workflows/bvar_first_forecast.e`` in the ``timeseries`` package
-folder; the guide next to it, ``bvar_first_forecast.md``, explains every step
-at length.
+This is the short version of ``examples/workflows/bvar_first_forecast.e``
+in the ``timeseries`` package. The accompanying guide
+``bvar_first_forecast.md`` explains the results for all four series.
 
 The Script
 ----------
@@ -22,43 +20,52 @@ The Script
     library timeseries;
 
     // Step 1: load the data and keep 1960Q1-2019Q4.
-    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv"));
-    y = selif(
-        data,
-        data[., "date"] .>= "1960-01-01" .and data[., "date"] .<= "2019-10-01"
-    );
+    fname = getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv");
+    data = loadd(fname, "date + gdp_growth + inflation + unemployment + fed_funds");
+    y = selif(data, between(data[., "date"], "1960", "2020", "left"));
 
-    // Step 2: choose the number of lags.
-    lags = varLagSelect(y, 8);
+    // Step 2: choose lags once on the first 100 quarters, through 1984Q4.
+    cutoff = "1984-10-01";  // The quarterly dates mark the start of each quarter.
+    train = selif(y, y[., "date"] .<= cutoff);
+    lags = varLagSelect(train, 8);
 
-    // Step 3: fit the Bayesian VAR. The prior centers each variable's own
-    // first lag at 0 for GDP growth and at 1 for the three persistent series.
+    // Step 3: fit the initial BVAR. Center GDP growth's own first lag at 0
+    // and each of the other series' own first lags at 1.
+    prior_centers = { 0, 1, 1, 1 };
     bvar = bvarFit(
-        y,
+        train,
         p=lags.best_p,
-        lag1_prior_mean={ 0, 1, 1, 1 },
+        lag1_prior_mean=prior_centers,
         overall_tightness=0.2,
         quiet=1
     );
     call varFitInspect(bvar, name="BVAR(" $+ ntos(lags.best_p) $+ "), Minnesota prior");
 
-    // Step 4: check it on quarters it had not seen, against a least-squares VAR.
-    ols_fit = varFit(y, p=lags.best_p, quiet=1);
+    // Step 4: refit both models at each date, keeping the same lag order.
+    ols_fit = varFit(train, p=lags.best_p, quiet=1);
     struct forecastModel models;
     models = forecastModel(ols_fit, name="VAR") | forecastModel(bvar, name="BVAR");
     fe = forecastEval(
         y,
         models,
         target="inflation",
-        train_end="1984-Q4",
+        train_end=cutoff,
         h=4,
         benchmark="VAR",
         seed=42
     );
 
-    // Step 5: forecast two years ahead and draw the fan chart.
-    fc = bvarForecast(bvar, 8, seed=42);
-    plotForecast(bvar, fc, history=40, output_dir=".");
+    // Step 5: choose lags again through 2019Q4 for the forward forecast only.
+    final_lags = varLagSelect(y, 8, quiet=1);
+    final_bvar = bvarFit(
+        y,
+        p=final_lags.best_p,
+        lag1_prior_mean=prior_centers,
+        overall_tightness=0.2,
+        quiet=1
+    );
+    fc = bvarForecast(final_bvar, 8, seed=42);
+    plotForecast(final_bvar, fc, history=40, output_dir=".");
 
 The rest of this page goes through the five steps and what each prints.
 
@@ -68,7 +75,9 @@ Step 1: The Data
 ``us_macro_fred_qd.csv`` holds quarterly US data from the February 2026
 vintage of the FRED-QD database of the Federal Reserve Bank of St. Louis. The
 script keeps the 240 quarters from 1960Q1 to 2019Q4 and leaves the pandemic
-years out.
+years out. The data include later revisions. The exercise respects the
+dates of the observations, but the values may differ from those available
+to forecasters at the time.
 
 .. list-table::
    :widths: 20 50 30
@@ -96,28 +105,31 @@ use the column names in their tables and the dates in their forecasts.
 Step 2: Choose the Lags
 -----------------------
 
-:func:`varLagSelect` fits a VAR with one to eight lags and compares them::
+The dates mark the start of each quarter, so ``1984-10-01`` identifies
+1984Q4. Use only the 100 quarters through that date to choose lags.
+:func:`varLagSelect` compares orders one through eight on the same 92
+observations after allowing for eight lags::
 
     VAR lag selection
     ================================================================================
-    Selected lags:      5 (smallest AIC)
+    Selected lags:      3 (smallest AIC)
 
-    Lags     AIC     BIC       HQ      FPE
-    ---------------------------------------
-    1     -0.108   0.189    0.012   0.8977
-    2     -0.496   0.039*  -0.280   0.6091
-    3     -0.670   0.103   -0.358*  0.5120
-    4     -0.636   0.374   -0.229   0.5300
-    5     -0.720*  0.528   -0.216   0.4879*
-    6     -0.720   0.766   -0.120   0.4886
-    7     -0.711   1.013   -0.016   0.4939
-    8     -0.654   1.307    0.137   0.5241
+    Lags    AIC     BIC      HQ     FPE
+    ------------------------------------
+    1     1.068   1.616   1.289   2.910
+    2     0.428   1.415*  0.826   1.538
+    3     0.184*  1.610   0.760*  1.212*
+    4     0.257   2.121   1.009   1.315
+    5     0.309   2.611   1.238   1.407
+    6     0.293   3.034   1.400   1.418
+    7     0.328   3.508   1.611   1.517
+    8     0.459   4.077   1.919   1.809
 
     * smallest of each criterion
 
-AIC picks five lags, BIC two and HQ three. The script uses AIC's five
-(``lags.best_p``). With four variables that is 21 coefficients per equation,
-which is where a prior starts to help.
+AIC, HQ and FPE select three lags. BIC selects two. Both models use
+the AIC choice (``lags.best_p``) throughout the evaluation. With four
+variables and a constant, each equation has 13 coefficients.
 
 Step 3: Fit the Bayesian VAR
 ----------------------------
@@ -128,34 +140,34 @@ prior centers each variable's coefficient on its own first lag, and every
 other coefficient on zero. ``lag1_prior_mean = { 0, 1, 1, 1 }`` sets that center to 0
 for GDP growth, which moves around a stable mean, and to 1 (a random walk)
 for inflation, unemployment and the funds rate, which drift.
-``overall_tightness = 0.2`` sets how hard the prior pulls; it is the common
-default.
+``overall_tightness = 0.2`` sets how hard the prior pulls.
 
-:func:`varFitInspect` prints a summary of the fit::
+:func:`varFitInspect` summarizes the initial fit through 1984Q4::
 
-    BVAR(5), Minnesota prior
+    BVAR(3), Minnesota prior
     ================================================================================
-    Sample:                1960Q1-2019Q4    Lags:                                  5
-    Observations:                    240    Used after lags:                     235
+    Sample:                1960Q1-1984Q4    Lags:                                  3
+    Observations:                    100    Used after lags:                      97
     Intercept:                       yes    Regressors:                            0
-    Coefficients:        21 per equation    Largest root:                     0.9614
+    Coefficients:        13 per equation    Largest root:                     0.9288
     Stable:                          yes    Overall tightness:                   0.2
     Posterior draws:               5,000    Exogenous scale:                       1
     Seed:                             42
 
     Largest root and stability refer to the posterior-mean coefficients.
 
-A largest root below 1 means the fitted model is stable: its forecasts settle
-down instead of exploding. To see the coefficient tables, call
+The largest root is below 1, so forecasts from the posterior-mean
+coefficients settle down. To see the coefficient tables, call
 :func:`bvarFit` without ``quiet=1``.
 
-Step 4: Check It on Quarters It Had Not Seen
---------------------------------------------
+Step 4: Compare Inflation Forecasts
+-----------------------------------
 
-:func:`forecastEval` stands at every quarter from 1984Q4 to 2019Q3, refits
-each model on the data up to that quarter, forecasts the next four quarters,
-and compares the forecasts with what happened. Here the BVAR is compared
-with a least-squares VAR with the same five lags, for inflation::
+:func:`forecastEval` first forecasts 1985Q1 through 1985Q4 using data
+through 1984Q4. It advances one quarter at a time, refitting both models
+through each new date while keeping three lags and the same BVAR prior.
+Only forecasts with an observed outcome by 2019Q4 count. This gives 140
+comparisons one quarter ahead and 137 four quarters ahead::
 
     Forecast evaluation: inflation
     ================================================================================
@@ -168,32 +180,32 @@ with a least-squares VAR with the same five lags, for inflation::
     Point forecast accuracy and bias
     h    N  Model   RMSE  Ratio    DM p  Mean error  Bias p
     -------------------------------------------------------
-    1  140  VAR    2.054  1.000       -      -0.108  0.5333
-            BVAR   1.995  0.971  0.5987      -0.150  0.3727
+    1  140  VAR    2.064  1.000       -      -0.163  0.3483
+            BVAR   2.010  0.974  0.5577      -0.154  0.3631
 
-    2  139  VAR    2.368  1.000       -      -0.162  0.4838
-            BVAR   2.253  0.952  0.2922      -0.324  0.1273
+    2  139  VAR    2.421  1.000       -      -0.221  0.3533
+            BVAR   2.277  0.941  0.3139      -0.314  0.1441
 
-    3  138  VAR    2.383  1.000       -      -0.237  0.3389
-            BVAR   2.277  0.956  0.2993      -0.470  0.0362
+    3  138  VAR    2.482  1.000       -      -0.290  0.2473
+            BVAR   2.294  0.924  0.1299      -0.444  0.0493
 
-    4  137  VAR    2.408  1.000       -      -0.422  0.1105
-            BVAR   2.296  0.953  0.1841      -0.635  0.0042
+    4  137  VAR    2.386  1.000       -      -0.489  0.0424
+            BVAR   2.292  0.961  0.1451      -0.605  0.0062
 
     Prediction intervals
     h    N  Model  68% coverage  90% coverage
     -----------------------------------------
-    1  140  VAR            69.3          87.1
-            BVAR           72.1          90.7
+    1  140  VAR            68.6          90.0
+            BVAR           72.9          90.7
 
-    2  139  VAR            75.5          90.6
-            BVAR           81.3          93.5
+    2  139  VAR            79.1          90.6
+            BVAR           80.6          92.1
 
-    3  138  VAR            77.5          92.0
-            BVAR           84.1          93.5
+    3  138  VAR            76.8          90.6
+            BVAR           85.5          92.8
 
-    4  137  VAR            77.4          92.0
-            BVAR           83.9          94.2
+    4  137  VAR            81.0          92.0
+            BVAR           83.2          93.4
 
     Coverage is the percentage of outcomes inside the prediction interval.
 
@@ -204,22 +216,29 @@ with a least-squares VAR with the same five lags, for inflation::
 
     Failed fits: none of 280
 
-The BVAR's ratio of 0.971 at one quarter means its root mean squared
-error is about 3% smaller than the VAR's. At longer horizons the gap
-is about 5%. All four Diebold-Mariano p-values exceed 0.10. These
-overlapping forecasts provide little evidence of a reliable gain.
+The ratio divides the BVAR's root mean squared error (RMSE) by the VAR's.
+The BVAR lowers inflation RMSE by about 2.6%, 5.9%, 7.6% and 3.9% at
+horizons one through four. All four Diebold-Mariano p-values exceed 0.10.
+The lower errors in this sample give little evidence of a lasting advantage.
+
+The longer workflow simulates eight quarters per path. This example
+simulates four. The simulated BVAR forecasts can differ slightly even
+with the same seed and lag order.
 
 Mean error averages the outcome minus the forecast. The second table
 shows how often the outcome fell inside the 68% and 90% bands.
-Leave out ``target=`` to score all four variables, and add more
-models with ``|``; ``"AR(bic)"`` adds a one-variable autoregression as a
-yardstick.
+Omit ``target=`` to score all four variables. Add
+``| forecastModel("AR(3)")`` to compare a separate three-lag
+autoregression for each variable.
 
 Step 5: Forecast
 ----------------
 
-:func:`bvarForecast` simulates 5,000 future paths from the fitted model and
-reports their medians and bands::
+For the forecast from 2019Q4, all 240 quarters are available. Rerunning
+:func:`varLagSelect` on ``y`` selects five lags by AIC. Fit a new BVAR
+with that order and the same prior. This choice affects only the forward
+forecast. :func:`bvarForecast` simulates 5,000 paths and reports their
+medians and bands::
 
     BVAR forecast, 8 quarters ahead
     ================================================================================
@@ -250,14 +269,14 @@ reports their medians and bands::
 
 The bands include both sources of uncertainty: the coefficients are not known
 exactly, and future shocks are random. They are wide: two years ahead the 68%
-band for GDP growth runs from -0.4% to 5.8%. These are forecasts made with
-data to the end of 2019; they know nothing of 2020.
+band for GDP growth runs from -0.4% to 5.8%. The last observation used is
+2019Q4.
 
 :func:`plotForecast` writes the fan chart ``forecast.png`` to the working
 directory, with the last ten years of data and the 68% and 90% bands.
 
 The paths are simulated, so another ``seed`` gives slightly different
-numbers; more paths (``n_draws`` in :func:`bvarFit`) make them steadier.
+numbers. More paths (``n_draws`` in :func:`bvarFit`) make them steadier.
 
 What to Change for Your Data
 ----------------------------
@@ -265,8 +284,9 @@ What to Change for Your Data
 - Replace the file, the date range and the column list in step 1.
 - Give each variable a prior center in step 3: 1 for series that drift
   (levels, rates), 0 for growth rates.
-- Set the first start date (``train_end``), the horizon (``h``) and the
-  variable to score (``target``) in step 4.
+- Set ``cutoff`` in step 2 to the last date of your initial sample. Step 4
+  uses the same date for ``train_end``. Choose the horizon (``h``) and
+  the variable to score (``target``) there.
 
 What's Next
 -----------
@@ -275,7 +295,7 @@ What's Next
    :widths: 30 70
 
    * - **The full workflow**
-     - ``examples/workflows/bvar_first_forecast.e`` and its guide add a look at the data, a third model, residual checks with :func:`varDiagnostics` and a discussion of every table.
+     - ``examples/workflows/bvar_first_forecast.e`` and its guide add a look at the data, a shorter VAR, individual autoregressions, residual checks with :func:`varDiagnostics` and a discussion of every table.
    * - **How much shrinkage**
      - :func:`bvarPriorSelect` chooses the overall tightness by marginal likelihood; see ``examples/workflows/bvar_shrinkage_choice.e``.
    * - **Scenarios**
