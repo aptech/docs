@@ -84,9 +84,27 @@ for log scores. *p_value_one_sided* is the upper-tail probability.
        nonzero statistic. Exact ties give statistic zero and two-sided
        p-value 1.
 
-For the other variants, if the variance is zero (a constant differential; for ``"hln"`` also
-one whose spread is only rounding error) the result is neutral: statistic 0, two-sided
-p-value 1.
+**When the difference is constant.**
+
+Suppose model A has a loss of 1 and model B has a loss of 2 on every
+date. Model A performed better on every date in the sample. The
+difference has zero variance, so the three centered variants
+(``"hln"``, ``"hac_hln_t"`` and ``"asymptotic"``) cannot assess statistical significance. They return neutral values by
+convention. The statistic is 0, the two-sided p-value is 1 and the
+upper-tail p-value is 0.5.
+
+**A p-value of 1 in this case does not establish equal predictive accuracy.**
+
+When zero variance causes this result, :func:`dmTest` prints the following
+note unless you set ``quiet=1``.
+
+    Note: The loss differential has zero variance. Statistical significance cannot be assessed. Neutral test values are reported.
+
+For ``"ag"``, the note applies only to exact ties. A nonzero constant gap
+still gives a nonzero statistic. Other neutral results can occur without
+this note. For example, ``"hln"`` treats variation at the level of rounding
+error as negligible, and ``"hac_hln_t"`` and ``"asymptotic"`` return neutral
+values with only two pairs before estimating variance.
 
 The two inputs must be free of missing values (a NaN counts as one) and infinite values;
 such a value stops :func:`dmTest` with a message naming the input and the row.
