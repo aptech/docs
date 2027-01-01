@@ -127,7 +127,8 @@ The search uses these stages:
 3. Candidate AR and MA orders are searched within their limits. A
    mean or drift is considered only when the model has at most one
    difference in total.
-4. The model minimizing *ic* is returned. AICc is the default.
+4. Models are ranked by *ic* (AICc by default). The best eligible model
+   found by the search is returned.
 
 The default stepwise search is faster than exhaustive enumeration, but it can
 miss the model with the best *ic*: it moves from model to neighboring
@@ -147,8 +148,13 @@ periods in a seasonal search), whatever *max_order* is, and after that skips can
 
 On longer series (more than 150 observations) and in seasonal searches, the
 candidates are usually ranked by a faster approximate score (a conditional
-sum of squares put on the likelihood scale), and the selected model is then
-fitted by exact maximum likelihood. Two candidates with nearly equal scores
+sum of squares put on the likelihood scale). :func:`autoArima` then refits
+candidates by exact maximum likelihood in score order. If a refit fails
+or is rejected, it tries the next candidate. *n_failed* and *n_rejected*
+count failures and rejections during scoring only. Both can be zero even
+when the first refit is rejected.
+
+Two candidates with nearly equal scores
 can therefore rank differently from their exact criteria. To compare a
 particular model with the selected one, fit it with :func:`arimaFit` and
 compare *result.aicc*; the comparison is meaningful only between models with

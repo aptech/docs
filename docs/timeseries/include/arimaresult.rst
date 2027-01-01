@@ -124,10 +124,12 @@
        Equal to 0 for :func:`arimaFit`.
 
    * - result.n_failed
-     - Scalar, number of automatic-search candidates that failed estimation.
+     - Scalar, number of candidates whose estimation failed during search scoring.
+       Excludes failures during subsequent refits.
 
    * - result.n_rejected
-     - Scalar, number of automatic-search candidates rejected by validity checks.
+     - Scalar, number of candidates rejected by validity checks during search scoring.
+       Excludes rejections during subsequent refits.
 
    * - result.lambda
      - Scalar, Box-Cox lambda used. Missing when no transformation was applied.
