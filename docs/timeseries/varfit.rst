@@ -29,7 +29,7 @@ Format
    :param resid_cov: Optional keyword, residual covariance divisor: ``"df"`` (default) divides by T - p - K; ``"ml"`` divides by T - p. Accepted in any letter case. K counts all coefficients per equation.
    :type resid_cov: string
 
-   :param xreg: Optional keyword, exogenous regressors, one row per observation of *y*. Default = none.
+   :param xreg: Optional keyword, exogenous regressors, one row per observation of *y*. With *ctl*, omitting *xreg* or passing ``xreg={}`` or ``xreg=""`` keeps *ctl.xreg*. Default = none.
    :type xreg: TxJ matrix
 
    :param dates: Optional keyword, POSIX dates for matrix input. Not needed when *y* is a dataframe with a date column. Default = none.
@@ -41,7 +41,7 @@ Format
    :param quiet: Optional keyword, 1 to suppress printing. Default = 0. Must be a scalar 0 or 1; the same rule applies to *ctl.quiet*.
    :type quiet: scalar
 
-   :param ctl: Optional keyword, an instance of a :class:`varControl` structure holding the same settings. When *ctl* is given, the other keywords except *dates* and *freq* are ignored. An instance is created by :func:`varControlCreate` and has these members:
+   :param ctl: Optional keyword, an instance of a :class:`varControl` structure holding the same settings. Each keyword you supply overrides the matching field for this call. Omitted settings come from *ctl*. The control itself is unchanged. Passing *p* as the second argument also overrides *ctl.p*. An instance is created by :func:`varControlCreate` and has these members:
 
        .. include:: include/varcontrol.rst
 

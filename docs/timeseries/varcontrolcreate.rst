@@ -41,11 +41,14 @@ Examples
 Remarks
 -------
 
-Pass the control with ``ctl=ctl``. Its *p*, *const*, *trend*, *xreg*,
-*quiet* and *resid_cov* replace the corresponding keywords. *dates* and
-*freq* remain separate keywords. The covariance choice follows the
-uncertainty and structural outputs described in :func:`varFit`; likelihood
-and information criteria always use ML. The same input checks apply.
+Pass the control with ``ctl=ctl``. Each keyword you supply overrides the
+matching field for this call. For example, if ``ctl.p = 1``, then
+``varFit(data, ctl=ctl, p=4)`` fits four lags and leaves ``ctl.p`` at 1.
+Omitted settings come from *ctl*. Pass *dates* and *freq* separately.
+
+The covariance choice affects uncertainty and structural outputs as
+described in :func:`varFit`. Likelihood and information criteria always use
+ML. The same input checks apply.
 
 Library
 -------
