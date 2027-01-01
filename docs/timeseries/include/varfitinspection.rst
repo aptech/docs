@@ -44,7 +44,7 @@
      - Scalar, largest modulus of the eigenvalues of the companion matrix.
 
    * - inspection.is_stationary
-     - Scalar, 1 if the model is stable (every eigenvalue of the companion matrix inside the unit circle), 0 otherwise.
+     - Scalar, 1 when *inspection.max_eigenvalue* is below :math:`1 - 10^{-10}`, 0 otherwise. For a Bayesian VAR this flag describes the posterior mean alone.
 
    * - inspection.dates
      - Tx1 vector, dates of the observations when the fit is dated; empty otherwise.

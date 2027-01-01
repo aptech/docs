@@ -92,7 +92,8 @@ The Bayesian VAR's summary adds the prior settings and the draws:
 
     Largest root and stability refer to the posterior-mean coefficients.
 
-Both largest roots are below 1, so both fitted models are stable.
+The least-squares coefficients and the Bayesian posterior mean both give
+stable dynamics. The Bayesian summary describes one coefficient matrix.
 
 Coefficient Table and Residual Summary
 ++++++++++++++++++++++++++++++++++++++
@@ -237,30 +238,31 @@ whether the model has a trend; for a :func:`bvarFit` result, the overall tightne
 posterior draws, the exogenous scale and the seed. The structure is returned
 whether or not anything is printed.
 
-**Stability.** A VAR(p) is stable when every eigenvalue of its companion
-matrix (see :func:`varCompanion`) is less than 1 in modulus (Lutkepohl
-2005, section 2.1.1). Its forecasts then settle towards the mean instead
-of exploding. *inspection.max_eigenvalue* is the largest modulus. For a
-:func:`varFit` or :func:`vecmToVar` result, the root and the flag are the
-result's own, *result.max_eigenvalue* and *result.is_stationary*.
+**Stability.** The autoregressive dynamics are stable when every eigenvalue
+of the companion matrix has modulus below 1 (Lutkepohl 2005, section 2.1.1).
+With a trend or external regressors, forecasts can still follow a changing
+path. See :func:`varCompanion`.
 
-**VECM written as a VAR.** For a :func:`vecmToVar` result the coefficients
-are those of the VECM written as a VAR in levels, not least-squares
-estimates, and *inspection.coefficient_label* and
-*inspection.stability_label* say so. When the cointegrating rank is less
-than the number of variables, the VAR in levels has unit roots: the largest
-root is 1, up to rounding, and the model is reported as not stable.
+*inspection.max_eigenvalue* is the largest modulus. To allow for rounding
+near a unit root, GAUSS sets *inspection.is_stationary* to 1 only when this
+value is below :math:`1 - 10^{-10}`. A root of 0.99998 and a root of 1.00002
+both print as 1.0000. Use the flag to distinguish them. For :func:`varFit`
+and :func:`vecmToVar`, the inspection copies the root and flag from the fit.
 
-**Bayesian VAR fits.** The root and the flag are evaluated at the posterior
-mean of the coefficients, *result.b_post*. A :func:`bvarFit` result does
-not store them: varFitInspect computes them from *result.companion_mean*,
-stable when the largest modulus is below :math:`1 - 10^{-10}`. They
-describe that one coefficient matrix only: some posterior draws can be
-unstable even when the posterior mean is stable. The residuals and fitted values
-are the fit's, also at *result.b_post*.
-The coefficient table and *inspection.coefficients* hold *result.b_post* as
-well. It is exact: it does not depend on the seed, unlike *result.b_mean*,
-the average of the posterior coefficient draws.
+**VECM written as a VAR.** For :func:`vecmToVar`, the coefficient table and
+stability flag describe the VECM written as a VAR in levels. When the
+cointegrating rank is less than the number of variables, the levels VAR
+has at least one unit root. Other roots can have larger moduli.
+
+**Bayesian VAR fits.** The coefficient table and *inspection.coefficients*
+use *result.b_post*, the exact posterior mean. *result.b_mean* contains
+the same values. Changing the seed leaves both fields unchanged. Averaging
+a finite sample of *result.b_draws* can give a different answer.
+
+The fitted values and residuals also use *result.b_post*. varFitInspect
+computes the root and flag from *result.companion_mean*. These describe
+the posterior mean alone. Individual draws can be unstable even when
+the posterior mean gives stable dynamics.
 
 **Residual summary.** With *details* = 1, varFitInspect prints each
 equation's residual mean and root mean square (the square root of the sum
