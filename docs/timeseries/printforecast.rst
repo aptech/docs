@@ -3,42 +3,64 @@ printForecast
 
 Purpose
 -------
-Print forecast output from a BVAR macro workflow result or a lower-level
-forecast result.
+Print a forecast table for all or selected variables without changing the
+saved forecast.
 
 Format
 ------
 
-.. function:: printForecast(wf)
+.. function:: printForecast(fc)
+              printForecast(fc, vars=vars)
+              printForecast(wf)
               printForecast(wf, vars=vars)
               printForecast(wf, horizons=8)
               printForecast(wf, vars=vars, horizons=horizons)
-              printForecast(fc)
+
+   :param fc: A forecast from :func:`arimaForecast`, :func:`etsForecast`,
+       :func:`varForecast`, :func:`vecmForecast` or :func:`bvarForecast`.
+   :type fc: struct forecastResult or struct bvarForecastResult
 
    :param wf: Workflow result returned by :func:`bvarMacroForecast`.
    :type wf: struct bvarMacroForecastResult
 
-   :param fc: Forecast result from :func:`bvarForecast`. This lower-level form
-       prints the standard forecast table and does not support ``vars`` or
-       ``horizons`` filters.
-   :type fc: struct forecastResult
+   :param vars: Variables to print, in the order given. Use names from the
+       forecast or 1-based column numbers. Omit or pass ``{}`` to print all
+       variables. This option works with both ``fc`` and ``wf``.
+   :type vars: scalar, vector, string or column of strings
 
-   :param vars: Optional keyword for workflow input, variables to print. Omit
-       or pass ``{}`` to print all variables. Numeric input selects 1-based
-       column indices. A GAUSS string array selects variables by name.
-   :type vars: scalar, vector, or string array
-
-   :param horizons: Optional keyword for workflow input, forecast horizons to
-       print. Omit or pass ``{}`` to print all horizons. A scalar prints
-       horizons 1 through ``N``, clamped to the workflow forecast horizon. A
-       vector prints exactly the selected 1-based horizons.
+   :param horizons: For ``wf`` only. A scalar ``N`` prints the first ``N`` horizons,
+       up to the available forecast length. A vector selects specific 1-based
+       horizons. Omit or pass ``{}`` to print all horizons. A saved forecast
+       ``fc`` always prints all horizons.
    :type horizons: scalar or vector
 
 Examples
 --------
 
-Print Workflow Forecast Output
-++++++++++++++++++++++++++++++
+Select Variables from a Saved Forecast
+++++++++++++++++++++++++++++++++++++++
+
+Print the third and first series in that order. The table shows the 68%
+band. The 90% band remains available in ``fc.bands[2]``.
+
+::
+
+    new;
+    library timeseries;
+
+    data = loadd(getGAUSSHome("pkgs/timeseries/examples/data/us_macro_fred_qd.csv"),
+        "date + gdp_growth + inflation + fed_funds");
+    y = selif(data, between(data[., "date"], "1960", "2020", "left"));
+
+    fit = bvarFit(y, p=2, n_draws=2000, quiet=1);
+    fc = bvarForecast(fit, 8, level=0.68|0.90, seed=42, quiet=1);
+    printForecast(fc, vars={ "fed_funds", "gdp_growth" });
+
+Select Horizons from a Macro Workflow
+++++++++++++++++++++++++++++++++++++++
+
+Using the same data, print the first four quarters for inflation, then
+quarters 1, 4 and 8 for the third and first series.
 
 ::
 
@@ -57,76 +79,23 @@ Print Workflow Forecast Output
         quiet=1
     );
 
-    call printForecast(wf, horizons=8);
-
-Select Variables by Name
-++++++++++++++++++++++++
-
-::
-
-    string vars = { "gdp", "cons", "inv" };
-    call printForecast(wf, vars=vars, horizons=8);
-
-Select Variables and Horizons by Index
-++++++++++++++++++++++++++++++++++++++
-
-::
-
-    call printForecast(wf, vars={ 1, 3 }, horizons={ 1, 4, 8 });
-
-Print a Lower-Level Forecast Result
-+++++++++++++++++++++++++++++++++++
-
-::
-
-    result = bvarFit(y, p=ctl.p, ctl=ctl);
-    fc = bvarForecast(result, 8);
-
-    call printForecast(fc);
+    printForecast(wf, vars="inflation", horizons=4);
+    printForecast(wf, vars={ 3, 1 }, horizons={ 1, 4, 8 });
 
 Remarks
 -------
 
-For :class:`bvarMacroForecastResult` input, the printed summary includes the
-selected lag order, Minnesota prior tightness, training-sample and full-sample
-log marginal likelihoods, and holdout scores when the workflow was run with
-``holdout > 0``.
+When intervals are available, the table shows the first forecast band
+(``bands[1]``). Printing leaves all series and bands in the result.
+Use the saved fields for calculations at full precision.
 
-The workflow forecast output includes three tables for the selected variables
-and horizons: forecast means, lower forecast bands, and upper forecast bands.
-
-For :class:`forecastResult` input, :func:`printForecast` prints the standard
-forecast table. Variable and horizon filters are only available for workflow
-input because the workflow result carries the fit, forecast, scoring, and
-metadata needed for the compact presentation.
-
-Selection Rules for Workflow Input
-----------------------------------
-
-.. list-table::
-   :widths: 30 70
-   :header-rows: 1
-
-   * - Argument
-     - Behavior
-   * - ``vars={}``
-     - Print all variables.
-   * - numeric ``vars``
-     - Select variables by 1-based column index.
-   * - string array ``vars``
-     - Select variables by name from workflow forecast metadata.
-   * - ``horizons={}``
-     - Print all forecast horizons.
-   * - scalar ``horizons=N``
-     - Print horizons 1 through ``N``, clamped to the workflow forecast horizon.
-   * - vector ``horizons``
-     - Print exactly the selected 1-based horizons.
-
-.. note::
-
-   Name-based variable selection requires dataframe labels. Load data with
-   :func:`loadd` and avoid converting it with ``asmatrix()`` before calling
-   :func:`bvarMacroForecast`.
+* For a :class:`forecastResult`, the point forecasts come from ``fc.forecasts``.
+* For a :class:`bvarForecastResult`, the table shows predictive medians
+  from ``fc.median``.
+* For a :class:`bvarMacroForecastResult`, the table shows predictive medians
+  from ``wf.forecast.median`` and the first band from ``wf.forecast.bands``.
+  The workflow also prints the selected lag order, prior tightness, log
+  marginal likelihoods when available and holdout scores when requested.
 
 Compatibility Aliases
 ---------------------
