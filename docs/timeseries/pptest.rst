@@ -92,9 +92,10 @@ Remarks
 -------
 
 The null hypothesis is a unit root. More negative Z(t) or Z(alpha) values
-give stronger evidence against it. Printed decisions use the Z(t) p-value.
-Z(alpha) has its own reference distribution; use its corresponding
-p-value and critical values.
+give stronger evidence against it. The printed result rejects a unit root
+only when the unrounded Z(t) statistic is below its finite-sample 5%
+critical value. Equality gives non-rejection. Z(alpha) has its own
+reference distribution. Use its corresponding p-value and critical values.
 
 The level regression uses *n_obs* = *n_total* - 1 observations and the chosen
 deterministic terms. It has no lagged differences. Instead, the statistics

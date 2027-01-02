@@ -65,11 +65,18 @@ Read each conclusion against the hypothesis for that row.
 - With ``trend="c"``, KPSS tests stationarity around a constant mean.
   With ``trend="ct"``, KPSS tests stationarity around a linear trend.
 
-The significance level is fixed at 5%. Each test rejects its hypothesis
-when its unrounded p-value is below 0.05. A displayed value of 0.050 can
-fall on either side of that threshold before rounding. **Cannot reject**
-means the evidence is insufficient to reject the hypothesis. It does
-not establish that the hypothesis is true.
+The significance level is fixed at 5%. The conclusions use unrounded
+values and follow the same rules as the individual tests.
+
+- ADF and PP reject a unit root only when the ADF or PP Z(t) statistic
+  is below its finite-sample 5% critical value. Equality gives
+  non-rejection. The asymptotic p-value can suggest a different
+  conclusion near 5%.
+- KPSS rejects stationarity when its p-value is below 0.05. A value
+  displayed as 0.050 can fall on either side of 0.05 before rounding.
+
+**Cannot reject** means the evidence is insufficient to reject the
+hypothesis. It does not establish that the hypothesis is true.
 
 For Nile flow, ADF rejects a unit root and KPSS rejects stationarity
 around a constant. Allowing a linear trend still leads KPSS to reject

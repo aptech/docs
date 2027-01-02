@@ -90,7 +90,9 @@ Remarks
 -------
 
 The null hypothesis is a unit root. Rejection supports stationarity around
-the specified deterministic terms. The printed 5% decision uses the p-value.
+the specified deterministic terms. The printed result rejects a unit root
+only when the unrounded ADF statistic is below the finite-sample 5% critical
+value. Equality gives non-rejection.
 
 The regression includes the lagged level and *k* lagged first differences,
 with the constant and trend chosen by *trend*. The statistic is the
