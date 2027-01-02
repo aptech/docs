@@ -3,7 +3,7 @@ stationarityTests
 
 Purpose
 -------
-Run the ADF and KPSS tests (and optionally the Phillips-Perron test) together and print one table with a plain-language reading of the result.
+Print the ADF and KPSS results and an optional Phillips-Perron (PP) result in one table. Each row states the conclusion at the 5% level.
 
 Format
 ------
@@ -23,6 +23,9 @@ Format
 Examples
 --------
 
+Test annual Nile flow first with a constant, then with a constant and
+linear trend. The second call also includes PP.
+
 ::
 
     new;
@@ -31,36 +34,50 @@ Examples
     nile = loadd(getGAUSSHome("pkgs/timeseries/examples/data/nile.csv"));
     stationarityTests(nile);
 
-The output:
+    // Allow a linear trend and include Phillips-Perron.
+    stationarityTests(nile, trend="ct", pp=1);
+
+GAUSS prints the following tables.
 
 ::
 
     Stationarity tests: Flow (constant, 100 observations)
     ================================================================================
-    Test                   Statistic  p-value  5% critical   At 5%
-    --------------------------------------------------------------
-    ADF (H0: unit root)       -4.049    0.001       -2.892  reject
-    KPSS (H0: stationary)      0.869   < 0.01        0.463  reject
+    Test  Statistic  p-value  5% critical  Conclusion at 5%
+    ----------------------------------------------------------
+    ADF      -4.049    0.001       -2.892  Reject unit root
+    KPSS      0.869    <0.01        0.463  Reject stationarity
 
-    The tests disagree: ADF rejects a unit root but KPSS rejects stationarity.
-    This often signals a structural break or level shift; differencing (d=1) is
-    the cautious choice.
+    Stationarity tests: Flow (constant + trend, 100 observations)
+    ================================================================================
+    Test  Statistic  p-value  5% critical  Conclusion at 5%
+    ----------------------------------------------------------------
+    ADF      -4.791   <0.001       -3.456  Reject unit root
+    KPSS      0.238    <0.01        0.146  Reject trend stationarity
+    PP       -6.690   <0.001       -3.456  Reject unit root
 
 Remarks
 -------
 
-The two tests have opposite null hypotheses:
+Read each conclusion against the hypothesis for that row.
 
-- ADF (and PP): H0 is a unit root. Rejecting suggests the series is stationary.
-- KPSS: H0 is stationarity. Rejecting suggests a unit root.
+- ADF and PP test the hypothesis that the series has a unit root.
+- With ``trend="c"``, KPSS tests stationarity around a constant mean.
+  With ``trend="ct"``, KPSS tests stationarity around a linear trend.
 
-Decisions are at the 5% level, and the reading below the table covers the
-four outcomes:
+The significance level is fixed at 5%. Each test rejects its hypothesis
+when its unrounded p-value is below 0.05. A displayed value of 0.050 can
+fall on either side of that threshold before rounding. **Cannot reject**
+means the evidence is insufficient to reject the hypothesis. It does
+not establish that the hypothesis is true.
 
-- **ADF rejects, KPSS does not:** both indicate the series is stationary; no differencing is needed.
-- **KPSS rejects, ADF does not:** both indicate a unit root; difference the series (d=1).
-- **Both reject:** the tests disagree. This often signals a structural break or level shift; differencing is the cautious choice.
-- **Neither rejects:** the data cannot tell the two apart; compare models with and without differencing.
+For Nile flow, ADF rejects a unit root and KPSS rejects stationarity
+around a constant. Allowing a linear trend still leads KPSS to reject
+trend stationarity. The drop in flow around 1899 could reflect a shift
+in the mean. These results alone cannot identify the cause or determine
+whether to difference the series. One way to investigate is to compare
+forecasts from a model with a shift in the mean and a model for annual
+changes over the same years, using only the data available at each date.
 
 The ADF lag length is chosen by AIC, as in :func:`adfTest`. For *n* input
 levels, the search runs from zero through
@@ -80,7 +97,7 @@ autocovariances :math:`\gamma_j` divided by *n*, set
 This differs from the short rule used by the KPSS check inside
 :func:`autoArima`. KPSS critical values are asymptotic values from
 Kwiatkowski et al. (1992), Table 1; p-values are interpolated from that table,
-with values outside it shown as "< 0.01" or "> 0.10".
+with values outside it shown as ``<0.01`` or ``>0.10``.
 
 When included, PP uses *m* = *n* - 1 regression observations and bandwidth
 :math:`\max(1,\lfloor4(m/100)^{2/9}\rfloor)`, as in :func:`ppTest` with

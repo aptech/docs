@@ -57,7 +57,7 @@ ARIMA / Univariate
    * - :func:`tsDisplay`
      - Plot a series with its ACF and PACF.
    * - :func:`stationarityTests`
-     - ADF and KPSS (optionally PP) tests in one table with a reading of the result.
+     - Report a conclusion at 5% for ADF, KPSS and optional PP in one table.
    * - :func:`adfTest`
      - Augmented Dickey-Fuller unit-root test.
    * - :func:`ppTest`
