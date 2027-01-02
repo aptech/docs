@@ -41,7 +41,9 @@ Graphics
 
 #. **Style a graph in the same line that draws it.** :func:`plotXY`, :func:`plotScatter`, :func:`plotBar`, :func:`plotTS`, :func:`plotTSLog` and :func:`plotTSHF` take a title, axis labels, legend, colors, line style and width, markers, grid lines and the y range by name, with no plotControl setup: ``plotTS(1990, 4, gdp, title="Real GDP", ylabel="Billions of dollars", xtick_fmt="YYYY")``. Set the x range of XY and scatter graphs with ``xlim``, the date-label format of time-series graphs with ``xtick_fmt``, and stack bars with ``stacked=1``. You can still pass a plotControl for shared settings; a name changes only its own setting.
 #. **3D surfaces beside your other graphs.** Put a surface next to XY, scatter, bar and other 2D graphs in :func:`plotLayout` and :func:`plotCustomLayout`, and move, resize, pop out and export it like any other graph. Label it with text boxes, including LaTeX. Text is sharp at any display scaling and stays real text in PDF and SVG exports. New **Projection** and **Box** settings, new **Front Left** and **Front Right** camera presets, and your mouse rotation is saved in ``.plot`` files.
-#. **Layouts that line up.** Graphs of the same size in a layout align their axes in every row and column, whatever their titles, labels or fonts. Titles are centered over the plot area.
+#. **Layouts that line up.** Graphs of the same size in a layout align their axes in every row and column, whatever their titles, labels or fonts. Titles are centered over the plot area. Graphs in a :func:`plotLayout` grid stay the same size when some of them have a legend outside.
+#. **One title for all your graphs.** :func:`plotCanvasTitle` adds a title above all the graphs on the canvas.
+#. **One legend for all your graphs.** :func:`plotSetLegend` with ``scope="canvas"`` draws a single legend for the whole canvas, at the bottom, top, left or right.
 #. **Smarter axes.** The number of tick labels fits the size of the graph, an axis ends at the data unless a round number is close, labels stay round when you zoom or pan, very large and very small values share a power of ten (for example, ×10\ :sup:`12`), and ranges set with :func:`plotSetXRange` or :func:`plotSetYRange` are drawn exactly as you give them.
 #. **Clearer legends.** Bar, box and filled-area series show as filled boxes.
 #. **Pop out any graph** into its own window with **Pop Out**, and move graphs between pages with **Move to Graphics** and **Move to Edit**.
@@ -122,6 +124,7 @@ Also improved
 #. Input errors in :func:`lapeighb`, :func:`lapeighvb`, :func:`lapeighi`, :func:`lapeighvi`, :func:`lapgeig`, :func:`lapgeigh`, :func:`lapgeighv` and :func:`lapgeigv` name the function and the argument, for example ``lapeighvb: fourth input (abstol) must be a scalar.`` The error codes are unchanged. :func:`lapeighi` now also checks that its tolerance is a scalar.
 #. :func:`minimize` computes more accurate numerical gradients when you don't supply one.
 #. :func:`minimize` reports a failed L-BFGS-B line search as return code 2, "Abnormal termination", as its reference page describes.
+#. :func:`plotSetLegend` no longer stops with error G0105 when called inside a procedure with a pointer to a :class:`plotControl` structure.
 
 26.1.4
 ------
