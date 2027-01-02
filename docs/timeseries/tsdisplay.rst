@@ -45,9 +45,12 @@ its first difference.
 
     tsDisplay(nile, title="Nile annual flow");
 
-    // After one difference only lag 1 stands out in the ACF: an MA(1)
-    // in differences
     tsDisplay(nile, d=1, title="Nile annual flow");
+
+After differencing, the ACF crosses the pointwise 95% band (about ±0.197)
+at lag 1 (−0.402) and lag 8 (0.231). The large negative correlation at
+lag 1 suggests an MA(1) term as a candidate. The plot alone cannot
+determine the model order.
 
 Remarks
 -------

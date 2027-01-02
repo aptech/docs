@@ -310,6 +310,8 @@ Plotting
      - Residual series, autocorrelations and histogram of a fitted model.
    * - :func:`plotStl`
      - STL decomposition: data, trend, seasonal, remainder.
+   * - :func:`plotVarInputs`
+     - Observed series in separate panels with optional units and a marker at the sample end.
 
 Control Structure Creators
 +++++++++++++++++++++++++++
@@ -524,3 +526,4 @@ Control Structure Creators
     plotirf
     plotresiduals
     plotstl
+    plotvarinputs
