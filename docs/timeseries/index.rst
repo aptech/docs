@@ -308,6 +308,8 @@ Plotting
      - Impulse response grid, with credible bands for posterior results.
    * - :func:`plotResiduals`
      - Residual series, autocorrelations and histogram of a fitted model.
+   * - :func:`plotScenarioCompare`
+     - Forecast paths under two scenarios or the expected difference between them.
    * - :func:`plotStl`
      - STL decomposition: data, trend, seasonal, remainder.
    * - :func:`plotVarInputs`
@@ -525,5 +527,6 @@ Control Structure Creators
     plothd
     plotirf
     plotresiduals
+    plotscenariocompare
     plotstl
     plotvarinputs

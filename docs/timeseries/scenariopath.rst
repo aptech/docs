@@ -59,11 +59,14 @@ Classical VAR
 Remarks
 -------
 
-A :func:`vecmToVar` result is refused. This function only builds the
-condition matrix; it does not compute forecasts or use a covariance.
-When the path is passed to :func:`condForecast` or :func:`scenarioCompare`,
-the VAR branch uses *fit.sigma* and continues the fitted trend
-automatically. *xreg_future* then contains only the user's regressors.
+For a converted VECM, use :func:`vecmToVar` on a model fitted without
+seasonal dummies or user regressors. The path follows the order of the
+variables in the converted model.
+
+This function builds the condition matrix. When :func:`condForecast`
+or :func:`scenarioCompare` uses the path with a VAR fit, it uses
+*fit.sigma* and continues the fitted trend automatically. Supply
+only the user's regressors in *xreg_future*.
 
 To fix more than one variable, build the path for one and set the other
 column directly, for example ``path[., 2] = values2;``.
