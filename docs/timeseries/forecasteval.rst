@@ -31,7 +31,7 @@ Format
    :param step: Optional keyword, periods between start dates. Default = 1.
    :type step: scalar
 
-   :param period: Optional keyword, seasonal period for ``"snaive"``, seasonal ARIMA and ETS. Default = 1.
+   :param period: Optional keyword, seasonal period for ``"snaive"``, ``"autoArima"`` and ETS. For a fixed seasonal ARIMA, specify the period in the model string. Default = 1.
    :type period: scalar
 
    :param forecasts: Optional keyword, forecasts made elsewhere for one target: one row per start date and *h* columns per model. The start dates must be those implied by *train_end* and *step* (or *origins*). Use a missing value for an unavailable forecast. This excludes that start date for all models at that horizon. An infinite value stops the evaluation and the message identifies its location. If *benchmark* matches a name in *model_names*, the comparison uses the supplied forecasts for that model. Otherwise, :func:`forecastEval` computes the benchmark forecasts.
@@ -514,6 +514,13 @@ start date with only the data available then, on each target variable alone:
      - Mean of the estimation sample.
    * - ``"AR(bic)"``, ``"AR(p)"``
      - Autoregression with a constant. Specify a fixed lag order or let BIC select from 0 through ``min(max(4, 2 * period), n - 3)``, where *n* is the number of observations in the current training sample.
+
+The entire model string must match one of the supported forms. For a
+fixed seasonal ARIMA, include both order groups and the period, as in
+``"ARIMA(0,1,1)(0,1,1)[12]"``. A space may separate the groups.
+:func:`forecastEval` rejects ``"ARIMA(0,1,1)x(0,1,1)[12]"`` and
+``"ARIMA(0,1,1)[12]"``, even with ``period=12``. Orders must be
+nonnegative integers and the period must be a positive integer.
 
 **Fitted VAR, BVAR and VECM models.** A :func:`varFit`, :func:`bvarFit` or
 :func:`vecmFit` result
