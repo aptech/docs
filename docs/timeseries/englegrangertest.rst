@@ -101,7 +101,10 @@ Remarks
 This test assumes that *y* and each column of *x* are I(1): their first
 differences are stationary. The null is no cointegration. Rejection
 supports a stationary long-run combination of the supplied series.
-The printed 5% decision uses the cointegration p-value.
+The report rejects no cointegration at 5% only when the unrounded
+statistic is strictly below the finite-sample 5% critical value. Equality
+gives non-rejection. The statistic and critical value may look equal
+after rounding. The asymptotic p-value does not set the decision.
 
 Let *n* = *n_total*, the number of input rows.
 First, OLS fits *y* on *x* and the requested deterministic terms. For

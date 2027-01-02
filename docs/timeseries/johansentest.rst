@@ -11,7 +11,7 @@ Format
 .. function:: jt = johansenTest(y)
               jt = johansenTest(y, p=1, det_case=3, test_type="trace", season=0, quiet=0)
 
-   :param y: the series in levels. If a dataframe, one date-typed column is removed before estimation and the remaining column names label the output; two or more date-typed columns are refused. Dates are not stored in the result.
+   :param y: the series in levels. If a dataframe, one date-typed column is removed before estimation. Two or more date columns are refused. The tables label rows by rank. Dates are not stored in the result.
    :type y: TxM matrix or dataframe
 
    :param p: Optional keyword, lag order of the model written in levels. The test regression uses ``p-1`` lagged differences. Default = 1.
@@ -100,11 +100,21 @@ rows used in estimation (the rows of *y* minus *p*),
 The trace statistic tests rank at most *r* against a larger rank. The
 maximum-eigenvalue statistic tests rank *r* against rank *r+1*.
 
+**Using the result.** The printed tables list critical values from 10% to
+1%. The returned matrices list them from 1% to 10%. The middle column
+gives the 5% cutoff in both. Trace and maximum eigenvalue tests can
+select different ranks. Keep the lag order, deterministic case and
+seasonal settings with your rank choice when fitting a model.
+
+If the selected rank is zero, consider a VAR in first differences.
+:func:`vecmFit` requires a positive rank. If the rank is missing,
+the test has made no selection.
+
 **Selected rank.** ``jt.rank`` is the first *r*, starting from 0, whose
 statistic does not exceed its 5% critical value; *test_type* chooses the
 statistic. If every hypothesis is rejected, the rank is *M* (the series are
-stationary in levels). The printed statistics are the ones compared with the
-critical values: no small-sample adjustment is applied. To apply the
+stationary in levels). The comparison uses the unrounded statistics and
+the 5% critical values. There is no small-sample adjustment. To apply the
 adjustment of Reimers (1992) yourself, multiply the statistics by
 :math:`(T - Mp)/T`.
 
@@ -144,9 +154,12 @@ of *y* minus *p*; the total number of rows follows in parentheses.
 p-values of the trace and maximum eigenvalue statistics, in the same order as
 the statistics. They are computed from the authors' tables of 221 quantiles of
 each limiting distribution by the local approximation of MacKinnon (1996) and
-MacKinnon, Haug and Michelis (1999): a weighted cubic fit of the inverse normal
-probability on the eleven quantiles nearest the statistic. The tables cover
-p-values from 0.0001 to 0.9999; beyond them the bound is returned and printed
+MacKinnon, Haug and Michelis (1999). A weighted polynomial models the
+inverse normal probability using the nearest quantile and up to five
+neighbors on each side. The fit
+starts with a cubic and drops to a quadratic if the absolute t-statistic
+for the cubic term is at most 2. The tables cover
+p-values from 0.0001 to 0.9999. Beyond them the bound is returned and printed
 as ``<0.0001`` or ``>0.9999``. With more than 12 variables all p-values are missing values.
 
 **Source of the tables.** The critical values and p-values use the tables of
@@ -154,10 +167,14 @@ MacKinnon, Haug and Michelis (1999), published with the paper in the Journal
 of Applied Econometrics data archive (DOI 10.15456/jae.2022314.0707472522).
 They are used with credit to the authors.
 
-**Data requirements.** The number of rows used in estimation, *T - p*, must
-be at least *k + M*, the same count as in :func:`vecmFit`; with fewer rows
-the test is refused, because the largest eigenvalues equal one and the
-statistics are infinite.
+**Data requirements.** With *M* series and lag order *p*, at least
+:math:`(p+1)M + d + s` rows must remain after dropping the first *p*
+rows. Here *d* is 0 for case 1, 1 for cases 2 and 3, and 2 for cases
+4 and 5. The seasonal count *s* is zero without seasonals and
+one less than the number of seasons otherwise. For example, four series with
+*p* = 2, case 3 and no seasonals require 13 usable rows, or 15 input
+rows. The test also requires linearly independent regressors and a
+nonsingular residual covariance.
 
 References
 ----------
